@@ -6820,3 +6820,147 @@ a:hover {
         transition: none;
     }
 }
+
+/* =====================================================
+   MT.GAKA — CHRISTMAS EDITION 2026
+   ABOUT SECTION
+   ===================================================== */
+
+.about-gaka-section {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+        radial-gradient(
+            ellipse at 85% 15%,
+            rgba(23, 75, 50, 0.22),
+            transparent 42%
+        ),
+        radial-gradient(
+            ellipse at 10% 90%,
+            rgba(216, 181, 109, 0.07),
+            transparent 38%
+        ),
+        #090909;
+}
+
+.about-gaka-section::before {
+    content: "✦       ❄       ✧";
+    position: absolute;
+    top: 55px;
+    right: 6%;
+    color: rgba(216, 181, 109, 0.22);
+    font-size: 17px;
+    letter-spacing: 15px;
+    pointer-events: none;
+    animation: aboutChristmasGlow 6s ease-in-out infinite alternate;
+}
+
+.about-gaka-inner {
+    position: relative;
+    z-index: 1;
+}
+
+.about-gaka-heading .section-number {
+    color: #d8b56d;
+    border-color: rgba(216, 181, 109, 0.35);
+}
+
+.about-gaka-heading .section-eyebrow {
+    color: #d8b56d;
+    letter-spacing: 0.24em;
+}
+
+.about-gaka-heading h2 {
+    color: #ffffff;
+}
+
+.about-gaka-heading h2 em {
+    color: #d8b56d;
+    text-shadow: 0 0 25px rgba(216, 181, 109, 0.15);
+}
+
+.about-gaka-content {
+    position: relative;
+    border-top: 1px solid rgba(216, 181, 109, 0.24);
+    border-bottom: 1px solid rgba(216, 181, 109, 0.24);
+}
+
+.about-gaka-statement {
+    background: linear-gradient(
+        135deg,
+        rgba(23, 75, 50, 0.22),
+        rgba(8, 8, 8, 0.20)
+    );
+}
+
+.about-big-text {
+    color: rgba(255, 255, 255, 0.86);
+}
+
+.about-big-text strong {
+    color: #d8b56d;
+    text-shadow: 0 0 25px rgba(216, 181, 109, 0.12);
+}
+
+.about-gaka-copy p {
+    color: rgba(255, 255, 255, 0.64);
+}
+
+.about-signature {
+    border-top: 1px solid rgba(216, 181, 109, 0.25);
+}
+
+.about-signature span {
+    color: #d8b56d;
+    letter-spacing: 0.18em;
+}
+
+.about-signature small {
+    color: rgba(255, 255, 255, 0.45);
+    letter-spacing: 0.14em;
+}
+
+.about-gaka-bottom {
+    border-top: 1px solid rgba(216, 181, 109, 0.18);
+}
+
+.about-gaka-bottom span {
+    color: rgba(216, 181, 109, 0.72);
+    letter-spacing: 0.15em;
+}
+
+@keyframes aboutChristmasGlow {
+    from {
+        opacity: 0.30;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0.80;
+        transform: translateY(8px);
+    }
+}
+
+@media (max-width: 600px) {
+    .about-gaka-section::before {
+        font-size: 12px;
+        letter-spacing: 8px;
+    }
+
+    .about-gaka-content {
+        border-top-color: rgba(216, 181, 109, 0.20);
+        border-bottom-color: rgba(216, 181, 109, 0.20);
+    }
+
+    .about-gaka-bottom span {
+        font-size: 9px;
+        letter-spacing: 0.08em;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .about-gaka-section::before {
+        animation: none;
+    }
+}
+
