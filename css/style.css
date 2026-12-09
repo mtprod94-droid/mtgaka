@@ -7493,3 +7493,121 @@ a:hover {
         transition: none;
     }
 }
+
+/* =====================================================
+   MT.GAKA — CHRISTMAS EDITION 2026
+   FOOTER
+   ===================================================== */
+
+.site-footer {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(
+            ellipse at 50% 0%,
+            rgba(23, 75, 50, 0.20),
+            transparent 60%
+        ),
+        #070907;
+    border-top: 1px solid rgba(216, 181, 109, 0.30);
+}
+
+.footer-brand {
+    color: #d8b56d !important;
+    letter-spacing: 0.12em;
+}
+
+.footer-brand span {
+    color: #ffffff;
+}
+
+.footer-tagline {
+    color: #d8b56d !important;
+}
+
+.footer-description {
+    color: rgba(255, 255, 255, 0.58);
+    line-height: 1.85;
+}
+
+.footer-heading {
+    color: #d8b56d !important;
+    letter-spacing: 0.18em;
+}
+
+.footer-navigation a {
+    color: rgba(255, 255, 255, 0.65);
+    transition: color 0.3s ease;
+}
+
+.footer-navigation a:hover {
+    color: #d8b56d;
+}
+
+.footer-contact-block > p:not(.footer-heading) {
+    color: rgba(255, 255, 255, 0.58);
+    line-height: 1.8;
+}
+
+.footer-contact-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #d8b56d !important;
+    border-bottom: 1px solid rgba(216, 181, 109, 0.35);
+    padding-bottom: 7px;
+    transition: all 0.3s ease;
+}
+
+.footer-contact-link:hover {
+    color: #ffffff !important;
+    border-color: #d8b56d;
+}
+
+.footer-contact-link span {
+    color: #d8b56d;
+}
+
+.footer-bottom {
+    border-top: 1px solid rgba(216, 181, 109, 0.18);
+}
+
+.footer-bottom p {
+    color: rgba(255, 255, 255, 0.48);
+}
+
+.footer-motto {
+    color: #d8b56d !important;
+    letter-spacing: 0.16em;
+}
+
+@media (max-width: 600px) {
+    .footer-description {
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .footer-navigation a {
+        padding: 5px 0;
+    }
+
+    .footer-bottom {
+        gap: 12px;
+    }
+
+    .footer-bottom p {
+        font-size: 10px;
+        line-height: 1.7;
+    }
+
+    .footer-motto {
+        letter-spacing: 0.10em;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .footer-navigation a,
+    .footer-contact-link {
+        transition: none;
+    }
+}
