@@ -30,7 +30,32 @@
     <div id="loginMessage" aria-live="polite"></div>
   </section>
   <section id="dashboard" class="hidden">
-    <div class="topbar"><div><strong>Administration MT.GAKA</strong><div id="sessionEmail" class="note"></div></div><button id="logoutButton" class="secondary" type="button">Déconnexion</button></div>
+    <div class="topbar">
+    <div>
+        <strong>Administration MT.GAKA</strong>
+        <div id="sessionEmail" class="note"></div>
+    </div>
+
+    <div class="inline-actions">
+        <a href="ticket-control.html"
+           class="secondary small-button"
+           style="text-decoration:none;display:inline-flex;align-items:center;">
+            ← Administration
+        </a>
+
+        <a href="reset-password.html"
+           class="secondary small-button"
+           style="text-decoration:none;display:inline-flex;align-items:center;">
+            Réinitialiser mot de passe
+        </a>
+
+        <button id="logoutButton"
+                class="secondary small-button"
+                type="button">
+            Déconnexion
+        </button>
+    </div>
+</div>
     <div class="stats"><div class="stat"><strong id="pendingCount">—</strong><span>PAIEMENTS EN ATTENTE</span></div><div class="stat"><strong id="pendingStandard">—</strong><span>STANDARD · CFA</span></div><div class="stat"><strong id="pendingVip">—</strong><span>VIP · CFA</span></div></div>
 
     <section class="panel">
@@ -80,8 +105,39 @@ function calculateAmount(ticket){const p=getUnitPrice(ticket.ticket_type),q=Numb
 function displayDate(value){if(!value)return "—";const d=new Date(value);return Number.isNaN(d.getTime())?String(value):new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeStyle:"short"}).format(d)}
 function makeField(label,value){const f=document.createElement("div");f.className="field";const l=document.createElement("span");l.textContent=label;const v=document.createElement("strong");v.textContent=value??"—";f.append(l,v);return f}
 function normalizeTogoPhone(value){let p=String(value||"").replace(/\D/g,"");if(p.startsWith("00228"))p=p.slice(2);else if(p.length===8)p="228"+p;return p.length>=8?p:""}
-async function checkAdmin(session){isAdmin=false;if(!session?.user)return false;const {data,error}=await db.rpc("mtgaka_check_staff_access");if(error)throw new Error("Vérification des droits impossible : "+error.message);if(data!==true)return false;const {error:listError}=await db.rpc("mtgaka_admin_list_pending_payments");if(listError){const t=String(listError.message||"").toLowerCase();if(t.includes("administrateur")||t.includes("permission denied")||t.includes("42501"))return false;throw new Error("Impossible de vérifier les droits ADMIN : "+listError.message)}isAdmin=true;return true}
-async function showSession(session){$("loginPanel").classList.remove("hidden");$("dashboard").classList.add("hidden");clearMessage($("loginMessage"));if(!session)return;try{if(!await checkAdmin(session)){await db.auth.signOut();showMessage($("loginMessage"),"Accès refusé : cette page est réservée à un administrateur MT.GAKA.","error");return}$("sessionEmail").textContent=session.user.email||"";$("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");await Promise.all([loadTickets(),loadOrders(),loadPaidTickets(),loadArtists()])}catch(e){showMessage($("loginMessage"),e.message||"Erreur pendant la vérification de l’accès.","error")}}
+async function checkAdmin(session) {
+    isAdmin = false;
+
+    if (!session?.user) {
+        return false;
+    }
+
+    const { data, error } = await db.rpc("mtgaka_current_staff_role");
+
+    if (error) {
+        throw new Error(
+            "Vérification du rôle impossible : " + error.message
+        );
+    }
+
+    // Ausschließlich ADMIN erhält Zugriff.
+    // ENTRY und alle anderen Rollen werden abgewiesen.
+    if (String(data || "").toUpperCase() !== "ADMIN") {
+        return false;
+    }
+
+    // Zusätzliche Prüfung über die geschützte Admin-Funktion.
+    const { error: adminError } = await db.rpc(
+        "mtgaka_admin_list_pending_payments"
+    );
+
+    if (adminError) {
+        return false;
+    }
+
+    isAdmin = true;
+    return true;
+}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(busy)return;busy=true;$("loginButton").disabled=true;clearMessage($("loginMessage"));try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await showSession(data.session)}catch(e){showMessage($("loginMessage"),"Connexion impossible : "+(e.message||"erreur inconnue"),"error")}finally{busy=false;$("loginButton").disabled=false}});
 $("logoutButton").addEventListener("click",async()=>{try{await db.auth.signOut();isAdmin=false;currentTickets=[];currentOrders=[];currentPaidTickets=[];currentArtists=[];currentGuestTickets=[];$("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("password").value="";$("ticketList").replaceChildren();showMessage($("loginMessage"),"Vous êtes déconnecté.","info")}catch(e){showMessage($("listMessage"),"Erreur de déconnexion : "+e.message,"error")}});
 
