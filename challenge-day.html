@@ -3,7 +3,6 @@
 
 <head>
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <meta
@@ -18,11 +17,20 @@
     <link rel="stylesheet" href="css/style.css">
 
     <style>
+        /* =========================================
+           MT.GAKA CHALLENGE DAY
+           PREMIUM CHRISTMAS EDITION 2026
+           BLACK • GOLD • FOREST GREEN
+        ========================================= */
+
         .challenge-page {
             position: relative;
             min-height: 100vh;
             overflow: hidden;
-            background: #080808;
+            background:
+                radial-gradient(ellipse at 15% 10%, rgba(23, 75, 50, 0.25), transparent 40%),
+                radial-gradient(ellipse at 90% 75%, rgba(201, 169, 110, 0.10), transparent 40%),
+                #080808;
             color: #f5f1e9;
         }
 
@@ -38,7 +46,7 @@
             width: 500px;
             height: 500px;
             border-radius: 50%;
-            background: rgba(201, 169, 110, 0.10);
+            background: rgba(23, 75, 50, 0.20);
             filter: blur(100px);
             animation: challengeFloat 12s ease-in-out infinite alternate;
         }
@@ -64,6 +72,93 @@
             }
         }
 
+        /* CHRISTMAS PARTICLES */
+
+        .christmas-particles {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .christmas-particles span {
+            position: absolute;
+            top: -30px;
+            color: rgba(216, 181, 109, 0.75);
+            font-size: 17px;
+            text-shadow: 0 0 15px rgba(216, 181, 109, 0.5);
+            animation: christmasFall 15s linear infinite;
+        }
+
+        .christmas-particles span:nth-child(1) {
+            left: 8%;
+            animation-duration: 13s;
+        }
+
+        .christmas-particles span:nth-child(2) {
+            left: 20%;
+            animation-duration: 18s;
+            animation-delay: 3s;
+        }
+
+        .christmas-particles span:nth-child(3) {
+            left: 35%;
+            animation-duration: 15s;
+            animation-delay: 5s;
+        }
+
+        .christmas-particles span:nth-child(4) {
+            left: 48%;
+            animation-duration: 19s;
+            animation-delay: 2s;
+        }
+
+        .christmas-particles span:nth-child(5) {
+            left: 63%;
+            animation-duration: 14s;
+            animation-delay: 4s;
+        }
+
+        .christmas-particles span:nth-child(6) {
+            left: 76%;
+            animation-duration: 20s;
+            animation-delay: 1s;
+        }
+
+        .christmas-particles span:nth-child(7) {
+            left: 88%;
+            animation-duration: 16s;
+            animation-delay: 6s;
+        }
+
+        .christmas-particles span:nth-child(8) {
+            left: 96%;
+            animation-duration: 17s;
+            animation-delay: 3s;
+        }
+
+        @keyframes christmasFall {
+            0% {
+                transform: translateY(-20px) rotate(0deg);
+                opacity: 0;
+            }
+
+            15% {
+                opacity: 0.8;
+            }
+
+            85% {
+                opacity: 0.6;
+            }
+
+            100% {
+                transform: translateY(100vh) rotate(220deg);
+                opacity: 0;
+            }
+        }
+
+        /* GENERAL LAYOUT */
+
         .challenge-container {
             position: relative;
             z-index: 1;
@@ -76,7 +171,7 @@
             justify-content: space-between;
             align-items: center;
             padding: 30px 0;
-            border-bottom: 1px solid rgba(201, 169, 110, 0.2);
+            border-bottom: 1px solid rgba(216, 181, 109, 0.35);
         }
 
         .challenge-logo {
@@ -99,6 +194,8 @@
             text-decoration: none;
             text-transform: uppercase;
         }
+
+        /* HERO */
 
         .challenge-hero {
             display: grid;
@@ -123,6 +220,7 @@
             font-weight: 400;
             line-height: 0.82;
             letter-spacing: -0.055em;
+            text-shadow: 0 0 30px rgba(201, 169, 110, 0.12);
         }
 
         .challenge-title span {
@@ -175,12 +273,9 @@
             place-items: center;
             border: 1px solid rgba(201, 169, 110, 0.25);
             background:
-                radial-gradient(
-                    circle at center,
-                    rgba(201, 169, 110, 0.13),
-                    transparent 60%
-                ),
+                radial-gradient(circle at center, rgba(23, 75, 50, 0.35), transparent 65%),
                 rgba(255, 255, 255, 0.015);
+            box-shadow: inset 0 0 50px rgba(23, 75, 50, 0.12);
         }
 
         .challenge-art::before,
@@ -237,8 +332,10 @@
             letter-spacing: 0.2em;
         }
 
+        /* EVENT INFORMATION */
+
         .challenge-info {
-            padding: 65px 0 90px;
+            padding: 65px 0 60px;
             border-top: 1px solid rgba(201, 169, 110, 0.2);
         }
 
@@ -265,6 +362,7 @@
             padding: 25px;
             border-right: 1px solid rgba(201, 169, 110, 0.15);
             border-bottom: 1px solid rgba(201, 169, 110, 0.25);
+            background: linear-gradient(145deg, rgba(23, 75, 50, 0.12), rgba(15, 15, 15, 0.96));
         }
 
         .challenge-info-card span {
@@ -281,12 +379,345 @@
             line-height: 1.8;
         }
 
+        .challenge-contact-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            max-width: 650px;
+            margin: 30px auto 0;
+        }
+
+        .challenge-contact-button {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px 12px;
+            background: #c9a96e;
+            color: #080808;
+            border: 1px solid #c9a96e;
+            text-align: center;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .challenge-contact-button:hover {
+            background: #174b32;
+            border-color: #d8b56d;
+            color: #ffffff;
+        }
+
+        .whatsapp-button {
+            background: #080808;
+            color: #c9a96e;
+        }
+
+        /* COUNTDOWN */
+
+        .countdown-section {
+            text-align: center;
+            padding: 35px 15px;
+            margin: 30px 0 65px;
+            background: linear-gradient(145deg, rgba(23, 75, 50, 0.12), #080808);
+            border: 1px solid #c9a96e;
+            color: #fff;
+            box-shadow: 0 0 30px rgba(23, 75, 50, 0.12);
+        }
+
+        .countdown-section h2 {
+            color: #c9a96e;
+            font-size: 22px;
+            margin-bottom: 12px;
+        }
+
+        .countdown-section p {
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .countdown-container {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .countdown-box {
+            padding: 15px 3px;
+            background: #101810;
+            border: 1px solid #c9a96e;
+        }
+
+        .countdown-box span {
+            display: block;
+            color: #c9a96e;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .countdown-box small {
+            display: block;
+            color: #fff;
+            font-size: 9px;
+            margin-top: 8px;
+        }
+
+        /* ARTISTS */
+
+        .artists-section {
+            padding: 35px 15px;
+            margin: 30px 0 65px;
+            text-align: center;
+            background: linear-gradient(145deg, rgba(23, 75, 50, 0.12), rgba(15, 15, 15, 0.96));
+            color: #ffffff;
+            border: 1px solid #c9a96e;
+        }
+
+        .artists-section h2 {
+            color: #c9a96e;
+            font-size: 26px;
+            margin-bottom: 12px;
+        }
+
+        .artists-intro {
+            color: #dddddd;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .guest-artists {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+            max-width: 750px;
+            margin: 0 auto 35px;
+        }
+
+        .guest-artist-card {
+            background: #111111;
+            border: 2px solid #c9a96e;
+            padding: 12px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .guest-artist-card img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            object-fit: cover;
+        }
+
+        .guest-artist-card h3 {
+            color: #c9a96e;
+            font-size: 15px;
+            margin: 15px 0 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .guest-artist-card p {
+            color: #ffffff;
+            font-size: 11px;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .artists-gallery-title {
+            color: #c9a96e;
+            font-size: 20px;
+            margin: 30px 0 20px;
+        }
+
+        .artists-gallery {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 10px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .artist-placeholder {
+            position: relative;
+            aspect-ratio: 3 / 4;
+            min-width: 0;
+            background: linear-gradient(145deg, #222222, #080808);
+            border: 1px dashed #c9a96e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            color: #c9a96e;
+            font-size: 10px;
+            font-weight: bold;
+            overflow: hidden;
+            overflow-wrap: anywhere;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .artist-placeholder img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .artist-placeholder span {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1;
+            padding: 9px 3px;
+            background: rgba(0, 0, 0, 0.78);
+            color: #c9a96e;
+            font-size: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .guest-artist-card:hover,
+        .artist-placeholder:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(201, 169, 110, 0.16);
+        }
+
+        /* PRIZES */
+
+        .challenge-prizes {
+            padding: 45px 20px;
+            margin: 30px 0 65px;
+            text-align: center;
+            background: linear-gradient(145deg, rgba(23, 75, 50, 0.12), rgba(15, 15, 15, 0.96));
+            border: 1px solid rgba(216, 181, 109, 0.30);
+        }
+
+        .prizes-intro {
+            color: #dddddd;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        .prize-category {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        .prize-category-heading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            margin: 30px 0;
+        }
+
+        .prize-category-number {
+            color: #c9a96e;
+            font-family: "Cormorant Garamond", serif;
+            font-size: 42px;
+        }
+
+        .prize-category-heading h3 {
+            color: #ffffff;
+            margin: 5px 0;
+            font-size: 20px;
+        }
+
+        .prize-card {
+            display: flex;
+            align-items: center;
+            gap: 35px;
+            padding: 30px;
+            background: #111111;
+            border: 2px solid #c9a96e;
+            text-align: left;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .prize-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(201, 169, 110, 0.18);
+        }
+
+        .prize-position {
+            min-width: 130px;
+            text-align: center;
+        }
+
+        .prize-position span {
+            display: block;
+            color: #c9a96e;
+            font-family: "Cormorant Garamond", serif;
+            font-size: 65px;
+            line-height: 1;
+        }
+
+        .prize-position small {
+            display: block;
+            color: #c9a96e;
+            font-size: 10px;
+            letter-spacing: 0.1em;
+        }
+
+        .prize-details h4 {
+            color: #c9a96e;
+            font-size: 22px;
+            margin: 0 0 15px;
+        }
+
+        .prize-details ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .prize-details li {
+            color: #ffffff;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        .prize-details li::before {
+            content: "✦ ";
+            color: #c9a96e;
+        }
+
+        .prize-note {
+            color: rgba(255, 255, 255, 0.55);
+            font-size: 12px;
+            line-height: 1.7;
+            margin-top: 18px;
+        }
+
+        .prizes-footer {
+            margin-top: 35px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(201, 169, 110, 0.2);
+        }
+
+        .prizes-footer span {
+            color: #c9a96e;
+            letter-spacing: 0.15em;
+        }
+
+        .prizes-footer p {
+            color: rgba(255, 255, 255, 0.55);
+            font-size: 13px;
+        }
+
+        /* REGISTRATION */
+
         .challenge-contact {
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 30px;
-            margin-top: 55px;
+            margin: 30px 0 65px;
             padding: 35px;
             border: 1px solid rgba(201, 169, 110, 0.3);
             background: rgba(201, 169, 110, 0.035);
@@ -306,36 +737,136 @@
             line-height: 1.8;
         }
 
-        .challenge-contact-button {
-            display: inline-flex;
+        .challenge-registration-buttons {
+            display: flex;
             flex-shrink: 0;
-            align-items: center;
-            gap: 15px;
-            padding: 17px 22px;
-            border: 1px solid #c9a96e;
-            color: #c9a96e;
-            font-size: 0.7rem;
-            letter-spacing: 0.1em;
-            text-decoration: none;
-            text-transform: uppercase;
-            transition: background 0.3s ease, color 0.3s ease;
         }
 
-        .challenge-contact-button:hover {
+        .challenge-registration-buttons .challenge-contact-button {
+            flex-direction: column;
+            min-width: 230px;
+            gap: 5px;
+        }
+
+        .challenge-registration-buttons small {
+            display: block;
+            font-size: 11px;
+            font-weight: normal;
+            margin-top: 5px;
+        }
+
+        /* TICKETS */
+
+        .challenge-pricing {
+            padding: 55px 0 75px;
+            border-top: 1px solid rgba(201, 169, 110, 0.25);
+        }
+
+        .pricing-heading {
+            text-align: center;
+        }
+
+        .pricing-description {
+            max-width: 500px;
+            margin: -15px auto 35px;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        .pricing-card {
+            padding: 30px 25px;
+            background: linear-gradient(145deg, rgba(23, 75, 50, 0.12), rgba(15, 15, 15, 0.96));
+            border: 1px solid rgba(216, 181, 109, 0.30);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .pricing-card:hover {
+            border-color: #d8b56d;
+            box-shadow: 0 8px 28px rgba(216, 181, 109, 0.10);
+            transform: translateY(-4px);
+        }
+
+        .pricing-category {
+            color: #c9a96e;
+            font-size: 11px;
+            letter-spacing: 0.15em;
+        }
+
+        .pricing-card h3 {
+            color: #ffffff;
+            font-family: "Cormorant Garamond", serif;
+            font-size: 30px;
+            margin: 15px 0;
+        }
+
+        .pricing-amount {
+            color: #c9a96e;
+            font-size: 32px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .pricing-amount span {
+            font-size: 14px;
+        }
+
+        .pricing-card p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 13px;
+            line-height: 1.8;
+            min-height: 50px;
+        }
+
+        .pricing-button {
+            display: block;
+            padding: 15px;
+            margin-top: 25px;
+            border: 1px solid #c9a96e;
             background: #c9a96e;
             color: #080808;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 0.08em;
+            text-decoration: none;
+            transition: all 0.3s ease;
         }
+
+        .pricing-button:hover {
+            background: #174b32;
+            border-color: #d8b56d;
+            color: #ffffff;
+        }
+
+        .pricing-vip {
+            border-color: #d8b56d;
+            box-shadow: inset 0 0 25px rgba(201, 169, 110, 0.05);
+        }
+
+        /* FOOTER */
 
         .challenge-footer {
             padding: 25px 0;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            border-top: 1px solid rgba(216, 181, 109, 0.25);
             color: rgba(255, 255, 255, 0.4);
             font-size: 0.65rem;
             letter-spacing: 0.1em;
             text-align: center;
         }
 
+        /* MOBILE */
+
         @media (max-width: 760px) {
+
             .challenge-container {
                 width: 88%;
             }
@@ -370,7 +901,7 @@
             }
 
             .challenge-info {
-                padding: 55px 0 65px;
+                padding: 55px 0;
             }
 
             .challenge-info-grid {
@@ -381,273 +912,150 @@
                 min-height: auto;
             }
 
+            .artists-section {
+                padding: 25px 8px;
+            }
+
+            .artists-section h2 {
+                font-size: 22px;
+            }
+
+            .artists-gallery {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 7px;
+            }
+
+            .artist-placeholder span {
+                font-size: 8px;
+            }
+
             .challenge-contact {
                 align-items: flex-start;
                 flex-direction: column;
                 padding: 25px;
             }
 
-            .challenge-contact-button {
+            .challenge-registration-buttons {
                 width: 100%;
-                justify-content: center;
+            }
+
+            .challenge-registration-buttons .challenge-contact-button {
+                width: 100%;
+            }
+
+            .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .challenge-contact-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+
+            .guest-artists {
+                gap: 8px;
+            }
+
+            .guest-artist-card {
+                padding: 7px;
+            }
+
+            .guest-artist-card h3 {
+                font-size: 12px;
+            }
+
+            .guest-artist-card p {
+                font-size: 9px;
+            }
+
+            .countdown-section {
+                padding: 25px 10px;
+            }
+
+            .countdown-box {
+                padding: 12px 2px;
+            }
+
+            .countdown-box span {
+                font-size: 20px;
+            }
+
+            .countdown-box small {
+                font-size: 8px;
+            }
+
+            .prize-card {
+                flex-direction: column;
+                gap: 20px;
+                padding: 22px 12px;
+                text-align: center;
+            }
+
+            .prize-details li {
+                font-size: 13px;
+            }
+
+            .challenge-art {
+                min-height: 310px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .countdown-box span {
+                font-size: 18px;
+            }
+
+            .countdown-box small {
+                font-size: 7px;
             }
         }
 
         @media (prefers-reduced-motion: reduce) {
+
             .challenge-light,
             .challenge-art::before,
-            .challenge-art::after {
+            .challenge-art::after,
+            .christmas-particles span {
                 animation: none;
+            }
+
+            .christmas-particles span {
+                display: none;
             }
         }
     </style>
-    
-    <style>
-    /* =========================================
-   MT.GAKA CHALLENGE DAY
-   CHRISTMAS EDITION 2026
-   PREMIUM BLACK • GOLD • FOREST GREEN
-   ========================================= */
-
-.challenge-page {
-    background:
-        radial-gradient(
-            ellipse at 15% 10%,
-            rgba(23, 75, 50, 0.25),
-            transparent 40%
-        ),
-        radial-gradient(
-            ellipse at 90% 75%,
-            rgba(201, 169, 110, 0.10),
-            transparent 40%
-        ),
-        #080808;
-}
-
-.challenge-light {
-    background: rgba(23, 75, 50, 0.20);
-}
-
-/* CHRISTMAS PARTICLES */
-
-.christmas-particles {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-.christmas-particles span {
-    position: absolute;
-    top: -30px;
-    color: rgba(216, 181, 109, 0.75);
-    font-size: 17px;
-    text-shadow: 0 0 15px rgba(216, 181, 109, 0.5);
-    animation: christmasFall 15s linear infinite;
-}
-
-.christmas-particles span:nth-child(1) {
-    left: 8%;
-    animation-duration: 13s;
-}
-
-.christmas-particles span:nth-child(2) {
-    left: 20%;
-    animation-duration: 18s;
-    animation-delay: 3s;
-}
-
-.christmas-particles span:nth-child(3) {
-    left: 35%;
-    animation-duration: 15s;
-    animation-delay: 5s;
-}
-
-.christmas-particles span:nth-child(4) {
-    left: 48%;
-    animation-duration: 19s;
-    animation-delay: 2s;
-}
-
-.christmas-particles span:nth-child(5) {
-    left: 63%;
-    animation-duration: 14s;
-    animation-delay: 4s;
-}
-
-.christmas-particles span:nth-child(6) {
-    left: 76%;
-    animation-duration: 20s;
-    animation-delay: 1s;
-}
-
-.christmas-particles span:nth-child(7) {
-    left: 88%;
-    animation-duration: 16s;
-    animation-delay: 6s;
-}
-
-.christmas-particles span:nth-child(8) {
-    left: 96%;
-    animation-duration: 17s;
-    animation-delay: 3s;
-}
-
-@keyframes christmasFall {
-    0% {
-        transform: translateY(-20px) rotate(0deg);
-        opacity: 0;
-    }
-
-    15% {
-        opacity: 0.8;
-    }
-
-    85% {
-        opacity: 0.6;
-    }
-
-    100% {
-        transform: translateY(100vh) rotate(220deg);
-        opacity: 0;
-    }
-}
-
-/* GOLDEN CHRISTMAS LIGHT */
-
-.challenge-header {
-    border-bottom-color: rgba(216, 181, 109, 0.35);
-}
-
-.challenge-title {
-    text-shadow: 0 0 30px rgba(216, 181, 109, 0.12);
-}
-
-.challenge-art {
-    background:
-        radial-gradient(
-            circle at center,
-            rgba(23, 75, 50, 0.35),
-            transparent 65%
-        ),
-        rgba(255, 255, 255, 0.015);
-    box-shadow: inset 0 0 50px rgba(23, 75, 50, 0.12);
-}
-
-/* PREMIUM CARDS */
-
-.challenge-info-card,
-.pricing-card,
-.prize-card,
-.artists-section,
-.countdown-section,
-.challenge-prizes {
-    background:
-        linear-gradient(
-            145deg,
-            rgba(23, 75, 50, 0.12),
-            rgba(15, 15, 15, 0.96)
-        );
-    border-color: rgba(216, 181, 109, 0.30);
-}
-
-.challenge-info-card:hover,
-.pricing-card:hover,
-.prize-card:hover {
-    border-color: #d8b56d;
-    box-shadow: 0 8px 28px rgba(216, 181, 109, 0.10);
-}
-
-/* GOLDEN BUTTONS */
-
-.challenge-contact-button,
-.pricing-button {
-    border-radius: 0;
-    transition: all 0.3s ease;
-}
-
-.challenge-contact-button:hover,
-.pricing-button:hover {
-    background: #174b32;
-    border-color: #d8b56d;
-    color: #ffffff;
-}
-
-/* COUNTDOWN */
-
-.countdown-section {
-    border-radius: 0;
-    box-shadow: 0 0 30px rgba(23, 75, 50, 0.12);
-}
-
-.countdown-box {
-    border-radius: 0;
-    background: #101810;
-}
-
-/* ARTISTS */
-
-.guest-artist-card,
-.artist-placeholder {
-    border-radius: 0;
-    border-color: rgba(216, 181, 109, 0.40);
-}
-
-.guest-artist-card:hover,
-.artist-placeholder:hover {
-    box-shadow: 0 8px 25px rgba(216, 181, 109, 0.16);
-}
-
-/* FOOTER */
-
-.challenge-footer {
-    border-top-color: rgba(216, 181, 109, 0.25);
-}
-
-/* MOBILE */
-
-@media (max-width: 600px) {
-    .christmas-particles span {
-        font-size: 13px;
-    }
-
-    .challenge-art {
-        min-height: 310px;
-    }
-}
-
-/* ACCESSIBILITY */
-
-@media (prefers-reduced-motion: reduce) {
-    .christmas-particles span {
-        animation: none;
-        display: none;
-    }
-}
-
 </head>
 
 <body>
 
 <div class="challenge-page">
 
-    <div class="challenge-ambient" aria-hidden="true">
-    <div class="challenge-light one"></div>
-    <div class="challenge-light two"></div>
+    <!-- BACKGROUND EFFECTS -->
 
-    <div class="christmas-particles">
-        <span>✦</span>
-        <span>❄</span>
-        <span>✧</span>
-        <span>❄</span>
-        <span>✦</span>
-        <span>❄</span>
-        <span>✧</span>
-        <span>✦</span>
+    <div class="challenge-ambient" aria-hidden="true">
+
+        <div class="challenge-light one"></div>
+        <div class="challenge-light two"></div>
+
+        <div class="christmas-particles">
+            <span>✦</span>
+            <span>❄</span>
+            <span>✧</span>
+            <span>❄</span>
+            <span>✦</span>
+            <span>❄</span>
+            <span>✧</span>
+            <span>✦</span>
+        </div>
+
     </div>
-</div>
+
 
     <div class="challenge-container">
+
+        <!-- HEADER -->
 
         <header class="challenge-header">
 
@@ -663,6 +1071,8 @@
 
 
         <main>
+
+            <!-- HERO -->
 
             <section class="challenge-hero">
 
@@ -713,6 +1123,8 @@
             </section>
 
 
+            <!-- EVENT INFORMATION -->
+
             <section class="challenge-info">
 
                 <h2 class="challenge-section-heading">
@@ -731,548 +1143,284 @@
                         <span>02 · LIEU</span>
                         <strong>Akow Mepingan, Agoè-Amarenta</strong>
                     </div>
-                    
-                    <!-- MT.GAKA CONTACT BUTTONS -->
-<div class="challenge-contact-buttons">
-
-    <a
-        href="https://www.google.com/maps/search/?api=1&query=Akow+Mepingan+Agoe+Amarenta+Lome+Togo"
-        class="challenge-contact-button"
-        target="_blank"
-        rel="noopener noreferrer"
-    >
-        📍 VOIR L’ITINÉRAIRE
-    </a>
-
-    <a
-        href="https://wa.me/22870539478?text=Bonjour%20MT.GAKA%2C%20je%20souhaite%20des%20informations%20sur%20le%20CHALLENGE%20DAY%20du%2024%20d%C3%A9cembre%202026."
-        class="challenge-contact-button whatsapp-button"
-        target="_blank"
-        rel="noopener noreferrer"
-    >
-        💬 CONTACTER MT.GAKA
-    </a>
-
-</div>
 
                     <div class="challenge-info-card">
                         <span>03 · HORAIRES</span>
-                        <strong>Entrée : 16h00<br>Début : 18h00</strong>
+                        <strong>
+                            Entrée : 16h00<br>
+                            Début : 18h00
+                        </strong>
                     </div>
 
                     <div class="challenge-info-card">
-    <span>04 · CONCOURS MUSICAL</span>
-    <strong>15 artistes maximum</strong>
-</div>
+                        <span>04 · CONCOURS MUSICAL</span>
+                        <strong>15 artistes maximum</strong>
+                    </div>
 
                     <div class="challenge-info-card">
-                        <span>06 · ESPRIT</span>
+                        <span>05 · ESPRIT</span>
                         <strong>Sport · Musique · Talents · Divertissement</strong>
                     </div>
 
                 </div>
 
-<!-- TARIFS & INSCRIPTIONS -->
-
-<section class="challenge-pricing">
-
-    <div class="pricing-heading">
-        <p class="challenge-eyebrow">PARTICIPATION</p>
-
-        <h2 class="challenge-section-heading">
-            Choisis ton<br>
-            <em>expérience.</em>
-        </h2>
-
-        <p class="pricing-description">
-            Participe aux défis, monte sur scène ou vis
-            l'événement depuis le public.
-        </p>
-    </div>
-
-    <div class="pricing-grid">
-
-<!-- COMPTE À REBOURS MT.GAKA -->
-<section class="countdown-section">
-    <h2>LE GRAND JOUR APPROCHE</h2>
-
-    <p>
-        Le compte à rebours est lancé !
-        Rendez-vous le 24 décembre 2026 à 18h00.
-    </p>
-
-    <div class="countdown-container">
-        <div class="countdown-box">
-            <span id="cd-days">00</span>
-            <small>JOURS</small>
-        </div>
-
-        <div class="countdown-box">
-            <span id="cd-hours">00</span>
-            <small>HEURES</small>
-        </div>
-
-        <div class="countdown-box">
-            <span id="cd-minutes">00</span>
-            <small>MINUTES</small>
-        </div>
-
-        <div class="countdown-box">
-            <span id="cd-seconds">00</span>
-            <small>SECONDES</small>
-        </div>
-    </div>
-</section>
-<style>
-.countdown-section {
-    text-align: center;
-    padding: 35px 15px;
-    margin: 25px 0;
-    background: #080808;
-    border: 1px solid #c9a96e;
-    border-radius: 12px;
-    color: #fff;
-}
-
-.countdown-section h2 {
-    color: #c9a96e;
-    font-size: 22px;
-    margin-bottom: 12px;
-}
-
-.countdown-section p {
-    font-size: 14px;
-    line-height: 1.6;
-    margin-bottom: 25px;
-}
-
-.countdown-container {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
-    max-width: 500px;
-    margin: 0 auto;
-}
-
-.countdown-box {
-    padding: 15px 3px;
-    background: #151515;
-    border: 1px solid #c9a96e;
-    border-radius: 8px;
-}
-
-.countdown-box span {
-    display: block;
-    color: #c9a96e;
-    font-size: 25px;
-    font-weight: bold;
-}
-
-.countdown-box small {
-    display: block;
-    color: #fff;
-    font-size: 9px;
-    margin-top: 8px;
-}
-
-@media (max-width: 360px) {
-    .countdown-box span {
-        font-size: 20px;
-    }
-
-    .countdown-box small {
-        font-size: 8px;
-    }
-}
-/* MT.GAKA PRIZES */
-.prizes-section {
-    padding: 35px 15px;
-    margin: 30px 0;
-    text-align: center;
-    background: #080808;
-    color: #ffffff;
-    border: 1px solid #c9a96e;
-    border-radius: 12px;
-}
-
-.prizes-section h2 {
-    color: #c9a96e;
-    font-size: 25px;
-    margin-bottom: 12px;
-}
-
-.prizes-intro {
-    font-size: 14px;
-    line-height: 1.6;
-    margin-bottom: 25px;
-}
-
-.prizes-container {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 15px;
-    max-width: 1000px;
-    margin: 0 auto;
-}
-
-.prize-card {
-    background: #111111;
-    border: 1px solid #c9a96e;
-    border-radius: 12px;
-    padding: 25px 15px;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.prize-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 25px rgba(201, 169, 110, 0.18);
-}
-
-.first-prize {
-    border: 2px solid #c9a96e;
-}
-
-.prize-icon {
-    font-size: 38px;
-    margin-bottom: 10px;
-}
-
-.prize-card h3 {
-    color: #c9a96e;
-    font-size: 21px;
-    margin: 10px 0;
-}
-
-.prize-amount {
-    color: #c9a96e;
-    font-size: 24px;
-    font-weight: bold;
-    margin: 18px 0;
-}
-
-.prize-card ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-.prize-card li {
-    font-size: 14px;
-    line-height: 1.8;
-    padding: 4px 0;
-}
-
-@media (max-width: 480px) {
-    .prizes-section {
-        padding: 25px 10px;
-    }
-
-    .prizes-section h2 {
-        font-size: 21px;
-    }
-
-    .prizes-container {
-        grid-template-columns: 1fr;
-    }
-
-    .prize-card {
-        padding: 22px 12px;
-    }
-}
-/* MT.GAKA CONTACT BUTTONS */
-.challenge-contact-buttons {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 12px;
-    max-width: 500px;
-    margin: 25px auto;
-    padding: 0 15px;
-}
-
-.challenge-contact-button {
-    display: block;
-    padding: 15px 12px;
-    background: #c9a96e;
-    color: #080808;
-    border: 1px solid #c9a96e;
-    border-radius: 8px;
-    text-align: center;
-    text-decoration: none;
-    font-weight: bold;
-    font-size: 14px;
-    transition: 0.3s ease;
-}
-
-.challenge-contact-button:hover {
-    background: #080808;
-    color: #c9a96e;
-}
-
-.whatsapp-button {
-    background: #080808;
-    color: #c9a96e;
-}
-
-@media (min-width: 600px) {
-    .challenge-contact-buttons {
-        grid-template-columns: 1fr 1fr;
-    }
-}
-/* =================================
-   MT.GAKA – ARTISTES INVITÉS
-================================= */
-
-.artists-section {
-    padding: 35px 15px;
-    margin: 30px 0;
-    text-align: center;
-    background: #080808;
-    color: #ffffff;
-    border: 1px solid #c9a96e;
-    border-radius: 12px;
-}
-
-.artists-section h2 {
-    color: #c9a96e;
-    font-size: 26px;
-    margin-bottom: 12px;
-}
-
-.artists-intro {
-    color: #dddddd;
-    font-size: 14px;
-    line-height: 1.7;
-    margin-bottom: 25px;
-}
-
-/* LES DEUX ARTISTES INVITÉS */
-
-.guest-artists {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 15px;
-    max-width: 750px;
-    margin: 0 auto 35px;
-}
-
-.guest-artist-card {
-    background: #111111;
-    border: 2px solid #c9a96e;
-    border-radius: 12px;
-    padding: 12px;
-    overflow: hidden;
-}
-
-.artist-image-placeholder {
-    width: 100%;
-    aspect-ratio: 3 / 4;
-    background: linear-gradient(145deg, #242424, #080808);
-    border: 1px dashed #c9a96e;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #c9a96e;
-    font-size: 13px;
-    font-weight: bold;
-}
-
-.guest-artist-card h3 {
-    color: #c9a96e;
-    font-size: 15px;
-    margin: 15px 0 8px;
-    overflow-wrap: anywhere;
-}
-
-.guest-artist-card p {
-    color: #ffffff;
-    font-size: 11px;
-    letter-spacing: 1px;
-    margin-bottom: 5px;
-}
-
-/* TITRE DES AUTRES ARTISTES */
-
-.artists-gallery-title {
-    color: #c9a96e;
-    font-size: 20px;
-    margin: 30px 0 20px;
-}
-
-/* LES 10 AUTRES EMPLACEMENTS */
-
-.artists-gallery {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 10px;
-    max-width: 1100px;
-    margin: 0 auto;
-}
-
-.artist-placeholder {
-    aspect-ratio: 3 / 4;
-    min-width: 0;
-    background: linear-gradient(145deg, #222222, #080808);
-    border: 1px dashed #c9a96e;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 4px;
-    color: #c9a96e;
-    font-size: 10px;
-    font-weight: bold;
-    overflow-wrap: anywhere;
-    text-align: center;
-}
-
-/* EFFET AU SURVOL */
-
-.guest-artist-card,
-.artist-placeholder {
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.guest-artist-card:hover,
-.artist-placeholder:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 6px 20px rgba(201, 169, 110, 0.2);
-}
-
-/* ADAPTATION MOBILE */
-
-@media (max-width: 480px) {
-    .artists-section {
-        padding: 25px 8px;
-    }
-
-    .artists-section h2 {
-        font-size: 22px;
-    }
-
-    .guest-artists {
-        gap: 8px;
-    }
-
-    .guest-artist-card {
-        padding: 7px;
-    }
-
-    .guest-artist-card h3 {
-        font-size: 12px;
-    }
-
-    .artists-gallery {
-        gap: 5px;
-    }
-
-    .artist-placeholder {
-        font-size: 8px;
-        border-radius: 5px;
-    }
-}
-</style>
-
-<script>
-(function () {
-    const eventDate = new Date("2026-12-24T18:00:00Z").getTime();
-
-    function updateCountdown() {
-        const now = Date.now();
-        const distance = eventDate - now;
-
-        if (distance <= 0) {
-            document.querySelector(".countdown-container").innerHTML =
-                "<p style='color:#c9a96e;grid-column:1/-1'>C'EST LE GRAND JOUR !</p>";
-            return;
-        }
-
-        document.getElementById("cd-days").textContent =
-            Math.floor(distance / 86400000);
-
-        document.getElementById("cd-hours").textContent =
-            String(Math.floor((distance % 86400000) / 3600000)).padStart(2, "0");
-
-        document.getElementById("cd-minutes").textContent =
-            String(Math.floor((distance % 3600000) / 60000)).padStart(2, "0");
-
-        document.getElementById("cd-seconds").textContent =
-            String(Math.floor((distance % 60000) / 1000)).padStart(2, "0");
-    }
-
-    updateCountdown();
-    setInterval(updateCountdown, 1000);
-})();
-</script>
-
-        <!-- STANDARD -->
-
-        <article class="pricing-card">
-
-            <span class="pricing-category">
-                BILLETTERIE
-            </span>
-
-            <h3>Standard</h3>
-
-            <div class="pricing-amount">
-                1 000 <span>FCFA</span>
-            </div>
-
-            <p>
-                Accès à l'événement avec un billet
-                d'entrée standard.
-            </p>
-
-            <a
-                href="https://wa.me/22870539478?text=Bonjour%20MT.GAKA%2C%20je%20souhaite%20acheter%20un%20billet%20Standard%20pour%20le%20Challenge%20Day."
-                target="_blank"
-                rel="noopener noreferrer"
-                class="pricing-button"
-            >
-Demander un billet
-            </a>
-
-        </article>
-
-
-        <!-- VIP -->
-
-        <article class="pricing-card pricing-vip">
-
-            <span class="pricing-category">
-                EXPÉRIENCE VIP
-            </span>
-
-            <h3>VIP</h3>
-
-            <div class="pricing-amount">
-                2 000 <span>FCFA</span>
-            </div>
-
-            <p>
-                Choisis le billet VIP pour accéder
-                à l'offre VIP de l'événement.
-            </p>
-
-            <a
-                href="https://wa.me/22870539478?text=Bonjour%20MT.GAKA%2C%20je%20souhaite%20acheter%20un%20billet%20VIP%20pour%20le%20Challenge%20Day."
-                target="_blank"
-                rel="noopener noreferrer"
-                class="pricing-button"
-            >
-                Demander un billet
-            </a>
-
-        </article>
-
-    </div>
-
-</section>
-
-<!-- =====================================================
-     PRIX & RÉCOMPENSES
-     ===================================================== -->
+
+                <!-- CONTACT AND LOCATION -->
+
+                <div class="challenge-contact-buttons">
+
+                    <a
+                        href="https://www.google.com/maps/search/?api=1&query=Akow+Mepingan+Agoe+Amarenta+Lome+Togo"
+                        class="challenge-contact-button"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        📍 VOIR L’ITINÉRAIRE
+                    </a>
+
+                    <a
+                        href="https://wa.me/22870539478?text=Bonjour%20MT.GAKA%2C%20je%20souhaite%20des%20informations%20sur%20le%20CHALLENGE%20DAY%20du%2024%20d%C3%A9cembre%202026."
+                        class="challenge-contact-button whatsapp-button"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        💬 CONTACTER MT.GAKA
+                    </a>
+
+                </div>
+
+            </section>
+
+
+            <!-- COUNTDOWN -->
+
+            <section class="countdown-section">
+
+                <h2>LE GRAND JOUR APPROCHE</h2>
+
+                <p>
+                    Le compte à rebours est lancé !
+                    Rendez-vous le 24 décembre 2026 à 18h00.
+                </p>
+
+                <div class="countdown-container">
+
+                    <div class="countdown-box">
+                        <span id="cd-days">00</span>
+                        <small>JOURS</small>
+                    </div>
+
+                    <div class="countdown-box">
+                        <span id="cd-hours">00</span>
+                        <small>HEURES</small>
+                    </div>
+
+                    <div class="countdown-box">
+                        <span id="cd-minutes">00</span>
+                        <small>MINUTES</small>
+                    </div>
+
+                    <div class="countdown-box">
+                        <span id="cd-seconds">00</span>
+                        <small>SECONDES</small>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 ARTISTES INVITÉS ET PARTICIPANTS
+            ====================================== -->
+
+            <section class="artists-section" id="artistes">
+
+                <h2>🎤 ARTISTES INVITÉS</h2>
+
+                <p class="artists-intro">
+                    Des talents, de la musique et une ambiance exceptionnelle !
+                </p>
+
+
+                <!-- GUEST ARTISTS -->
+
+                <div class="guest-artists">
+
+                    <div class="guest-artist-card">
+
+                        <img
+                            src="images/artistes/king-novas.jpg"
+                            alt="KING NOVAS"
+                        >
+
+                        <h3>KING NOVAS</h3>
+                        <p>ARTISTE INVITÉ</p>
+
+                    </div>
+
+
+                    <div class="guest-artist-card">
+
+                        <img
+                            src="images/artistes/yesuvi-rasta.png"
+                            alt="YESUVI RASTA"
+                        >
+
+                        <h3>YESUVI RASTA</h3>
+                        <p>ARTISTE INVITÉ</p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- PARTICIPATING ARTISTS -->
+
+                <h3 class="artists-gallery-title">
+                    ARTISTES PARTICIPANTS
+                </h3>
+
+                <p class="artists-intro">
+                    Découvrez les artistes qui participeront au concours musical.
+                </p>
+
+
+                <div class="artists-gallery">
+
+                    <!-- KIKI FRED -->
+
+                    <div class="artist-placeholder">
+                        <img
+                            src="images/artistes/Kiki%20Fred.jpg"
+                            alt="KIKI FRED"
+                        >
+                        <span>KIKI FRED</span>
+                    </div>
+
+
+                    <!-- EL KORO -->
+
+                    <div class="artist-placeholder">
+                        <img
+                            src="images/artistes/El%20Koro.jpg"
+                            alt="EL KORO"
+                        >
+                        <span>EL KORO</span>
+                    </div>
+
+
+                    <!-- EL-SHAAMA -->
+
+                    <div class="artist-placeholder">
+                        <img
+                            src="images/artistes/El-SHAAMA.JPG"
+                            alt="EL-SHAAMA"
+                        >
+                        <span>EL-SHAAMA</span>
+                    </div>
+
+
+                    <!-- MIKAEL -->
+
+                    <div class="artist-placeholder">
+                        <img
+                            src="images/artistes/MIKAEL.jpeg"
+                            alt="MIKAEL"
+                        >
+                        <span>MIKAEL</span>
+                    </div>
+
+
+                    <!-- GBESSE PABLO -->
+
+                    <div class="artist-placeholder">
+                        <img
+                            src="images/artistes/Gbe%CC%81sse%CC%81%20pablo.JPG"
+                            alt="GBÉSSÉ PABLO"
+                        >
+                        <span>GBÉSSÉ PABLO</span>
+                    </div>
+
+
+                    <!-- WIZY BOY -->
+
+                    <div class="artist-placeholder">
+                        <img
+                            src="images/artistes/Wizy%20boy.JPG"
+                            alt="WIZY BOY"
+                        >
+                        <span>WIZY BOY</span>
+                    </div>
+
+
+                    <!-- 13-93 -->
+
+                    <div class="artist-placeholder">
+                        <img
+                            src="images/artistes/13-93.JPG"
+                            alt="13-93"
+                        >
+                        <span>13-93</span>
+                    </div>
+
+
+                    <!-- SKANO BABY -->
+
+                    <div class="artist-placeholder">
+                        <img
+                            src="images/artistes/SKANO%20BABY.JPG"
+                            alt="SKANO BABY"
+                        >
+                        <span>SKANO BABY</span>
+                    </div>
+
+
+                    <!-- SAN SADA -->
+
+                    <div class="artist-placeholder">
+                        <img
+                            src="images/artistes/SAN%20SADA.JPG"
+                            alt="SAN SADA"
+                        >
+                        <span>SAN SADA</span>
+                    </div>
+
+
+                    <!-- REMAINING ARTISTS -->
+
+                    <div class="artist-placeholder">
+                        ARTISTE 10
+                    </div>
+
+                    <div class="artist-placeholder">
+                        ARTISTE 11
+                    </div>
+
+                    <div class="artist-placeholder">
+                        ARTISTE 12
+                    </div>
+
+                    <div class="artist-placeholder">
+                        ARTISTE 13
+                    </div>
+
+                    <div class="artist-placeholder">
+                        ARTISTE 14
+                    </div>
+
+                    <div class="artist-placeholder">
+                        ARTISTE 15
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+     LES RÉCOMPENSES
+====================================== -->
 
 <section class="challenge-prizes" id="recompenses">
 
@@ -1288,56 +1436,107 @@ Demander un billet
         </h2>
 
         <p class="prizes-intro">
-            Des récompenses pour les participants
-            et les artistes qui marqueront cette journée.
+            Des récompenses pour les artistes
+            qui marqueront cette journée.
         </p>
 
     </div>
 
-    <!-- MUSIQUE -->
+    <!-- MUSIC COMPETITION -->
 
-    <div class="prize-category music-prize-category">
+    <div class="prize-category">
 
         <div class="prize-category-heading">
 
             <span class="prize-category-number">02</span>
 
             <div>
-                <p class="challenge-eyebrow">LA SCÈNE MUSICALE</p>
+                <p class="challenge-eyebrow">
+                    LA SCÈNE MUSICALE
+                </p>
+
                 <h3>Concours de musique</h3>
             </div>
 
         </div>
 
+        <div class="prizes-container">
 
-        <article class="prize-card music-prize-card">
+            <!-- FIRST PLACE -->
 
-            <div class="prize-position">
-                <span>01</span>
-                <small>PREMIÈRE PLACE</small>
-            </div>
+            <article class="prize-card">
 
-            <div class="prize-details">
+                <div class="prize-position">
+                    <span>01</span>
+                    <small>PREMIÈRE PLACE</small>
+                </div>
 
-                <h4>Artiste gagnant</h4>
+                <div class="prize-details">
 
-                <ul>
-                    <li>Trophée en forme de microphone</li>
-                    <li>Maillot MT.GAKA</li>
-                    <li>Une enveloppe officielle</li>
-                </ul>
+                    <h4>Artiste gagnant</h4>
 
-                <p class="prize-note">
-                    Le contenu de l'enveloppe sera annoncé
-                    ultérieurement par l'organisation.
-                </p>
+                    <ul>
+                        <li>Trophée en forme de microphone</li>
+                        <li>Maillot MT.GAKA</li>
+                        <li>Une enveloppe officielle</li>
+                    </ul>
 
-            </div>
+                    <p class="prize-note">
+                        Le contenu de l'enveloppe sera annoncé
+                        ultérieurement par l'organisation.
+                    </p>
 
-        </article>
+                </div>
+
+            </article>
+
+            <!-- SECOND PLACE -->
+
+            <article class="prize-card">
+
+                <div class="prize-position">
+                    <span>02</span>
+                    <small>DEUXIÈME PLACE</small>
+                </div>
+
+                <div class="prize-details">
+
+                    <h4>Deuxième lauréat</h4>
+
+                    <ul>
+                        <li>15 000 FCFA</li>
+                        <li>Maillot MT.GAKA</li>
+                    </ul>
+
+                </div>
+
+            </article>
+
+            <!-- THIRD PLACE -->
+
+            <article class="prize-card">
+
+                <div class="prize-position">
+                    <span>03</span>
+                    <small>TROISIÈME PLACE</small>
+                </div>
+
+                <div class="prize-details">
+
+                    <h4>Troisième lauréat</h4>
+
+                    <ul>
+                        <li>5 000 FCFA</li>
+                        <li>Maillot MT.GAKA</li>
+                    </ul>
+
+                </div>
+
+            </article>
+
+        </div>
 
     </div>
-
 
     <div class="prizes-footer">
 
@@ -1350,142 +1549,140 @@ Demander un billet
     </div>
 
 </section>
-<!-- MT.GAKA ARTISTES -->
-<section class="artists-section">
 
-    <h2>🎤 ARTISTES INVITÉS</h2>
 
-<p class="artists-intro">
-    Des talents, de la musique et une ambiance exceptionnelle !
-</p>
+            <!-- =====================================
+                 ARTIST REGISTRATION
+            ====================================== -->
 
-<!-- LES DEUX ARTISTES INVITÉS -->
-<div class="guest-artists">
+            <section class="challenge-contact" id="inscription">
 
-    <!-- KING NOVAS -->
-    <div class="guest-artist-card">
-        <img src="images/artistes/king-novas.jpg" alt="KING NOVAS">
-        <h3>KING NOVAS</h3>
-        <p>ARTISTE INVITÉ</p>
-    </div>
+                <div>
 
-    <!-- YESUVI RASTA -->
-    <div class="guest-artist-card">
-        <img src="images/artistes/yesuvi-rasta.png" alt="YESUVI RASTA">
-        <h3>YESUVI RASTA</h3>
-        <p>ARTISTE INVITÉ</p>
-    </div>
+                    <h3>Prêt à participer ?</h3>
 
-</div>
+                    <p>
+                        Choisis ton concours et contacte l'équipe
+                        MT.GAKA pour obtenir les informations
+                        nécessaires à ton inscription.
+                    </p>
 
-</div>
+                </div>
 
-<!-- 15 EMPLACEMENTS POUR LES CHALLENGERS -->
-<h3 class="artists-gallery-title">ARTISTES CHALLENGER</h3>
 
-<div class="artists-gallery">
+                <div class="challenge-registration-buttons">
 
-    <!-- KIKI FRED -->
-    <div class="artist-placeholder kiki-fred-card">
-        <img src="images/artistes/Kiki%20Fred.jpg" alt="KIKI FRED">
-        <span>KIKI FRED</span>
-    </div>
+                    <a
+                        href="https://wa.me/22870539478?text=Bonjour%20MT.GAKA%2C%20je%20souhaite%20m'inscrire%20gratuitement%20au%20MT.GAKA%20CHALLENGE%20DAY%20comme%20artiste."
+                        class="challenge-contact-button"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <strong>S'inscrire comme artiste</strong>
+                        <small>Inscription gratuite – 0 FCFA</small>
+                    </a>
 
-    <!-- EL KORO -->
-    <div class="artist-placeholder kiki-fred-card">
-        <img src="images/artistes/El%20Koro.jpg" alt="EL KORO">
-        <span>EL KORO</span>
-    </div>
+                </div>
 
-    <!-- EI-SHAAMA -->
-    <div class="artist-placeholder kiki-fred-card">
-        <img src="images/artistes/El-SHAAMA.JPG" alt="EI-SHAAMA">
-        <span>EI-SHAAMA</span>
-    </div>
+            </section>
 
-    <!-- MIKAEL -->
-    <div class="artist-placeholder kiki-fred-card">
-        <img src="images/artistes/MIKAEL.jpeg" alt="MIKAEL">
-        <span>MIKAEL</span>
-    </div>
 
-    <!-- GBÉSSÉ PABLO -->
-<div class="artist-placeholder kiki-fred-card">
-    <img src="images/artistes/Gbe%CC%81sse%CC%81%20pablo.JPG" alt="GBÉSSÉ PABLO">
-    <span>GBÉSSÉ PABLO</span>
-</div>
+            <!-- =====================================
+                 TICKETS — LAST SECTION
+            ====================================== -->
 
-<!-- WIZY BOY -->
-<div class="artist-placeholder kiki-fred-card">
-    <img src="images/artistes/Wizy%20boy.JPG" alt="WIZY BOY">
-    <span>WIZY BOY</span>
-</div>
+            <section class="challenge-pricing" id="billetterie">
 
-    <!-- 13-93 -->
-<div class="artist-placeholder kiki-fred-card">
-    <img src="images/artistes/13-93.JPG" alt="13-93">
-    <span>13-93</span>
-</div>
+                <div class="pricing-heading">
 
-<!-- SKANO BABY -->
-<div class="artist-placeholder kiki-fred-card">
-    <img src="images/artistes/SKANO%20BABY.JPG" alt="SKANO BABY">
-    <span>SKANO BABY</span>
-</div>
+                    <p class="challenge-eyebrow">
+                        BILLETTERIE
+                    </p>
 
-    <!-- SAN SADA -->
-<div class="artist-placeholder kiki-fred-card">
-    <img src="images/artistes/SAN%20SADA.JPG" alt="SAN SADA">
-    <span>SAN SADA</span>
-</div>
+                    <h2 class="challenge-section-heading">
+                        Choisis ton<br>
+                        <em>expérience.</em>
+                    </h2>
 
-    <div class="artist-placeholder">ARTISTE 10</div>
-    <div class="artist-placeholder">ARTISTE 11</div>
-    <div class="artist-placeholder">ARTISTE 12</div>
-    <div class="artist-placeholder">ARTISTE 13</div>
-    <div class="artist-placeholder">ARTISTE 14</div>
-    <div class="artist-placeholder">ARTISTE 15</div>
+                    <p class="pricing-description">
+                        Participe aux défis, monte sur scène ou vis
+                        l'événement depuis le public.
+                    </p>
 
-</div>
+                </div>
 
-</section>
 
-                <div class="challenge-contact">
+                <div class="pricing-grid">
 
-    <div>
-        <h3>Prêt à participer ?</h3>
+                    <!-- STANDARD -->
 
-        <p>
-            Choisis ton concours et contacte l'équipe
-            MT.GAKA pour obtenir les informations
-            nécessaires à ton inscription.
-        </p>
-    </div>
+                    <article class="pricing-card">
 
-    <div class="challenge-registration-buttons">
+                        <span class="pricing-category">
+                            BILLETTERIE
+                        </span>
 
-        <!-- INSCRIPTION CHALLENGE -->
+                        <h3>Standard</h3>
 
-        <a
-    href="https://wa.me/22870539478?text=Bonjour%20MT.GAKA%2C%20je%20souhaite%20m'inscrire%20gratuitement%20au%20MT.GAKA%20CHALLENGE%20DAY%20comme%20artiste."
-    class="challenge-contact-button"
-    target="_blank"
-    rel="noopener noreferrer"
->
-    <span>
-        <strong>S'inscrire comme artiste</strong>
-        <small>Inscription gratuite – 0 FCFA</small>
-    </span>
-</a>
+                        <div class="pricing-amount">
+                            1 000 <span>FCFA</span>
+                        </div>
 
-    </div>
+                        <p>
+                            Accès à l'événement avec un billet
+                            d'entrée standard.
+                        </p>
 
-</div>
+                        <a
+                            href="https://wa.me/22870539478?text=Bonjour%20MT.GAKA%2C%20je%20souhaite%20acheter%20un%20billet%20Standard%20pour%20le%20Challenge%20Day."
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="pricing-button"
+                        >
+                            Demander un billet
+                        </a>
+
+                    </article>
+
+
+                    <!-- VIP -->
+
+                    <article class="pricing-card pricing-vip">
+
+                        <span class="pricing-category">
+                            EXPÉRIENCE VIP
+                        </span>
+
+                        <h3>VIP</h3>
+
+                        <div class="pricing-amount">
+                            2 000 <span>FCFA</span>
+                        </div>
+
+                        <p>
+                            Choisis le billet VIP pour accéder
+                            à l'offre VIP de l'événement.
+                        </p>
+
+                        <a
+                            href="https://wa.me/22870539478?text=Bonjour%20MT.GAKA%2C%20je%20souhaite%20acheter%20un%20billet%20VIP%20pour%20le%20Challenge%20Day."
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="pricing-button"
+                        >
+                            Demander un billet
+                        </a>
+
+                    </article>
+
+                </div>
 
             </section>
 
         </main>
 
+
+        <!-- FOOTER -->
 
         <footer class="challenge-footer">
             © 2026 MT.GAKA — LA JEUNESSE EN MOUVEMENT
@@ -1494,6 +1691,67 @@ Demander un billet
     </div>
 
 </div>
+
+
+<!-- COUNTDOWN SCRIPT -->
+
+<script>
+(function () {
+
+    const eventDate = new Date("2026-12-24T18:00:00Z").getTime();
+
+    function updateCountdown() {
+
+        const now = Date.now();
+        const distance = eventDate - now;
+
+        const countdownContainer = document.querySelector(".countdown-container");
+
+        if (!countdownContainer) {
+            return;
+        }
+
+        if (distance <= 0) {
+
+            countdownContainer.innerHTML =
+                "<p style='color:#c9a96e;grid-column:1/-1'>C'EST LE GRAND JOUR !</p>";
+
+            return;
+        }
+
+        const days = Math.floor(distance / 86400000);
+
+        const hours = Math.floor(
+            (distance % 86400000) / 3600000
+        );
+
+        const minutes = Math.floor(
+            (distance % 3600000) / 60000
+        );
+
+        const seconds = Math.floor(
+            (distance % 60000) / 1000
+        );
+
+        document.getElementById("cd-days").textContent = days;
+
+        document.getElementById("cd-hours").textContent =
+            String(hours).padStart(2, "0");
+
+        document.getElementById("cd-minutes").textContent =
+            String(minutes).padStart(2, "0");
+
+        document.getElementById("cd-seconds").textContent =
+            String(seconds).padStart(2, "0");
+
+    }
+
+    updateCountdown();
+
+    setInterval(updateCountdown, 1000);
+
+})();
+</script>
 
 </body>
 </html>
