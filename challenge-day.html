@@ -401,6 +401,229 @@
             }
         }
     </style>
+    
+    /* =========================================
+   MT.GAKA CHALLENGE DAY
+   CHRISTMAS EDITION 2026
+   PREMIUM BLACK • GOLD • FOREST GREEN
+   ========================================= */
+
+.challenge-page {
+    background:
+        radial-gradient(
+            ellipse at 15% 10%,
+            rgba(23, 75, 50, 0.25),
+            transparent 40%
+        ),
+        radial-gradient(
+            ellipse at 90% 75%,
+            rgba(201, 169, 110, 0.10),
+            transparent 40%
+        ),
+        #080808;
+}
+
+.challenge-light {
+    background: rgba(23, 75, 50, 0.20);
+}
+
+/* CHRISTMAS PARTICLES */
+
+.christmas-particles {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.christmas-particles span {
+    position: absolute;
+    top: -30px;
+    color: rgba(216, 181, 109, 0.75);
+    font-size: 17px;
+    text-shadow: 0 0 15px rgba(216, 181, 109, 0.5);
+    animation: christmasFall 15s linear infinite;
+}
+
+.christmas-particles span:nth-child(1) {
+    left: 8%;
+    animation-duration: 13s;
+}
+
+.christmas-particles span:nth-child(2) {
+    left: 20%;
+    animation-duration: 18s;
+    animation-delay: 3s;
+}
+
+.christmas-particles span:nth-child(3) {
+    left: 35%;
+    animation-duration: 15s;
+    animation-delay: 5s;
+}
+
+.christmas-particles span:nth-child(4) {
+    left: 48%;
+    animation-duration: 19s;
+    animation-delay: 2s;
+}
+
+.christmas-particles span:nth-child(5) {
+    left: 63%;
+    animation-duration: 14s;
+    animation-delay: 4s;
+}
+
+.christmas-particles span:nth-child(6) {
+    left: 76%;
+    animation-duration: 20s;
+    animation-delay: 1s;
+}
+
+.christmas-particles span:nth-child(7) {
+    left: 88%;
+    animation-duration: 16s;
+    animation-delay: 6s;
+}
+
+.christmas-particles span:nth-child(8) {
+    left: 96%;
+    animation-duration: 17s;
+    animation-delay: 3s;
+}
+
+@keyframes christmasFall {
+    0% {
+        transform: translateY(-20px) rotate(0deg);
+        opacity: 0;
+    }
+
+    15% {
+        opacity: 0.8;
+    }
+
+    85% {
+        opacity: 0.6;
+    }
+
+    100% {
+        transform: translateY(100vh) rotate(220deg);
+        opacity: 0;
+    }
+}
+
+/* GOLDEN CHRISTMAS LIGHT */
+
+.challenge-header {
+    border-bottom-color: rgba(216, 181, 109, 0.35);
+}
+
+.challenge-title {
+    text-shadow: 0 0 30px rgba(216, 181, 109, 0.12);
+}
+
+.challenge-art {
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(23, 75, 50, 0.35),
+            transparent 65%
+        ),
+        rgba(255, 255, 255, 0.015);
+    box-shadow: inset 0 0 50px rgba(23, 75, 50, 0.12);
+}
+
+/* PREMIUM CARDS */
+
+.challenge-info-card,
+.pricing-card,
+.prize-card,
+.artists-section,
+.countdown-section,
+.challenge-prizes {
+    background:
+        linear-gradient(
+            145deg,
+            rgba(23, 75, 50, 0.12),
+            rgba(15, 15, 15, 0.96)
+        );
+    border-color: rgba(216, 181, 109, 0.30);
+}
+
+.challenge-info-card:hover,
+.pricing-card:hover,
+.prize-card:hover {
+    border-color: #d8b56d;
+    box-shadow: 0 8px 28px rgba(216, 181, 109, 0.10);
+}
+
+/* GOLDEN BUTTONS */
+
+.challenge-contact-button,
+.pricing-button {
+    border-radius: 0;
+    transition: all 0.3s ease;
+}
+
+.challenge-contact-button:hover,
+.pricing-button:hover {
+    background: #174b32;
+    border-color: #d8b56d;
+    color: #ffffff;
+}
+
+/* COUNTDOWN */
+
+.countdown-section {
+    border-radius: 0;
+    box-shadow: 0 0 30px rgba(23, 75, 50, 0.12);
+}
+
+.countdown-box {
+    border-radius: 0;
+    background: #101810;
+}
+
+/* ARTISTS */
+
+.guest-artist-card,
+.artist-placeholder {
+    border-radius: 0;
+    border-color: rgba(216, 181, 109, 0.40);
+}
+
+.guest-artist-card:hover,
+.artist-placeholder:hover {
+    box-shadow: 0 8px 25px rgba(216, 181, 109, 0.16);
+}
+
+/* FOOTER */
+
+.challenge-footer {
+    border-top-color: rgba(216, 181, 109, 0.25);
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    .christmas-particles span {
+        font-size: 13px;
+    }
+
+    .challenge-art {
+        min-height: 310px;
+    }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+    .christmas-particles span {
+        animation: none;
+        display: none;
+    }
+}
+
 </head>
 
 <body>
@@ -408,9 +631,20 @@
 <div class="challenge-page">
 
     <div class="challenge-ambient" aria-hidden="true">
-        <div class="challenge-light one"></div>
-        <div class="challenge-light two"></div>
+    <div class="challenge-light one"></div>
+    <div class="challenge-light two"></div>
+
+    <div class="christmas-particles">
+        <span>✦</span>
+        <span>❄</span>
+        <span>✧</span>
+        <span>❄</span>
+        <span>✦</span>
+        <span>❄</span>
+        <span>✧</span>
+        <span>✦</span>
     </div>
+</div>
 
     <div class="challenge-container">
 
