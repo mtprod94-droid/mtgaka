@@ -6365,3 +6365,251 @@ a:hover {
         display: none;
     }
 }
+
+/* =====================================================
+   MT.GAKA — CHRISTMAS EVENT EXPERIENCE 2026
+   PREMIUM BLACK • GOLD • FOREST GREEN
+   ===================================================== */
+
+.next-event-section {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+        radial-gradient(
+            ellipse at 12% 20%,
+            rgba(23, 75, 50, 0.25),
+            transparent 42%
+        ),
+        radial-gradient(
+            ellipse at 90% 85%,
+            rgba(216, 181, 109, 0.10),
+            transparent 40%
+        ),
+        #080808;
+}
+
+/* Subtle Christmas atmosphere */
+
+.next-event-section::before {
+    content: "✦     ❄          ✧       ❄";
+    position: absolute;
+    top: 35px;
+    right: 5%;
+    z-index: 0;
+    color: rgba(216, 181, 109, 0.30);
+    font-size: 18px;
+    letter-spacing: 18px;
+    pointer-events: none;
+    animation: christmasGlow 5s ease-in-out infinite alternate;
+}
+
+.next-event-section::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(
+            circle at 80% 20%,
+            rgba(23, 75, 50, 0.16),
+            transparent 35%
+        );
+}
+
+.next-event-frame {
+    position: relative;
+    z-index: 1;
+    border-color: rgba(216, 181, 109, 0.35);
+    background:
+        linear-gradient(
+            145deg,
+            rgba(23, 75, 50, 0.10),
+            rgba(8, 8, 8, 0.96) 55%
+        );
+    box-shadow:
+        0 25px 80px rgba(0, 0, 0, 0.35),
+        0 0 45px rgba(23, 75, 50, 0.08);
+}
+
+/* Event header */
+
+.next-event-top {
+    border-bottom-color: rgba(216, 181, 109, 0.25);
+}
+
+.next-event-number {
+    color: #d8b56d;
+}
+
+.next-event-status {
+    color: #d8b56d;
+    border-color: rgba(216, 181, 109, 0.45);
+}
+
+/* Event title */
+
+.next-event-copy h2 em {
+    color: #d8b56d;
+    text-shadow: 0 0 25px rgba(216, 181, 109, 0.15);
+}
+
+/* Event information */
+
+.event-details div {
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(216, 181, 109, 0.16);
+}
+
+.event-details span {
+    color: rgba(216, 181, 109, 0.65);
+}
+
+.event-details strong {
+    color: rgba(255, 255, 255, 0.88);
+}
+
+/* Countdown */
+
+.gaka-countdown {
+    position: relative;
+    border: 1px solid rgba(216, 181, 109, 0.30);
+    background:
+        linear-gradient(
+            135deg,
+            rgba(23, 75, 50, 0.20),
+            rgba(10, 10, 10, 0.96)
+        );
+    box-shadow: 0 0 35px rgba(23, 75, 50, 0.10);
+}
+
+.countdown-heading,
+.countdown-footer {
+    color: #d8b56d;
+}
+
+.countdown-unit {
+    border-color: rgba(216, 181, 109, 0.28);
+    background: rgba(23, 75, 50, 0.16);
+}
+
+.countdown-unit strong {
+    color: #e4c98e;
+}
+
+.countdown-unit span {
+    color: rgba(255, 255, 255, 0.55);
+}
+
+/* Main event button */
+
+.next-event-copy .primary-button {
+    border: 1px solid #d8b56d;
+    background: #d8b56d;
+    color: #080808;
+    transition: all 0.35s ease;
+}
+
+.next-event-copy .primary-button:hover {
+    background: #174b32;
+    color: #ffffff;
+    border-color: #d8b56d;
+    box-shadow: 0 0 25px rgba(216, 181, 109, 0.20);
+}
+
+/* Event visual */
+
+.next-event-visual {
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(23, 75, 50, 0.25),
+            transparent 68%
+        );
+    border-color: rgba(216, 181, 109, 0.22);
+}
+
+.event-circle {
+    border-color: rgba(216, 181, 109, 0.42);
+}
+
+.circle-medium {
+    border-color: rgba(23, 120, 75, 0.55);
+}
+
+.circle-small {
+    box-shadow:
+        0 0 60px rgba(216, 181, 109, 0.15),
+        inset 0 0 40px rgba(23, 75, 50, 0.22);
+}
+
+.event-visual-text strong {
+    color: #e4c98e;
+}
+
+.event-visual-text small {
+    color: #d8b56d;
+}
+
+.event-visual-label {
+    color: rgba(216, 181, 109, 0.65);
+}
+
+/* Christmas glow animation */
+
+@keyframes christmasGlow {
+    from {
+        opacity: 0.35;
+        transform: translateY(0);
+    }
+
+    to {
+        opacity: 0.85;
+        transform: translateY(8px);
+    }
+}
+
+/* Mobile optimization */
+
+@media (max-width: 600px) {
+    .next-event-section {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .next-event-frame {
+        border-color: rgba(216, 181, 109, 0.30);
+    }
+
+    .next-event-copy {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    .next-event-status {
+        font-size: 8px;
+        letter-spacing: 0.12em;
+    }
+
+    .gaka-countdown {
+        padding: 18px 12px;
+    }
+
+    .countdown-unit strong {
+        font-size: 1.5rem;
+    }
+
+    .next-event-section::before {
+        font-size: 13px;
+        letter-spacing: 9px;
+    }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .next-event-section::before {
+        animation: none;
+    }
+}
