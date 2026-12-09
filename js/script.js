@@ -147,3 +147,113 @@ document.addEventListener("DOMContentLoaded", function () {
     updateCountdown();
     setInterval(updateCountdown, 1000);
 });
+
+/* =========================================
+   MT.GAKA — PWA INSTALLATION
+========================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const installButton =
+        document.getElementById("installAppButton");
+
+    const installHelp =
+        document.getElementById("installAppHelp");
+
+    if (!installButton || !installHelp) return;
+
+    let deferredInstallPrompt = null;
+
+    const isIOS =
+        /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+    const isStandalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        navigator.standalone === true;
+
+    function hideInstallButton() {
+        installButton.hidden = true;
+        installHelp.hidden = true;
+    }
+
+    function showHelp(message) {
+        installHelp.innerHTML = message;
+        installHelp.hidden = false;
+    }
+
+    // Bereits installiert
+    if (isStandalone) {
+        hideInstallButton();
+        return;
+    }
+
+    // Android / Chrome Installationsereignis
+    window.addEventListener("beforeinstallprompt", (event) => {
+
+        event.preventDefault();
+
+        deferredInstallPrompt = event;
+
+        installButton.hidden = false;
+
+        installButton.innerHTML =
+            '<span class="install-icon">↓</span>' +
+            '<span>INSTALL MT.GAKA APP</span>';
+
+    });
+
+    // Installationsbutton
+    installButton.addEventListener("click", async () => {
+
+        // iPhone / iPad
+        if (isIOS) {
+
+            showHelp(
+                "<strong>INSTALLER MT.GAKA SUR TON IPHONE</strong><br><br>" +
+                "1. Ouvre MT.GAKA dans Safari.<br>" +
+                "2. Appuie sur le bouton Partager.<br>" +
+                "3. Choisis « Sur l’écran d’accueil ».<br>" +
+                "4. Appuie sur Ajouter.<br><br>" +
+                "MT.GAKA apparaîtra sur ton écran d’accueil."
+            );
+
+            return;
+        }
+
+        // Android mit nativem Installationsdialog
+        if (deferredInstallPrompt) {
+
+            deferredInstallPrompt.prompt();
+
+            const result =
+                await deferredInstallPrompt.userChoice;
+
+            if (result.outcome === "accepted") {
+                hideInstallButton();
+            }
+
+            deferredInstallPrompt = null;
+
+            return;
+        }
+
+        // Manueller Fallback
+        showHelp(
+            "<strong>INSTALLER MT.GAKA</strong><br><br>" +
+            "Ouvre le menu de ton navigateur et recherche " +
+            "« Installer l'application » ou " +
+            "« Ajouter à l'écran d'accueil »."
+        );
+
+    });
+
+    // Installation abgeschlossen
+    window.addEventListener("appinstalled", () => {
+
+        hideInstallButton();
+
+        deferredInstallPrompt = null;
+
+    });
+
+});
