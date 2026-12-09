@@ -138,6 +138,50 @@ async function checkAdmin(session) {
     isAdmin = true;
     return true;
 }
+
+async function showSession(session) {
+    $("loginPanel").classList.remove("hidden");
+    $("dashboard").classList.add("hidden");
+    clearMessage($("loginMessage"));
+
+    if (!session) {
+        return;
+    }
+
+    try {
+        if (!await checkAdmin(session)) {
+            await db.auth.signOut();
+
+            showMessage(
+                $("loginMessage"),
+                "Accès refusé : cette page est réservée à un administrateur MT.GAKA.",
+                "error"
+            );
+
+            return;
+        }
+
+        $("sessionEmail").textContent = session.user.email || "";
+
+        $("loginPanel").classList.add("hidden");
+        $("dashboard").classList.remove("hidden");
+
+        await Promise.all([
+            loadTickets(),
+            loadOrders(),
+            loadPaidTickets(),
+            loadArtists()
+        ]);
+
+    } catch (e) {
+        showMessage(
+            $("loginMessage"),
+            e.message || "Erreur pendant la vérification de l’accès.",
+            "error"
+        );
+    }
+}
+
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(busy)return;busy=true;$("loginButton").disabled=true;clearMessage($("loginMessage"));try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await showSession(data.session)}catch(e){showMessage($("loginMessage"),"Connexion impossible : "+(e.message||"erreur inconnue"),"error")}finally{busy=false;$("loginButton").disabled=false}});
 $("logoutButton").addEventListener("click",async()=>{try{await db.auth.signOut();isAdmin=false;currentTickets=[];currentOrders=[];currentPaidTickets=[];currentArtists=[];currentGuestTickets=[];$("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("password").value="";$("ticketList").replaceChildren();showMessage($("loginMessage"),"Vous êtes déconnecté.","info")}catch(e){showMessage($("listMessage"),"Erreur de déconnexion : "+e.message,"error")}});
 
