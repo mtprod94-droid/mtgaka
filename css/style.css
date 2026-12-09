@@ -6613,3 +6613,210 @@ a:hover {
         animation: none;
     }
 }
+
+/* =====================================================
+   MT.GAKA — CHRISTMAS EDITION 2026
+   ATMOSPHERE SECTION
+   PREMIUM BLACK • GOLD • FOREST GREEN
+   ===================================================== */
+
+.atmosphere-section {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+        radial-gradient(
+            ellipse at 10% 15%,
+            rgba(23, 75, 50, 0.20),
+            transparent 40%
+        ),
+        radial-gradient(
+            ellipse at 90% 85%,
+            rgba(216, 181, 109, 0.08),
+            transparent 38%
+        ),
+        #080808;
+}
+
+.atmosphere-section::before {
+    content: "✦  ❄  ✧  ❄  ✦";
+    position: absolute;
+    top: 45px;
+    right: 5%;
+    color: rgba(216, 181, 109, 0.22);
+    font-size: 16px;
+    letter-spacing: 14px;
+    pointer-events: none;
+    animation: atmosphereSparkle 6s ease-in-out infinite alternate;
+}
+
+.atmosphere-heading {
+    position: relative;
+    z-index: 1;
+}
+
+.atmosphere-heading .section-eyebrow {
+    color: #d8b56d;
+    letter-spacing: 0.25em;
+}
+
+.atmosphere-heading h2 {
+    color: #ffffff;
+}
+
+.atmosphere-heading h2 em {
+    color: #d8b56d;
+    text-shadow: 0 0 25px rgba(216, 181, 109, 0.14);
+}
+
+.atmosphere-intro {
+    color: rgba(255, 255, 255, 0.62);
+}
+
+.atmosphere-grid {
+    position: relative;
+    z-index: 1;
+    gap: 16px;
+}
+
+.atmosphere-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(216, 181, 109, 0.24);
+    background:
+        linear-gradient(
+            145deg,
+            rgba(23, 75, 50, 0.30),
+            rgba(8, 8, 8, 0.96)
+        );
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.30);
+    transition:
+        transform 0.45s ease,
+        border-color 0.45s ease,
+        box-shadow 0.45s ease;
+}
+
+.atmosphere-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+        135deg,
+        rgba(216, 181, 109, 0.10),
+        transparent 45%,
+        rgba(23, 75, 50, 0.20)
+    );
+    opacity: 0.7;
+    transition: opacity 0.4s ease;
+}
+
+.atmosphere-card:hover {
+    transform: translateY(-7px);
+    border-color: rgba(216, 181, 109, 0.65);
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45),
+                0 0 25px rgba(23, 75, 50, 0.16);
+}
+
+.atmosphere-card:hover::before {
+    opacity: 1;
+}
+
+.atmosphere-placeholder {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(23, 75, 50, 0.42),
+            transparent 65%
+        ),
+        #0b0d0b;
+}
+
+.atmosphere-placeholder span,
+.atmosphere-placeholder strong {
+    color: #d8b56d;
+    letter-spacing: 0.12em;
+}
+
+.atmosphere-main .atmosphere-placeholder strong {
+    text-shadow: 0 0 30px rgba(216, 181, 109, 0.22);
+}
+
+.atmosphere-placeholder small {
+    color: rgba(255, 255, 255, 0.55);
+    letter-spacing: 0.35em;
+}
+
+.atmosphere-overlay {
+    position: relative;
+    z-index: 2;
+    border-top: 1px solid rgba(216, 181, 109, 0.22);
+    background: linear-gradient(
+        90deg,
+        rgba(8, 8, 8, 0.96),
+        rgba(23, 75, 50, 0.30)
+    );
+}
+
+.atmosphere-overlay span {
+    color: #d8b56d;
+}
+
+.atmosphere-overlay p {
+    color: #ffffff;
+    letter-spacing: 0.12em;
+}
+
+.atmosphere-footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid rgba(216, 181, 109, 0.22);
+    color: rgba(216, 181, 109, 0.68);
+    letter-spacing: 0.16em;
+}
+
+@keyframes atmosphereSparkle {
+    from {
+        opacity: 0.30;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0.80;
+        transform: translateY(7px);
+    }
+}
+
+@media (max-width: 600px) {
+    .atmosphere-section::before {
+        font-size: 12px;
+        letter-spacing: 8px;
+    }
+
+    .atmosphere-grid {
+        gap: 12px;
+    }
+
+    .atmosphere-card {
+        border-color: rgba(216, 181, 109, 0.28);
+    }
+
+    .atmosphere-footer {
+        font-size: 9px;
+        letter-spacing: 0.10em;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .atmosphere-section::before {
+        animation: none;
+    }
+
+    .atmosphere-card {
+        transition: none;
+    }
+}
