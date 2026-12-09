@@ -6964,3 +6964,108 @@ a:hover {
     }
 }
 
+/* =====================================================
+   MT.GAKA — CHRISTMAS EDITION 2026
+   FINAL CALL TO ACTION
+   ===================================================== */
+
+.final-cta {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+        radial-gradient(
+            ellipse at 50% 45%,
+            rgba(23, 75, 50, 0.38),
+            transparent 65%
+        ),
+        linear-gradient(135deg, #080808, #0b130e 55%, #080808);
+    border-top: 1px solid rgba(216, 181, 109, 0.22);
+    border-bottom: 1px solid rgba(216, 181, 109, 0.22);
+}
+
+.final-cta::before,
+.final-cta::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 280px;
+    height: 280px;
+    border: 1px solid rgba(216, 181, 109, 0.13);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.final-cta::before {
+    top: -150px;
+    left: -100px;
+    box-shadow:
+        0 0 0 25px rgba(216, 181, 109, 0.025),
+        0 0 0 55px rgba(216, 181, 109, 0.02);
+}
+
+.final-cta::after {
+    right: -130px;
+    bottom: -170px;
+    box-shadow:
+        0 0 0 25px rgba(23, 75, 50, 0.08),
+        0 0 0 55px rgba(23, 75, 50, 0.05);
+}
+
+.final-cta-content {
+    position: relative;
+    z-index: 1;
+}
+
+.final-cta .section-label {
+    color: #d8b56d;
+    letter-spacing: 0.25em;
+}
+
+.final-cta .section-title {
+    color: #ffffff;
+}
+
+.final-cta .section-title span {
+    color: #d8b56d;
+    text-shadow: 0 0 30px rgba(216, 181, 109, 0.17);
+}
+
+.final-cta-content > p {
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.final-cta .primary-button {
+    border: 1px solid #d8b56d;
+    background: #d8b56d;
+    color: #080808;
+    box-shadow: 0 8px 30px rgba(216, 181, 109, 0.12);
+    transition: all 0.35s ease;
+}
+
+.final-cta .primary-button:hover {
+    background: #174b32;
+    color: #ffffff;
+    border-color: #d8b56d;
+    box-shadow: 0 0 30px rgba(216, 181, 109, 0.20);
+    transform: translateY(-3px);
+}
+
+@media (max-width: 600px) {
+    .final-cta::before,
+    .final-cta::after {
+        width: 180px;
+        height: 180px;
+    }
+
+    .final-cta-content > p {
+        font-size: 14px;
+        line-height: 1.8;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .final-cta .primary-button {
+        transition: none;
+    }
+}
