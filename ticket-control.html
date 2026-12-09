@@ -1,1349 +1,1369 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>MT.GAKA | Contrôle des tickets</title>
 
-    <title>MT.GAKA Ticket Control</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/@zxing/browser@0.2.1/umd/index.min.js"></script>
 
-    <style>
-    /* MT.GAKA CHRISTMAS DECORATIONS */
-.mtgaka-christmas-tree,
-.mtgaka-santa {
-    position: fixed;
-    z-index: 1;
-    pointer-events: none;
-    user-select: none;
-    filter: drop-shadow(0 0 12px rgba(201, 169, 110, 0.35));
+<style>
+:root {
+  --bg:#090909;
+  --panel:#151515;
+  --gold:#c9a96e;
+  --gold-light:#f0d9a2;
+  --white:#f5f5f5;
+  --muted:#999;
+  --red:#e05252;
+  --green:#39bd80;
+  --blue:#5aa9e6;
 }
 
-.mtgaka-christmas-tree {
-left: 8px;
-bottom: 12px;
-font-size: clamp(76px, 19vw, 125px);
-animation: mtgakaTreeGlow 3s ease-in-out infinite alternate;
-z-index: 2;
-}
-
-.mtgaka-santa {
-    top: 82px;
-    right: -150px;
-    font-size: clamp(34px, 7vw, 52px);
-    white-space: nowrap;
-    animation: mtgakaSantaRide 18s linear infinite;
-}
-
-@keyframes mtgakaTreeGlow {
-    from {
-        filter: drop-shadow(0 0 5px rgba(201, 169, 110, 0.25));
-    }
-    to {
-        filter: drop-shadow(0 0 18px rgba(255, 215, 120, 0.8));
-    }
-}
-
-@keyframes mtgakaSantaRide {
-    from {
-        transform: translateX(0);
-    }
-    to {
-        transform: translateX(calc(-100vw - 220px));
-    }
-}
-
-@media (max-width: 600px) {
-    .mtgaka-christmas-tree {
-        left: 5px;
-        bottom: 8px;
-        font-size: clamp(76px, 19vw, 105px);
-        opacity: 0.85;
-    }
-
-    .mtgaka-santa {
-        top: 75px;
-        font-size: 34px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .mtgaka-christmas-tree,
-    .mtgaka-santa {
-        animation: none;
-    }
-}
-
-    /* MT.GAKA – CHRISTMAS LUXURY BACKGROUND */
-html {
-    min-height: 100%;
-    overflow-x: hidden;
-    overflow-y: auto;
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
 }
 
 body {
-    min-height: 100vh;
-    min-height: 100svh;
-    position: relative;
-    isolation: isolate;
-    overflow-x: hidden;
-    overflow-y: auto;
-    background:
-        radial-gradient(
-            ellipse at 15% 10%,
-            rgba(126, 25, 35, 0.22),
-            transparent 42%
-        ),
-        radial-gradient(
-            ellipse at 85% 75%,
-            rgba(201, 169, 110, 0.13),
-            transparent 40%
-        ),
-        linear-gradient(145deg, #080808, #15100d 55%, #080808);
-    color: #f5ead6;
+  background:var(--bg);
+  color:var(--white);
+  font-family:Arial, sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
 }
 
-/* Bewegende goldene Lichtschleier */
 body::before {
-    content: "";
-    position: fixed;
-    inset: -35%;
-    z-index: -1;
-    pointer-events: none;
-    background:
-        radial-gradient(
-            circle at 25% 35%,
-            rgba(201, 169, 110, 0.13),
-            transparent 23%
-        ),
-        radial-gradient(
-            circle at 75% 65%,
-            rgba(145, 30, 42, 0.12),
-            transparent 25%
-        ),
-        radial-gradient(
-            circle at 55% 15%,
-            rgba(255, 220, 150, 0.07),
-            transparent 20%
-        );
-    animation: mtgakaChristmasGlow 16s ease-in-out infinite alternate;
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  opacity:.16;
+  background:
+    radial-gradient(circle at 20% 20%, #c9a96e 0, transparent 30%),
+    radial-gradient(circle at 80% 80%, #274b3c 0, transparent 30%);
 }
 
-/* Dezenter, animierter Schneefall */
-body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    opacity: 0.42;
-    background-image:
-        radial-gradient(circle, rgba(255,255,255,.8) 1px, transparent 1.8px),
-        radial-gradient(circle, rgba(230,205,155,.7) 1px, transparent 2px),
-        radial-gradient(circle, rgba(255,255,255,.5) 1.4px, transparent 2px);
-    background-size: 95px 125px, 145px 175px, 210px 230px;
-    background-position: 10px 0, 55px 35px, 100px 80px;
-    animation: mtgakaChristmasSnow 18s linear infinite;
+.container {
+  width:min(100% - 28px, 1050px);
+  margin:25px auto;
+  position:relative;
+  z-index:1;
 }
 
-@keyframes mtgakaChristmasGlow {
-    0% {
-        transform: translate3d(-2%, -1%, 0) scale(1);
-    }
-    50% {
-        transform: translate3d(2%, 1%, 0) scale(1.04);
-    }
-    100% {
-        transform: translate3d(-1%, 3%, 0) scale(1.02);
-    }
+header {
+  text-align:center;
+  padding:25px 10px;
+  border-bottom:1px solid #3b3020;
+  margin-bottom:25px;
 }
 
-@keyframes mtgakaChristmasSnow {
-    from {
-        background-position: 10px -125px, 55px -175px, 100px -230px;
-    }
-    to {
-        background-position: 65px 100vh, 5px 100vh, 180px 100vh;
-    }
+.logo {
+  font-size:30px;
+  letter-spacing:4px;
+  color:var(--gold);
+  font-weight:bold;
 }
 
-/* iPhone: Animationen dezent halten */
-@media (max-width: 600px) {
-    body::before {
-        opacity: 0.75;
-    }
-
-    body::after {
-        opacity: 0.3;
-    }
+.subtitle {
+  color:var(--muted);
+  font-size:12px;
+  letter-spacing:3px;
+  margin-top:8px;
 }
 
-/* Bewegungen bei entsprechender Systemeinstellung reduzieren */
-@media (prefers-reduced-motion: reduce) {
-    body::before,
-    body::after {
-        animation: none;
-    }
-}
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-    margin: 0;
-    width: 100%;
-    min-height: 100vh;
-    overflow-y: auto;
-    background: #080808;
-    color: #ffffff;
-    font-family: Arial, sans-serif;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding: 15px;
+.christmas {
+  color:#d8bd82;
+  font-size:14px;
+  margin-top:12px;
 }
 
-        .container {
-    width: 100%;
-    max-width: 430px;
-    text-align: center;
-    transform: translateY(-5px);
+.card {
+  background:rgba(21,21,21,.96);
+  border:1px solid #40331f;
+  border-radius:14px;
+  padding:22px;
+  margin-bottom:22px;
+  box-shadow:0 10px 35px rgba(0,0,0,.25);
 }
 
-        .logo {
-    font-size: 30px;
-    font-weight: 900;
-    letter-spacing: 3px;
-    margin-bottom: 3px;
-}
-
-        .subtitle {
-    font-size: 12px;
-    letter-spacing: 2px;
-    opacity: 0.65;
-    margin-bottom: 20px;
-}
-
-        .scanner-box {
-    width: 100%;
-    border: 1px solid #c9a96e;
-    border-radius: 16px;
-    padding: 20px 16px;
-    background: #0a0a0a;
-    box-sizing: border-box;
-}
-.scanner-icon {
-    font-size: 38px;
-    margin-bottom: 12px;
-    color: #c9a96e;
-}
 h2 {
-    margin: 0 0 12px;
-    color: #c9a96e;
-    font-size: 22px;
-    font-weight: 700;
-    text-align: center;
+  color:var(--gold);
+  font-size:19px;
+  margin-bottom:18px;
 }
-p {
-    color: #bdbdbd;
-    font-size: 14px;
-    line-height: 1.5;
-    margin: 8px 0;
-    text-align: center;
+
+h3 {
+  color:var(--gold-light);
+  font-size:15px;
+  margin-bottom:12px;
 }
+
 label {
-    display: block;
-    margin-top: 14px;
-    color: #c9a96e;
-    font-size: 14px;
-    font-weight: 600;
-    text-align: center;
+  display:block;
+  color:#ccc;
+  font-size:13px;
+  margin-bottom:7px;
 }
-input {
-    display: block;
-    width: 100%;
-    min-height: 52px;
-    padding: 14px;
-    margin-top: 12px;
-    border-radius: 10px;
-    border: 1px solid #555;
-    background: #000;
-    color: #fff;
-    font-size: 16px;
-    text-align: center;
-    box-sizing: border-box;
+
+input,select {
+  width:100%;
+  background:#090909;
+  color:white;
+  border:1px solid #51432c;
+  border-radius:8px;
+  padding:13px;
+  margin-bottom:15px;
+  outline:none;
 }
-input:focus {
-    outline: none;
-    border-color: #c9a96e;
-    box-shadow: 0 0 0 2px rgba(201, 169, 110, 0.15);
+
+input:focus,select:focus {
+  border-color:var(--gold);
 }
-button {
-    display: block;
-    width: 100%;
-    min-height: 52px;
-    padding: 14px;
-    margin-top: 16px;
-    border: 1px solid #c9a96e;
-    border-radius: 10px;
-    background: #c9a96e;
-    color: #000;
-    font-weight: 800;
-    font-size: 15px;
-    cursor: pointer;
-    box-sizing: border-box;
+
+button,.button {
+  display:inline-block;
+  background:var(--gold);
+  color:#111;
+  border:0;
+  padding:12px 17px;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  text-decoration:none;
+  text-align:center;
+  font-size:13px;
 }
+
+button:hover,.button:hover {
+  background:var(--gold-light);
+}
+
 button:disabled {
-    opacity: 0.6;
-    cursor: wait;
+  opacity:.5;
+  cursor:not-allowed;
 }
-button:active {
-    transform: scale(0.98);
+
+.secondary {
+  background:#292929;
+  color:white;
+  border:1px solid #51432c;
 }
+
+.danger {
+  background:#762e2e;
+  color:white;
+}
+
+.full {
+  width:100%;
+}
+
+.hidden {
+  display:none !important;
+}
+
+.small {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+}
+
+.message {
+  padding:12px;
+  border-radius:8px;
+  margin-top:12px;
+  font-size:13px;
+  line-height:1.5;
+  display:none;
+}
+
+.message.success {
+  display:block;
+  background:#123a29;
+  color:#8be0b5;
+  border:1px solid #286c4c;
+}
+
+.message.error {
+  display:block;
+  background:#401b1b;
+  color:#ffaaaa;
+  border:1px solid #853737;
+}
+
+.message.info {
+  display:block;
+  background:#172c3b;
+  color:#a8d9ff;
+  border:1px solid #315c7c;
+}
+
+/* SCANNER */
+
+#reader {
+  width:100%;
+  max-width:500px;
+  margin:15px auto;
+  overflow:hidden;
+  border-radius:10px;
+  background:#000;
+}
+
+#reader video {
+  border-radius:10px;
+}
+
+.scan-actions {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.scan-actions button {
+  flex:1;
+}
+
 .result {
-    display: none;
-    margin-top: 12px;
-    padding: 15px 10px;
-    border-radius: 12px;
-    font-weight: bold;
-}
-.valid {
-    display: block;
-    background: #123d22;
-    border: 1px solid #2ecc71;
-}
-.used {
-    display: block;
-    background: #401515;
-    border: 1px solid #e74c3c;
-}
-.ticket-id {
-    margin-top: 12px;
-    font-size: 14px;
-    word-break: break-all;
-    opacity: 0.9;
-}
-.status {
-    font-size: 26px;
-    margin-top: 8px;
-}
-.test-note {
-    margin-top: 10px;
-    font-size: 10px;
-    color: #777;
-}
-/* MT.GAKA – FESTIVE CHRISTMAS LIGHTS */
-.mtgaka-christmas-lights {
-position: fixed;
-top: 0;
-left: 0;
-width: 100%;
-height: 48px;
-z-index: 0;
-pointer-events: none;
-overflow: hidden;
+  padding:18px;
+  margin-top:18px;
+  border-radius:10px;
+  text-align:center;
+  display:none;
 }
 
-.mtgaka-christmas-lights::before {
-    content: "";
-    position: absolute;
-    top: -12px;
-    left: -5%;
-    width: 110%;
-    height: 55px;
-    background: none;
-    border: none;
-    box-shadow: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 55' preserveAspectRatio='none'%3E%3Cpath d='M0 5 Q50 50 100 20 T200 20 T300 20 T400 5' fill='none' stroke='%23c9a96e' stroke-width='2'/%3E%3C/svg%3E");
-    background-size: 100% 100%;
-    background-repeat: no-repeat;
-}
-
-.mtgaka-christmas-lights::after {
-    content: "";
-    position: absolute;
-    top: -12px;
-    left: 0;
-    width: 100%;
-    height: 55px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 55' preserveAspectRatio='none'%3E%3Cg filter='url(%23glow)'%3E%3Ccircle cx='25' cy='24' r='4' fill='%23ff3030'/%3E%3Ccircle cx='60' cy='35' r='4' fill='%23ffe066'/%3E%3Ccircle cx='95' cy='38' r='4' fill='%2348e878'/%3E%3Ccircle cx='130' cy='29' r='4' fill='%23fff4c2'/%3E%3Ccircle cx='165' cy='20' r='4' fill='%23ff3030'/%3E%3Ccircle cx='200' cy='20' r='4' fill='%23ffe066'/%3E%3Ccircle cx='235' cy='20' r='4' fill='%2348e878'/%3E%3Ccircle cx='270' cy='29' r='4' fill='%23fff4c2'/%3E%3Ccircle cx='305' cy='38' r='4' fill='%23ff3030'/%3E%3Ccircle cx='340' cy='35' r='4' fill='%23ffe066'/%3E%3Ccircle cx='375' cy='24' r='4' fill='%2348e878'/%3E%3C/g%3E%3C/svg%3E");
-    background-size: 100% 100%;
-    background-repeat: no-repeat;
-    pointer-events: none;
-    animation: mtgakaChristmasBlink 1.5s ease-in-out infinite alternate;
-}
-
-@keyframes mtgakaChristmasBlink {
-    from {
-        opacity: 0.55;
-        filter: brightness(0.8);
-    }
-
-    to {
-        opacity: 1;
-        filter: brightness(1.6);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .mtgaka-christmas-lights::after {
-        animation: none;
-    }
-}
-/* MT.GAKA – CHRISTMAS HEADER 2026 */
-
-.christmas-header {
-    margin: 18px auto 26px;
-    padding: 16px 12px;
-    max-width: 500px;
-    text-align: center;
-    font-size: 15px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    color: #c9a96e;
-    background: linear-gradient(
-        135deg,
-        rgba(125, 20, 35, 0.25),
-        rgba(0, 0, 0, 0.75),
-        rgba(201, 169, 110, 0.12)
-    );
-    border: 1px solid rgba(201, 169, 110, 0.65);
-    border-radius: 14px;
-    box-shadow:
-        0 0 18px rgba(201, 169, 110, 0.12),
-        inset 0 0 15px rgba(201, 169, 110, 0.04);
-    animation: mtgakaHeaderGlow 3s ease-in-out infinite alternate;
-}
-
-.christmas-date {
-    margin-top: 10px;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    color: #fff0cf;
-}
-
-@keyframes mtgakaHeaderGlow {
-    from {
-        box-shadow: 0 0 8px rgba(201, 169, 110, 0.12);
-    }
-
-    to {
-        box-shadow: 0 0 20px rgba(201, 169, 110, 0.32);
-    }
-}
-
-@media (max-width: 600px) {
-    .christmas-header {
-        margin: 14px 8px 22px;
-        padding: 14px 8px;
-        font-size: 13px;
-        letter-spacing: 1.5px;
-    }
-
-    .christmas-date {
-        font-size: 12px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .christmas-header {
-        animation: none;
-    }
-}
-/* MT.GAKA – CHRISTMAS TICKET RESULTS */
-
-/* Grunddesign der Ticket-Ergebnisanzeige */
-.result {
-    display: none;
-    margin-top: 18px;
-    padding: 20px 14px;
-    border-radius: 16px;
-    font-weight: 700;
-    text-align: center;
-    color: #fff4df;
-    background: linear-gradient(
-        145deg,
-        rgba(18, 16, 12, 0.98),
-        rgba(35, 25, 18, 0.96)
-    );
-    border: 1px solid rgba(201, 169, 110, 0.65);
-    box-shadow:
-        0 0 18px rgba(201, 169, 110, 0.12),
-        inset 0 0 14px rgba(201, 169, 110, 0.04);
-    overflow-wrap: anywhere;
-}
-
-/* Gültiges Ticket – festliches Grün und Gold */
 .result.valid {
-    display: block;
-    background: linear-gradient(
-        145deg,
-        #10351f,
-        #17452b
-    );
-    border: 1px solid #c9a96e;
-    box-shadow:
-        0 0 16px rgba(46, 204, 113, 0.22),
-        inset 0 0 12px rgba(201, 169, 110, 0.08);
+  display:block;
+  background:#103524;
+  border:1px solid #2c9b64;
 }
-
-/* Bereits verwendetes Ticket – Rot und Gold */
-.result.used {
-    display: block;
-    background: linear-gradient(
-        145deg,
-        #351313,
-        #501b1b
-    );
-    border: 1px solid #e6a05b;
-    box-shadow:
-        0 0 16px rgba(231, 76, 60, 0.2),
-        inset 0 0 12px rgba(201, 169, 110, 0.06);
-}
-
-/* Ticketnummer */
-.ticket-id {
-    margin-top: 14px;
-    padding: 10px;
-    font-size: 14px;
-    line-height: 1.6;
-    color: #f5dfb0;
-    border-top: 1px solid rgba(201, 169, 110, 0.35);
-    overflow-wrap: anywhere;
-}
-
-/* Große Statusanzeige */
-.status {
-    margin-top: 10px;
-    font-size: clamp(21px, 6vw, 28px);
-    line-height: 1.3;
-    color: #fff0cf;
-    overflow-wrap: anywhere;
-}
-
-/* Offizieller Hinweis */
-.test-note {
-    margin-top: 16px;
-    padding-bottom: 12px;
-    font-size: 11px;
-    letter-spacing: 1.5px;
-    text-align: center;
-    color: #c9a96e;
-}
-
-@media (max-width: 600px) {
-    .result {
-        padding: 17px 12px;
-        border-radius: 14px;
-    }
-
-    .ticket-id {
-        font-size: 13px;
-    }
-}
-/* MT.GAKA – PAYMENT PENDING CHRISTMAS DESIGN */
 
 .result.invalid {
-    display: block;
-    padding: 20px 14px;
-    color: #fff0d0;
-    text-align: center;
-    background: linear-gradient(
-        145deg,
-        #38220b,
-        #59320c
-    );
-    border: 1px solid #f0a43b;
-    border-radius: 16px;
-    box-shadow:
-        0 0 16px rgba(240, 164, 59, 0.22),
-        inset 0 0 12px rgba(201, 169, 110, 0.06);
+  display:block;
+  background:#421b1b;
+  border:1px solid #a74343;
 }
 
-.result.invalid .status {
-    color: #ffc66d;
-    font-size: clamp(20px, 5vw, 26px);
-    font-weight: 800;
+.result.warning {
+  display:block;
+  background:#493817;
+  border:1px solid #b68c38;
 }
 
-.result.invalid div[style*="margin-top"] {
-    line-height: 1.6;
-    overflow-wrap: anywhere;
+.result h3 {
+  font-size:23px;
+  margin-bottom:8px;
 }
-    </style>
+
+.result p {
+  font-size:14px;
+  line-height:1.6;
+}
+
+/* DASHBOARD */
+
+.stats-grid {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+}
+
+.stat {
+  background:#0b0b0b;
+  border:1px solid #42351f;
+  padding:17px 10px;
+  border-radius:10px;
+  text-align:center;
+}
+
+.stat strong {
+  display:block;
+  color:var(--gold);
+  font-size:26px;
+  margin-bottom:7px;
+}
+
+.stat span {
+  color:#aaa;
+  font-size:11px;
+}
+
+/* ADMIN TOOLS */
+
+.tool-grid {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+}
+
+.tool {
+  display:block;
+  background:#0c0c0c;
+  border:1px solid #493a22;
+  padding:17px;
+  border-radius:10px;
+  text-decoration:none;
+  color:white;
+}
+
+.tool strong {
+  display:block;
+  color:var(--gold);
+  margin-bottom:7px;
+}
+
+.tool span {
+  color:#aaa;
+  font-size:12px;
+}
+
+/* HISTORY */
+
+.history-controls {
+  display:grid;
+  grid-template-columns:2fr 1fr 1fr;
+  gap:10px;
+}
+
+.history-controls input,
+.history-controls select {
+  margin-bottom:10px;
+}
+
+.table-wrap {
+  overflow-x:auto;
+  width:100%;
+  margin-top:15px;
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  min-width:760px;
+  font-size:12px;
+}
+
+th {
+  color:var(--gold);
+  background:#0b0b0b;
+  text-align:left;
+  padding:13px 10px;
+  border-bottom:1px solid #51432c;
+  white-space:nowrap;
+}
+
+td {
+  padding:12px 10px;
+  border-bottom:1px solid #292929;
+  color:#ddd;
+}
+
+tr:hover td {
+  background:#1b1b1b;
+}
+
+.badge {
+  display:inline-block;
+  padding:5px 8px;
+  border-radius:5px;
+  font-size:10px;
+  font-weight:bold;
+  white-space:nowrap;
+}
+
+.badge.accepted {
+  color:#8be0b5;
+  background:#123a29;
+}
+
+.badge.already {
+  color:#ffce8a;
+  background:#493817;
+}
+
+.badge.pending {
+  color:#ffe18a;
+  background:#493817;
+}
+
+.badge.invalid {
+  color:#ffaaaa;
+  background:#401b1b;
+}
+
+.badge.notfound {
+  color:#ccc;
+  background:#333;
+}
+
+.history-actions {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:10px;
+}
+
+footer {
+  text-align:center;
+  color:#666;
+  font-size:11px;
+  padding:20px 5px;
+}
+
+@media(max-width:700px) {
+  .stats-grid {
+    grid-template-columns:repeat(2,1fr);
+  }
+
+  .history-controls {
+    grid-template-columns:1fr;
+    gap:0;
+  }
+
+  .tool-grid {
+    grid-template-columns:1fr;
+  }
+
+  .card {
+    padding:17px;
+  }
+
+  .logo {
+    font-size:24px;
+  }
+}
+</style>
 </head>
 
 <body>
 
 <div class="container">
 
-    <div class="logo">MT.GAKA</div>
+<header>
+  <div class="logo">MT.GAKA</div>
+  <div class="subtitle">TICKET CONTROL SYSTEM</div>
+  <div class="christmas">🎄 CHRISTMAS EDITION · 24 DÉCEMBRE 2026 🎄</div>
+</header>
 
-    <div class="subtitle">
-        CHALLENGE DAY · TICKET CONTROL
-    </div>
-    
-    <div class="christmas-header">
-    ✨ ÉDITION DE NOËL 2026 ✨
-    <div class="christmas-date">
-        🎄 24 DÉCEMBRE 2026 🎅
-    </div>
-</div>
+<!-- LOGIN -->
+<section class="card" id="loginSection">
+  <h2>🔐 Connexion sécurisée</h2>
 
-<div class="scanner-box" id="loginBox">
-    <h2 id="loginTitle">Connexion du personnel</h2>
-    <p id="loginDescription">
-        Connectez-vous pour accéder au contrôle des billets.
-    </p>
+  <label for="loginEmail">Adresse e-mail</label>
+  <input id="loginEmail" type="email" placeholder="Adresse e-mail">
 
-    <form id="loginForm">
-        <div id="adminLoginFields">
-            <input
-                id="staffEmail"
-                type="email"
-                placeholder="Adresse e-mail"
-                autocomplete="username"
-                required
-            >
-        </div>
+  <div id="entryAccountBox" class="hidden">
+    <label for="entryAccount">Compte de contrôle</label>
+    <select id="entryAccount">
+      <option value="MT.GAKA-01">MT.GAKA-01</option>
+      <option value="MT.GAKA-02">MT.GAKA-02</option>
+    </select>
+  </div>
 
-        <div id="entryLoginFields" style="display:none;">
-            <label for="staffUsername">Identifiant du personnel</label>
-            <select
-    id="staffUsername"
-    required
-    style="
-        display: block;
-        width: 100%;
-        min-height: 60px;
-        padding: 14px;
-        margin: 12px 0 18px;
-        background-color: #000;
-        color: #c9a96e;
-        text-align: center;
-        text-align-last: center;
-        font-size: 18px;
-        font-weight: 700;
-        border: 1px solid #c9a96e;
-        border-radius: 12px;
-        color-scheme: dark;
-    "
->
-    <option value="" selected disabled>
-        Identifiant du personnel
-    </option>
-    <option value="MT.GAKA-01">MT.GAKA-01</option>
-    <option value="MT.GAKA-02">MT.GAKA-02</option>
-</select>
-        </div>
+  <label for="loginPassword">Mot de passe</label>
+  <input id="loginPassword" type="password" placeholder="Mot de passe">
 
-        <input
-            id="staffPassword"
-            type="password"
-            placeholder="Mot de passe"
-            autocomplete="current-password"
-            required
-        >
+  <button class="full" id="loginButton">SE CONNECTER</button>
+  <div id="loginMessage" class="message"></div>
+</section>
 
-        <button type="submit">SE CONNECTER</button>
-        <div id="loginMessage" role="status"></div>
-    </form>
-</div>
-<!-- MT.GAKA ADMIN DASHBOARD -->
-<div class="scanner-box" id="adminDashboard"
-     style="display:none; margin-bottom:16px;">
 
-    <h2>TABLEAU DE BORD</h2>
-    <p>Statistiques des billets MT.GAKA</p>
+<!-- 1. SCANNER -->
+<section id="scannerSection" class="card hidden">
+  <h2>📷 Contrôle des tickets</h2>
 
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+  <p class="small">
+    Scannez le QR code du ticket ou saisissez manuellement son numéro.
+    Chaque ticket ne peut être validé qu'une seule fois.
+  </p>
 
-        <div class="scanner-box">
-            <p>Total des billets</p>
-            <div id="dashTotal"
-                 style="font-size:28px;color:#c9a96e;font-weight:bold;">
-                —
-            </div>
-        </div>
+  <div id="reader"></div>
 
-        <div class="scanner-box">
-            <p>Billets utilisés</p>
-            <div id="dashUsed"
-                 style="font-size:28px;color:#e74c3c;font-weight:bold;">
-                —
-            </div>
-        </div>
+  <div class="scan-actions">
+    <button id="startCameraButton">DÉMARRER LA CAMÉRA</button>
+    <button id="stopCameraButton" class="secondary">ARRÊTER</button>
+  </div>
 
-        <div class="scanner-box">
-            <p>Billets disponibles</p>
-            <div id="dashUnused"
-                 style="font-size:28px;color:#2ecc71;font-weight:bold;">
-                —
-            </div>
-        </div>
+  <div style="margin-top:22px">
+    <label for="ticketInput">Numéro du ticket</label>
+    <input id="ticketInput" type="text" placeholder="Saisir le numéro du ticket">
 
-        <div class="scanner-box">
-            <p>CLASSIC</p>
-            <div id="dashClassic"
-                 style="font-size:24px;color:#c9a96e;font-weight:bold;">
-                —
-            </div>
-        </div>
-
-        <div class="scanner-box">
-            <p>VIP</p>
-            <div id="dashVip"
-                 style="font-size:24px;color:#c9a96e;font-weight:bold;">
-                —
-            </div>
-        </div>
-
-        <div class="scanner-box">
-            <p>CHALLENGE</p>
-            <div id="dashChallenge"
-                 style="font-size:24px;color:#c9a96e;font-weight:bold;">
-                —
-            </div>
-        </div>
-
-        <div class="scanner-box" style="grid-column:1 / -1;">
-            <p>ARTIST</p>
-            <div id="dashArtist"
-                 style="font-size:24px;color:#c9a96e;font-weight:bold;">
-                —
-            </div>
-        </div>
-
-    </div>
-
-    <button type="button" id="refreshDashboardButton">
-        ACTUALISER LES STATISTIQUES
+    <button class="full" id="checkTicketButton">
+      VÉRIFIER LE TICKET
     </button>
+  </div>
 
-    <p id="dashboardMessage" role="status"></p>
+  <div id="ticketResult" class="result"></div>
+</section>
 
-<!-- ADMINISTRATION : OUTILS SUPPLÉMENTAIRES -->
-<div style="
-    margin-top:20px;
-    padding:16px;
-    border:1px solid #c9a96e;
-    border-radius:12px;
-    background:rgba(201,169,110,0.06);
-">
-    <h3 style="color:#c9a96e; margin-top:0;">
-        OUTILS D'ADMINISTRATION
-    </h3>
 
-    <a href="payment-admin.html"
-       style="
-           display:block;
-           padding:14px;
-           margin-bottom:10px;
-           text-align:center;
-           text-decoration:none;
-           background:#c9a96e;
-           color:#090909;
-           font-weight:bold;
-           border-radius:8px;
-       ">
-        💳 GESTION DES PAIEMENTS
-    </a>
+<!-- 2. DASHBOARD ADMIN -->
+<section id="dashboardSection" class="card hidden">
+  <h2>📊 Tableau de bord</h2>
 
-    <a href="reset-password.html"
-       style="
-           display:block;
-           padding:14px;
-           text-align:center;
-           text-decoration:none;
-           background:#222;
-           color:#c9a96e;
-           border:1px solid #c9a96e;
-           font-weight:bold;
-           border-radius:8px;
-       ">
-        🔐 RÉINITIALISER LE MOT DE PASSE
-    </a>
-</div>
-<!-- FIN DES OUTILS D'ADMINISTRATION -->
-
-</div>
-<!-- FIN DU TABLEAU DE BORD -->
-<div class="scanner-box" id="ticketScanner" style="display:none;">
-
-        <div class="scanner-icon">▣</div>
-
-        <h2>Contrôle du billet</h2>
-
-        <p>
-            Scannez le PDF417 ou saisissez manuellement
-            l'identifiant du billet.
-        </p>
-
-<button id="startCameraButton" type="button">
-    📷 SCANNER AVEC LA CAMÉRA
-</button>
-
-<div id="cameraScanner" style="display:none; margin-top:12px;">
-    <video
-    id="cameraVideo"
-    style="width:100%; border-radius:12px;"
-    playsinline
-></video>
-
-    <button id="stopCameraButton" type="button">
-        ARRÊTER LA CAMÉRA
-    </button>
-
-    <p id="cameraMessage" role="status">
-        Préparation de la caméra…
-    </p>
-</div>
-
-        <input
-            id="ticketInput"
-            type="text"
-            placeholder="Scanner le billet ici"
-            autocomplete="off"
-        >
-
-        <button id="checkButton" onclick="checkTicket()">
-            VÉRIFIER LE TICKET
-        </button>
-
-        <div id="result" class="result"></div>
-
+  <div class="stats-grid">
+    <div class="stat">
+      <strong id="totalTickets">0</strong>
+      <span>TOTAL TICKETS</span>
     </div>
 
-    <div class="test-note">
-    MT.GAKA · CONTRÔLE OFFICIEL
-</div>
+    <div class="stat">
+      <strong id="usedTickets">0</strong>
+      <span>TICKETS UTILISÉS</span>
+    </div>
+
+    <div class="stat">
+      <strong id="unusedTickets">0</strong>
+      <span>NON UTILISÉS</span>
+    </div>
+
+    <div class="stat">
+      <strong id="classicTickets">0</strong>
+      <span>STANDARD</span>
+    </div>
+
+    <div class="stat">
+      <strong id="vipTickets">0</strong>
+      <span>VIP</span>
+    </div>
+
+    <div class="stat">
+      <strong id="challengeTickets">0</strong>
+      <span>CHALLENGE</span>
+    </div>
+
+    <div class="stat">
+      <strong id="artistTickets">0</strong>
+      <span>ARTISTES</span>
+    </div>
+  </div>
+
+  <button class="secondary full" id="refreshStatsButton" style="margin-top:18px">
+    ACTUALISER LES STATISTIQUES
+  </button>
+
+  <div id="statsMessage" class="message"></div>
+</section>
+
+
+<!-- 3. ADMIN TOOLS -->
+<section id="adminToolsSection" class="card hidden">
+  <h2>⚙️ Administration</h2>
+
+  <h3>GESTION</h3>
+
+  <div class="tool-grid">
+    <a class="tool" href="payment-admin.html">
+      <strong>💳 Gestion des paiements</strong>
+      <span>Vérification et confirmation des paiements.</span>
+    </a>
+  </div>
+
+  <h3 style="margin-top:25px">SÉCURITÉ</h3>
+
+  <div class="tool-grid">
+    <a class="tool" href="reset-password.html">
+      <strong>🔐 Réinitialisation du mot de passe</strong>
+      <span>Gestion des accès et mots de passe.</span>
+    </a>
+  </div>
+</section>
+
+
+<!-- 4. ACCESS CONTROL HISTORY -->
+<section id="historySection" class="card hidden">
+  <h2>📋 Historique des contrôles</h2>
+
+  <p class="small">
+    Historique des validations effectuées par les agents et administrateurs.
+    Seuls les administrateurs peuvent consulter ces informations.
+  </p>
+
+  <div class="history-actions">
+    <button id="refreshHistoryButton">↻ ACTUALISER</button>
+    <button id="exportHistoryButton" class="secondary">
+      ↓ EXPORTER CSV
+    </button>
+  </div>
+
+  <div id="historyMessage" class="message"></div>
+
+  <div style="margin-top:20px">
+    <div class="history-controls">
+      <input
+        id="historySearch"
+        type="search"
+        placeholder="Rechercher un numéro de ticket..."
+      >
+
+      <select id="historyStatus">
+        <option value="">Tous les statuts</option>
+        <option value="ACCEPTED">Accepté</option>
+        <option value="ALREADY_USED">Déjà utilisé</option>
+        <option value="PAYMENT_PENDING">Paiement en attente</option>
+        <option value="INVALID">Invalide</option>
+        <option value="NOT_FOUND">Introuvable</option>
+      </select>
+
+      <select id="historyStaff">
+        <option value="">Tous les agents</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>DATE</th>
+          <th>TICKET</th>
+          <th>TYPE</th>
+          <th>AGENT (UUID)</th>
+          <th>RÔLE</th>
+          <th>RÉSULTAT</th>
+          <th>SOURCE</th>
+        </tr>
+      </thead>
+
+      <tbody id="historyTableBody">
+        <tr>
+          <td colspan="7">Chargement de l'historique...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="small" id="historyCount" style="margin-top:12px">
+    Aucun résultat chargé.
+  </p>
+
+  <p class="small" style="margin-top:8px">
+    Affichage des 200 contrôles les plus récents au maximum.
+  </p>
+</section>
+
+
+<footer>
+  MT.GAKA · LA JEUNESSE EN MOUVEMENT<br>
+  Système officiel de contrôle des tickets
+</footer>
 
 </div>
 
-<!-- SUPABASE -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://unpkg.com/@zxing/browser@0.2.1"></script>
 
 <script>
+/* =====================================
+   CONFIGURATION SUPABASE
+===================================== */
+
 const SUPABASE_URL =
-    "https://hfucvtipxcenhklxasro.supabase.co";
+  "https://hfucvtipxcenhklxasro.supabase.co";
 
-const SUPABASE_PUBLISHABLE_KEY =
-    "sb_publishable_U_5Ez8S4rg9nwMMa_Uzv_A_ixq5iKA3";
+const SUPABASE_KEY =
+  "sb_publishable_U_5Ez8S4rg9nwMMa_Uzv_A_ixq5iKA3";
 
-const supabaseClient =
-    window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_PUBLISHABLE_KEY
-    );
-    
-const loginForm = document.getElementById("loginForm");
-const loginBox = document.getElementById("loginBox");
-const loginMessage = document.getElementById("loginMessage");
-
-const loginParams = new URLSearchParams(window.location.search);
-const entryMode = loginParams.get("mode") === "entry";
-
-const adminLoginFields = document.getElementById("adminLoginFields");
-const entryLoginFields = document.getElementById("entryLoginFields");
-const loginTitle = document.getElementById("loginTitle");
-const loginDescription = document.getElementById("loginDescription");
-const staffUsername = document.getElementById("staffUsername");
-
-if (entryMode) {
-    adminLoginFields.style.display = "none";
-    entryLoginFields.style.display = "block";
-
-    document.getElementById("staffEmail").required = false;
-    staffUsername.required = true;
-
-    loginTitle.textContent = "Connexion du personnel";
-    loginDescription.textContent =
-        "Sélectionnez votre identifiant et entrez votre mot de passe.";
-} else {
-    adminLoginFields.style.display = "block";
-    entryLoginFields.style.display = "none";
-
-    document.getElementById("staffEmail").required = true;
-    staffUsername.required = false;
-
-    loginTitle.textContent = "Connexion administrateur";
-    loginDescription.textContent =
-        "Connectez-vous avec votre adresse e-mail administrateur.";
-}
-
-loginForm.addEventListener("submit", async function (event) {
-    event.preventDefault();
-
-    const email = entryMode
-        ? {
-              "MT.GAKA-01": "chabanfousseni@googlemail.com",
-              "MT.GAKA-02": "chabanefousseni@gmail.com"
-          }[staffUsername.value]
-        : document.getElementById("staffEmail").value.trim();
-
-    const password = document.getElementById("staffPassword").value;
-    const submitButton = loginForm.querySelector('button[type="submit"]');
-
-    submitButton.disabled = true;
-    loginMessage.textContent = "Connexion en cours…";
-
-    try {
-        if (!email) {
-            throw new Error("Identifiant du personnel invalide.");
-        }
-
-        const { error } = await supabaseClient.auth.signInWithPassword({
-            email,
-            password
-        });
-
-        if (error) {
-            throw error;
-        }
-
-        const { data: role, error: roleError } =
-            await supabaseClient.rpc("mtgaka_current_staff_role");
-
-        if (roleError) {
-            await supabaseClient.auth.signOut();
-            throw new Error("Impossible de vérifier le rôle du compte.");
-        }
-
-        const expectedRole = entryMode ? "ENTRY" : "ADMIN";
-
-        if (role !== expectedRole) {
-            await supabaseClient.auth.signOut();
-            throw new Error(
-                entryMode
-                    ? "Accès refusé : compte non autorisé pour l'entrée."
-                    : "Accès refusé : compte administrateur requis."
-            );
-        }
-
-        const { data: isStaff, error: accessError } =
-            await supabaseClient.rpc("mtgaka_check_staff_access");
-
-        if (accessError || isStaff !== true) {
-            await supabaseClient.auth.signOut();
-            throw new Error(
-                "Accès refusé : compte du personnel non autorisé."
-            );
-        }
-
-        loginMessage.textContent = "Connexion réussie.";
-        loginBox.style.display = "none";
-        document.getElementById("ticketScanner").style.display = "block";
-
-if (!entryMode) await loadAdminDashboard();
-
-        const ticket = getTicketFromURL();
-
-        if (ticket) {
-            await checkTicket(ticket);
-        }
-    } catch (error) {
-        loginMessage.textContent =
-            error.message || "Connexion impossible.";
-    } finally {
-        submitButton.disabled = false;
-    }
-});
-
-// ========================================
-// MT.GAKA ADMIN DASHBOARD
-// ========================================
-
-const adminDashboard = document.getElementById("adminDashboard");
-const dashboardMessage = document.getElementById("dashboardMessage");
-const refreshDashboardButton = document.getElementById("refreshDashboardButton");
-
-async function loadAdminDashboard() {
-    if (entryMode) {
-        adminDashboard.style.display = "none";
-        return;
-    }
-
-    refreshDashboardButton.disabled = true;
-    dashboardMessage.textContent = "Chargement des statistiques…";
-
-    try {
-        const { data: role, error: roleError } =
-            await supabaseClient.rpc("mtgaka_current_staff_role");
-
-        if (roleError || role !== "ADMIN") {
-            adminDashboard.style.display = "none";
-            throw new Error("Accès réservé à l’administrateur.");
-        }
-
-        const { data, error } =
-            await supabaseClient.rpc("mtgaka_admin_dashboard_stats");
-
-        if (error) {
-            throw error;
-        }
-
-        document.getElementById("dashTotal").textContent =
-            Number(data.total_tickets).toLocaleString("fr-FR");
-
-        document.getElementById("dashUsed").textContent =
-            Number(data.used_tickets).toLocaleString("fr-FR");
-
-        document.getElementById("dashUnused").textContent =
-            Number(data.unused_tickets).toLocaleString("fr-FR");
-
-        document.getElementById("dashClassic").textContent =
-            Number(data.classic_tickets).toLocaleString("fr-FR");
-
-        document.getElementById("dashVip").textContent =
-            Number(data.vip_tickets).toLocaleString("fr-FR");
-
-        document.getElementById("dashChallenge").textContent =
-            Number(data.challenge_tickets).toLocaleString("fr-FR");
-
-        document.getElementById("dashArtist").textContent =
-            Number(data.artist_tickets).toLocaleString("fr-FR");
-
-        adminDashboard.style.display = "block";
-        dashboardMessage.textContent = "Statistiques actualisées.";
-
-    } catch (error) {
-        dashboardMessage.textContent =
-            error.message || "Impossible de charger les statistiques.";
-    } finally {
-        refreshDashboardButton.disabled = false;
-    }
-}
-
-refreshDashboardButton.addEventListener("click", loadAdminDashboard);
-
-function escapeHtml(value) {
-
-    return String(value)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-
-}
-
-
-function getTicketFromURL() {
-
-    const url = new URL(window.location.href);
-
-    let ticket =
-        url.searchParams.get("ticket");
-
-    if (!ticket && url.hash) {
-
-        const hash =
-            url.hash.substring(1);
-
-        const hashParams =
-            new URLSearchParams(hash);
-
-        ticket =
-            hashParams.get("ticket");
-    }
-
-    if (!ticket) {
-        return null;
-    }
-
-    return decodeURIComponent(ticket)
-        .trim()
-        .toUpperCase();
-
-}
-
-async function checkTicket(ticketFromURL = null) {
-
-    const { data: sessionData } =
-        await supabaseClient.auth.getSession();
-
-    if (!sessionData.session) {
-        document.getElementById("result").textContent =
-            "Veuillez vous connecter pour contrôler les billets.";
-        return;
-    }
-    const inputElement =
-        document.getElementById("ticketInput");
-
-    const result =
-        document.getElementById("result");
-
-
-    let input = "";
-
-
-    if (ticketFromURL) {
-
-        input =
-            ticketFromURL
-                .trim()
-                .toUpperCase();
-
-        inputElement.value =
-            input;
-
-    } else {
-
-        input =
-            inputElement.value
-                .trim()
-                .toUpperCase();
-
-    }
-
-
-    if (!input) {
-
-        result.className =
-            "result invalid";
-
-        result.style.display =
-            "block";
-
-        result.innerHTML = `
-            ❌<br>
-
-            <div class="status">
-                IDENTIFIANT MANQUANT
-            </div>
-
-            <div style="margin-top:10px;">
-                Veuillez saisir ou scanner le billet.
-            </div>
-        `;
-
-        return;
-    }
-
-
-    result.className =
-        "result";
-
-    result.style.display =
-        "block";
-
-    result.innerHTML = `
-        ⏳<br>
-
-        <div class="status">
-            VÉRIFICATION...
-        </div>
-    `;
-
-
-    try {
-
-        const { data, error } = await supabaseClient.rpc(
-    "mtgaka_redeem_ticket_secure",
-    { p_ticket_code: input }
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
 );
 
 
-        if (error) {
-            throw error;
-        }
+/* =====================================
+   MODE DE CONNEXION
+===================================== */
 
+const params = new URLSearchParams(window.location.search);
+const entryMode = params.get("mode") === "entry";
 
-        if (!data || data.length === 0) {
+const entryAccounts = {
+  "MT.GAKA-01": "chabanfousseni@googlemail.com",
+  "MT.GAKA-02": "chabanefousseni@gmail.com"
+};
 
-            result.className =
-                "result invalid";
+const loginEmail = document.getElementById("loginEmail");
+const entryAccountBox = document.getElementById("entryAccountBox");
+const entryAccount = document.getElementById("entryAccount");
 
-            result.innerHTML = `
-                ❌<br>
-
-                <div class="status">
-                    TICKET INCONNU
-                </div>
-
-                <div style="margin-top:10px;">
-                    ${escapeHtml(input)}
-                </div>
-            `;
-
-            return;
-        }
-
-
-        const ticket = data[0];
-if (ticket.status === "VALID") {
-    result.className = "result valid";
-    result.innerHTML = `
-        ✅<br>
-        <div class="status">
-            BILLET ACCEPTÉ
-        </div>
-        <div style="margin-top:12px;">
-            Billet contrôlé et marqué comme utilisé.
-        </div>
-        <div style="margin-top:12px;">
-            ${escapeHtml(ticket.ticket_code)}
-        </div>
-        <div style="margin-top:8px;">
-            ${escapeHtml(ticket.ticket_type)}
-        </div>
-    `;
-    return;
+if (entryMode) {
+  entryAccountBox.classList.remove("hidden");
+  loginEmail.classList.add("hidden");
+  loginEmail.required = false;
 }
-if (ticket.status === "PAYMENT_PENDING") {
-    result.className = "result invalid";
-    result.innerHTML = `
-        ❌<br>
-        <div class="status">
-            PAIEMENT NON CONFIRMÉ
-        </div>
-        <div style="margin-top:12px;">
-            Billet refusé. Vérifiez la réception du paiement TMoney.
-        </div>
-        <div style="margin-top:12px;">
-            ${escapeHtml(ticket.ticket_code)}
-        </div>
-    `;
-    return;
+
+
+/* =====================================
+   GENERAL HELPERS
+===================================== */
+
+function showMessage(element, text, type = "info") {
+  element.textContent = text;
+  element.className = "message " + type;
 }
-if (ticket.status === "ALREADY_USED") {
-    result.className = "result invalid";
-    result.innerHTML = `
-        ⚠️<br>
-        <div class="status">
-            BILLET DÉJÀ UTILISÉ
-        </div>
-        <div style="margin-top:12px;">
-            Ce billet a déjà été contrôlé.
-        </div>
-        <div style="margin-top:12px;">
-            ${escapeHtml(ticket.ticket_code)}
-        </div>
-    `;
-    return;
+
+function hideMessage(element) {
+  element.textContent = "";
+  element.className = "message";
 }
-result.className = "result invalid";
-result.innerHTML = `
-    ❌<br>
-    <div class="status">
-        BILLET INVALIDE OU INTROUVABLE
-    </div>
-    <div style="margin-top:12px;">
-        ${escapeHtml(ticket.ticket_code || input)}
-    </div>
-`;
 
-    } catch (error) {
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function(char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    }[char];
+  });
+}
 
-        result.className =
-            "result invalid";
+function formatDate(value) {
+  if (!value) return "-";
 
-        result.innerHTML = `
-            ❌<br>
+  return new Date(value).toLocaleString("fr-FR", {
+    timeZone: "Africa/Lome"
+  });
+}
 
-            <div class="status">
-                ERREUR DE CONNEXION
-            </div>
+function getTicketFromURL() {
+  const urlParams = new URLSearchParams(window.location.search);
 
-            <div style="
-                margin-top:12px;
-                font-size:12px;
-                word-break:break-word;
-            ">
-                ${escapeHtml(
-                    error.message ||
-                    "Erreur inconnue"
-                )}
-            </div>
-        `;
+  return (
+    urlParams.get("ticket") ||
+    urlParams.get("code") ||
+    window.location.hash.replace("#", "")
+  );
+}
+
+
+/* =====================================
+   LOGIN
+===================================== */
+
+const loginButton = document.getElementById("loginButton");
+const loginMessage = document.getElementById("loginMessage");
+
+loginButton.addEventListener("click", login);
+
+async function login() {
+  hideMessage(loginMessage);
+
+  let email;
+
+  if (entryMode) {
+    email = entryAccounts[entryAccount.value];
+  } else {
+    email = loginEmail.value.trim();
+  }
+
+  const password =
+    document.getElementById("loginPassword").value;
+
+  if (!email || !password) {
+    showMessage(
+      loginMessage,
+      "Veuillez saisir vos identifiants.",
+      "error"
+    );
+    return;
+  }
+
+  loginButton.disabled = true;
+  loginButton.textContent = "CONNEXION...";
+
+  try {
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+    if (error) throw error;
+
+    const { data: role, error: roleError } =
+      await supabaseClient.rpc("mtgaka_current_staff_role");
+
+    if (roleError) throw roleError;
+
+    const expectedRole = entryMode ? "ENTRY" : "ADMIN";
+
+    if (role !== expectedRole) {
+      await supabaseClient.auth.signOut();
+
+      throw new Error(
+        "Accès refusé. Rôle requis : " + expectedRole
+      );
     }
 
+    const { data: access, error: accessError } =
+      await supabaseClient.rpc("mtgaka_check_staff_access");
+
+    if (accessError) throw accessError;
+
+    if (access === false) {
+      await supabaseClient.auth.signOut();
+
+      throw new Error("Votre accès a été désactivé.");
+    }
+
+    document.getElementById("loginSection")
+      .classList.add("hidden");
+
+    document.getElementById("scannerSection")
+      .classList.remove("hidden");
+
+    if (role === "ADMIN") {
+      document.getElementById("dashboardSection")
+        .classList.remove("hidden");
+
+      document.getElementById("adminToolsSection")
+        .classList.remove("hidden");
+
+      document.getElementById("historySection")
+        .classList.remove("hidden");
+
+      await loadDashboardStats();
+      await loadControlHistory();
+    }
+
+    const ticketFromURL = getTicketFromURL();
+
+    if (ticketFromURL) {
+      document.getElementById("ticketInput").value =
+        ticketFromURL;
+    }
+
+  } catch (error) {
+    showMessage(
+      loginMessage,
+      error.message || "Erreur de connexion.",
+      "error"
+    );
+  } finally {
+    loginButton.disabled = false;
+    loginButton.textContent = "SE CONNECTER";
+  }
 }
 
-let cameraScanner = null;
+
+/* =====================================
+   DASHBOARD STATISTICS
+===================================== */
+
+async function loadDashboardStats() {
+  const message = document.getElementById("statsMessage");
+
+  try {
+    const { data, error } =
+      await supabaseClient.rpc("mtgaka_admin_dashboard_stats");
+
+    if (error) throw error;
+
+    const stats = Array.isArray(data) ? data[0] : data;
+
+    if (!stats) {
+      throw new Error("Aucune statistique disponible.");
+    }
+
+    document.getElementById("totalTickets").textContent =
+      stats.total_tickets ?? 0;
+
+    document.getElementById("usedTickets").textContent =
+      stats.used_tickets ?? 0;
+
+    document.getElementById("unusedTickets").textContent =
+      stats.unused_tickets ?? 0;
+
+    document.getElementById("classicTickets").textContent =
+      stats.classic_tickets ?? 0;
+
+    document.getElementById("vipTickets").textContent =
+      stats.vip_tickets ?? 0;
+
+    document.getElementById("challengeTickets").textContent =
+      stats.challenge_tickets ?? 0;
+
+    document.getElementById("artistTickets").textContent =
+      stats.artist_tickets ?? 0;
+
+    hideMessage(message);
+
+  } catch (error) {
+    showMessage(
+      message,
+      "Erreur de chargement : " + error.message,
+      "error"
+    );
+  }
+}
+
+document.getElementById("refreshStatsButton")
+  .addEventListener("click", loadDashboardStats);
+
+
+/* =====================================
+   TICKET SCANNER
+===================================== */
+
+let codeReader = null;
 let cameraControls = null;
-let scanLocked = false;
+
+const ticketInput = document.getElementById("ticketInput");
+const ticketResult = document.getElementById("ticketResult");
+
+function showTicketResult(type, title, details) {
+  ticketResult.className = "result " + type;
+
+  ticketResult.innerHTML = `
+    <h3>${escapeHtml(title)}</h3>
+    <p>${escapeHtml(details)}</p>
+  `;
+}
+
+async function startCamera() {
+  if (!window.ZXingBrowser) {
+    showTicketResult(
+      "invalid",
+      "ERREUR",
+      "Le scanner n'a pas pu être chargé."
+    );
+    return;
+  }
+
+  try {
+    if (!codeReader) {
+      codeReader = new ZXingBrowser.BrowserPDF417Reader();
+    }
+
+    cameraControls = await codeReader.decodeFromVideoDevice(
+      undefined,
+      "reader",
+      (result, error) => {
+        if (result) {
+          const scannedCode = result.getText();
+
+          ticketInput.value = scannedCode;
+          stopCamera();
+          checkTicket();
+        }
+      }
+    );
+
+  } catch (error) {
+    showTicketResult(
+      "invalid",
+      "CAMÉRA INDISPONIBLE",
+      error.message || "Impossible d'activer la caméra."
+    );
+  }
+}
+
+function stopCamera() {
+  if (cameraControls) {
+    cameraControls.stop();
+    cameraControls = null;
+  }
+}
 
 document.getElementById("startCameraButton")
-    .addEventListener("click", async function () {
-        const cameraBox = document.getElementById("cameraScanner");
-        const cameraMessage = document.getElementById("cameraMessage");
-        const video = document.getElementById("cameraVideo");
-
-        if (cameraControls) return;
-
-        if (!window.ZXingBrowser ||
-!window.ZXingBrowser.BrowserPDF417Reader) {
-            cameraMessage.textContent =
-                "Scanner PDF417 indisponible. Rechargez la page.";
-            cameraBox.style.display = "block";
-            return;
-        }
-
-        cameraBox.style.display = "block";
-        cameraMessage.textContent =
-            "Ouverture de la caméra…";
-
-        try {
-            cameraScanner =
-                new ZXingBrowser.BrowserPDF417Reader();
-
-            cameraControls =
-                await cameraScanner.decodeFromConstraints(
-                    {
-                        video: {
-                            facingMode: "environment"
-                        }
-                    },
-                    video,
-                    async function (result, error, controls) {
-                        if (!result || scanLocked) return;
-
-                        scanLocked = true;
-                        cameraMessage.textContent =
-                            "Code lu. Vérification du billet…";
-
-                        controls.stop();
-                        cameraControls = null;
-
-                        const code = result.getText().trim();
-
-                        document.getElementById("ticketInput").value = code;
-
-                        cameraBox.style.display = "none";
-
-                        await checkTicket(code);
-
-                        scanLocked = false;
-                    }
-                );
-
-            cameraMessage.textContent =
-                "Caméra active. Présentez le code PDF417.";
-        } catch (error) {
-            cameraControls = null;
-            cameraMessage.textContent =
-                "Impossible d’ouvrir la caméra. Vérifiez son autorisation.";
-        }
-    });
+  .addEventListener("click", startCamera);
 
 document.getElementById("stopCameraButton")
-    .addEventListener("click", function () {
-              const cameraBox = document.getElementById("cameraScanner");
-          if (cameraControls) {
-            cameraControls.stop();
-            cameraControls = null;
-        }
+  .addEventListener("click", stopCamera);
 
-        cameraBox.style.display = "none";
-        scanLocked = false;
-    });
+document.getElementById("checkTicketButton")
+  .addEventListener("click", checkTicket);
+
+ticketInput.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    checkTicket();
+  }
+});
+
+
+/* =====================================
+   VALIDATION DU TICKET
+===================================== */
+
+async function checkTicket() {
+  const code = ticketInput.value.trim();
+
+  if (!code) {
+    showTicketResult(
+      "invalid",
+      "NUMÉRO MANQUANT",
+      "Veuillez saisir ou scanner un numéro de ticket."
+    );
+    return;
+  }
+
+  const button = document.getElementById("checkTicketButton");
+
+  button.disabled = true;
+  button.textContent = "VÉRIFICATION...";
+
+  try {
+    const { data, error } =
+      await supabaseClient.rpc(
+        "mtgaka_redeem_ticket_secure",
+        {
+          p_ticket_code: code
+        }
+      );
+
+    if (error) throw error;
+
+    const result = Array.isArray(data) ? data[0] : data;
+
+    if (!result) {
+      throw new Error("Aucune réponse du serveur.");
+    }
+
+    const status = result.status;
+
+    if (status === "VALID") {
+      showTicketResult(
+        "valid",
+        "✓ TICKET ACCEPTÉ",
+        "Ticket : " + result.ticket_code +
+        " | Type : " + (result.ticket_type || "-") +
+        " | Accès autorisé."
+      );
+
+      ticketInput.value = "";
+
+    } else if (status === "ALREADY_USED") {
+      showTicketResult(
+        "warning",
+        "⚠ TICKET DÉJÀ UTILISÉ",
+        "Ce ticket a déjà été contrôlé. Accès refusé."
+      );
+
+    } else if (status === "PAYMENT_PENDING") {
+      showTicketResult(
+        "warning",
+        "PAIEMENT EN ATTENTE",
+        "Le paiement de ce ticket n'est pas encore confirmé."
+      );
+
+    } else if (status === "NOT_FOUND") {
+      showTicketResult(
+        "invalid",
+        "TICKET INTROUVABLE",
+        "Aucun ticket correspondant n'a été trouvé."
+      );
+
+    } else {
+      showTicketResult(
+        "invalid",
+        "TICKET INVALIDE",
+        "Ce ticket ne peut pas être accepté."
+      );
+    }
+
+  } catch (error) {
+    showTicketResult(
+      "invalid",
+      "ERREUR DE CONTRÔLE",
+      error.message || "Une erreur est survenue."
+    );
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "VÉRIFIER LE TICKET";
+  }
+}
+
+
+/* =====================================
+   CONTROL HISTORY - ADMIN ONLY
+===================================== */
+
+let historyData = [];
+
+const historyBody =
+  document.getElementById("historyTableBody");
+
+const historyMessage =
+  document.getElementById("historyMessage");
+
+const historySearch =
+  document.getElementById("historySearch");
+
+const historyStatus =
+  document.getElementById("historyStatus");
+
+const historyStaff =
+  document.getElementById("historyStaff");
+
+
+async function loadControlHistory() {
+  showMessage(
+    historyMessage,
+    "Chargement de l'historique...",
+    "info"
+  );
+
+  historyBody.innerHTML = `
+    <tr><td colspan="7">Chargement...</td></tr>
+  `;
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("mtgaka_ticket_control_logs")
+      .select(`
+        id,
+        ticket_code,
+        ticket_type,
+        staff_user_id,
+        staff_role,
+        control_status,
+        source_table,
+        controlled_at
+      `)
+      .order("controlled_at", { ascending: false })
+      .limit(200);
+
+    if (error) throw error;
+
+    historyData = data || [];
+
+    updateStaffFilter();
+    renderHistory();
+
+    hideMessage(historyMessage);
+
+  } catch (error) {
+    historyBody.innerHTML = `
+      <tr>
+        <td colspan="7">Impossible de charger l'historique.</td>
+      </tr>
+    `;
+
+    showMessage(
+      historyMessage,
+      "Erreur : " + error.message,
+      "error"
+    );
+  }
+}
+
+
+function updateStaffFilter() {
+  const previousValue = historyStaff.value;
+
+  const staffIds = [
+    ...new Set(
+      historyData.map(item => item.staff_user_id).filter(Boolean)
+    )
+  ];
+
+  historyStaff.innerHTML =
+    '<option value="">Tous les agents</option>';
+
+  staffIds.forEach(id => {
+    const option = document.createElement("option");
+
+    option.value = id;
+    option.textContent = id;
+
+    historyStaff.appendChild(option);
+  });
+
+  if (staffIds.includes(previousValue)) {
+    historyStaff.value = previousValue;
+  }
+}
+
+
+function getStatusLabel(status) {
+  const labels = {
+    ACCEPTED: "ACCEPTÉ",
+    ALREADY_USED: "DÉJÀ UTILISÉ",
+    PAYMENT_PENDING: "PAIEMENT EN ATTENTE",
+    INVALID: "INVALIDE",
+    NOT_FOUND: "INTROUVABLE"
+  };
+
+  return labels[status] || status || "-";
+}
+
+
+function getStatusClass(status) {
+  const classes = {
+    ACCEPTED: "accepted",
+    ALREADY_USED: "already",
+    PAYMENT_PENDING: "pending",
+    INVALID: "invalid",
+    NOT_FOUND: "notfound"
+  };
+
+  return classes[status] || "notfound";
+}
+
+
+function renderHistory() {
+  const search = historySearch.value.trim().toLowerCase();
+  const status = historyStatus.value;
+  const staff = historyStaff.value;
+
+  const filtered = historyData.filter(item => {
+    const matchesSearch =
+      !search ||
+      String(item.ticket_code || "").toLowerCase().includes(search);
+
+    const matchesStatus =
+      !status || item.control_status === status;
+
+    const matchesStaff =
+      !staff || item.staff_user_id === staff;
+
+    return matchesSearch && matchesStatus && matchesStaff;
+  });
+
+  if (filtered.length === 0) {
+    historyBody.innerHTML = `
+      <tr><td colspan="7">Aucun résultat trouvé.</td></tr>
+    `;
+  } else {
+    historyBody.innerHTML = filtered.map(item => `
+      <tr>
+        <td>${escapeHtml(formatDate(item.controlled_at))}</td>
+        <td>${escapeHtml(item.ticket_code)}</td>
+        <td>${escapeHtml(item.ticket_type || "-")}</td>
+        <td>${escapeHtml(item.staff_user_id || "-")}</td>
+        <td>${escapeHtml(item.staff_role || "-")}</td>
+        <td>
+          <span class="badge ${getStatusClass(item.control_status)}">
+            ${escapeHtml(getStatusLabel(item.control_status))}
+          </span>
+        </td>
+        <td>${escapeHtml(item.source_table || "-")}</td>
+      </tr>
+    `).join("");
+  }
+
+  document.getElementById("historyCount").textContent =
+    filtered.length + " résultat(s) affiché(s) sur " +
+    historyData.length + " contrôle(s) chargé(s).";
+}
+
+
+historySearch.addEventListener("input", renderHistory);
+historyStatus.addEventListener("change", renderHistory);
+historyStaff.addEventListener("change", renderHistory);
+
+document.getElementById("refreshHistoryButton")
+  .addEventListener("click", loadControlHistory);
+
+
+/* =====================================
+   CSV EXPORT
+===================================== */
+
+function csvCell(value) {
+  const text = String(value ?? "");
+
+  return '"' + text.replace(/"/g, '""') + '"';
+}
+
+document.getElementById("exportHistoryButton")
+  .addEventListener("click", exportHistoryCSV);
+
+function exportHistoryCSV() {
+  const search = historySearch.value.trim().toLowerCase();
+  const status = historyStatus.value;
+  const staff = historyStaff.value;
+
+  const filtered = historyData.filter(item => {
+    const matchesSearch =
+      !search ||
+      String(item.ticket_code || "").toLowerCase().includes(search);
+
+    const matchesStatus =
+      !status || item.control_status === status;
+
+    const matchesStaff =
+      !staff || item.staff_user_id === staff;
+
+    return matchesSearch && matchesStatus && matchesStaff;
+  });
+
+  if (filtered.length === 0) {
+    showMessage(
+      historyMessage,
+      "Aucune donnée à exporter.",
+      "error"
+    );
+    return;
+  }
+
+  const headers = [
+    "Date",
+    "Ticket",
+    "Type",
+    "Staff UUID",
+    "Rôle",
+    "Statut",
+    "Source"
+  ];
+
+  const rows = filtered.map(item => [
+    formatDate(item.controlled_at),
+    item.ticket_code,
+    item.ticket_type,
+    item.staff_user_id,
+    item.staff_role,
+    getStatusLabel(item.control_status),
+    item.source_table
+  ]);
+
+  const csv = [
+    headers.map(csvCell).join(";"),
+    ...rows.map(row => row.map(csvCell).join(";"))
+  ].join("\n");
+
+  const blob = new Blob(
+    ["\uFEFF" + csv],
+    { type: "text/csv;charset=utf-8;" }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download =
+    "MT-GAKA-controle-historique-" +
+    new Date().toISOString().slice(0, 10) +
+    ".csv";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  URL.revokeObjectURL(url);
+}
+
+
+/* =====================================
+   SESSION CHECK
+===================================== */
+
+async function checkExistingSession() {
+  const { data } = await supabaseClient.auth.getSession();
+
+  if (data && data.session) {
+    await supabaseClient.auth.signOut();
+  }
+}
+
+checkExistingSession();
 
 </script>
-<!-- MT.GAKA CHRISTMAS EDITION -->
-<div class="mtgaka-christmas-lights" aria-hidden="true"></div>
-<div class="mtgaka-christmas-tree" aria-hidden="true">🎄</div>
 
-<!-- END CHRISTMAS DECORATION -->
 </body>
 </html>
