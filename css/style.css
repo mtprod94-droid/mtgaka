@@ -7069,3 +7069,239 @@ a:hover {
         transition: none;
     }
 }
+
+/* =====================================================
+   MT.GAKA — CHRISTMAS EDITION 2026
+   PARTENAIRES & SPONSORS
+   ===================================================== */
+
+.partners-section {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+        radial-gradient(
+            ellipse at 10% 20%,
+            rgba(23, 75, 50, 0.20),
+            transparent 55%
+        ),
+        linear-gradient(145deg, #080808, #0b120d 55%, #080808);
+    border-bottom: 1px solid rgba(216, 181, 109, 0.18);
+}
+
+.partners-section::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 8%;
+    right: -150px;
+    width: 340px;
+    height: 340px;
+    border: 1px solid rgba(216, 181, 109, 0.10);
+    border-radius: 50%;
+    box-shadow:
+        0 0 0 35px rgba(216, 181, 109, 0.025),
+        0 0 0 75px rgba(216, 181, 109, 0.018);
+    pointer-events: none;
+}
+
+.partners-section .section-label,
+.partners-section .section-eyebrow {
+    color: #d8b56d;
+    letter-spacing: 0.22em;
+}
+
+.partners-section h2 {
+    color: #ffffff;
+}
+
+.partners-section h2 em {
+    color: #d8b56d;
+    font-style: normal;
+    text-shadow: 0 0 25px rgba(216, 181, 109, 0.12);
+}
+
+.partners-content {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 70px;
+    align-items: start;
+    margin-top: 55px;
+}
+
+.partners-statement {
+    border-left: 2px solid #d8b56d;
+    padding: 8px 0 8px 25px;
+}
+
+.partners-statement p {
+    color: #ffffff;
+    font-size: clamp(24px, 3vw, 38px);
+    line-height: 1.35;
+    font-weight: 500;
+}
+
+.partners-description p {
+    color: rgba(255, 255, 255, 0.66);
+    line-height: 1.9;
+    margin-bottom: 20px;
+}
+
+.partners-description .primary-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 15px;
+    background: #d8b56d;
+    color: #080808;
+    border: 1px solid #d8b56d;
+    transition: all 0.35s ease;
+}
+
+.partners-description .primary-button:hover {
+    background: #174b32;
+    color: #ffffff;
+    transform: translateY(-3px);
+    box-shadow: 0 0 25px rgba(216, 181, 109, 0.16);
+}
+
+.partners-description .primary-button span {
+    color: inherit;
+}
+
+.partners-categories {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-top: 65px;
+}
+
+.partner-category {
+    min-height: 125px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 22px 20px;
+    background: linear-gradient(
+        145deg,
+        rgba(23, 75, 50, 0.17),
+        rgba(255, 255, 255, 0.015)
+    );
+    border: 1px solid rgba(216, 181, 109, 0.17);
+    transition: all 0.35s ease;
+}
+
+.partner-category:hover {
+    transform: translateY(-5px);
+    border-color: rgba(216, 181, 109, 0.55);
+    background: rgba(23, 75, 50, 0.25);
+}
+
+.partner-category span {
+    color: #d8b56d;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+}
+
+.partner-category strong {
+    color: #ffffff;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    line-height: 1.5;
+}
+
+.partners-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-top: 45px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(216, 181, 109, 0.18);
+}
+
+.partners-footer span:first-child {
+    color: #d8b56d;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+}
+
+.partners-footer span:last-child {
+    color: rgba(255, 255, 255, 0.48);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-align: right;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+    .partners-content {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    .partners-categories {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .partners-section::before {
+        width: 200px;
+        height: 200px;
+        right: -110px;
+    }
+
+    .partners-content {
+        margin-top: 35px;
+        gap: 25px;
+    }
+
+    .partners-statement {
+        padding-left: 18px;
+    }
+
+    .partners-statement p {
+        font-size: 25px;
+    }
+
+    .partners-description p {
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    .partners-categories {
+        gap: 10px;
+        margin-top: 40px;
+    }
+
+    .partner-category {
+        min-height: 105px;
+        padding: 16px 13px;
+    }
+
+    .partner-category strong {
+        font-size: 10px;
+    }
+
+    .partners-footer {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 30px;
+    }
+
+    .partners-footer span:last-child {
+        text-align: left;
+        font-size: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .partner-category,
+    .partners-description .primary-button {
+        transition: none;
+    }
+}
