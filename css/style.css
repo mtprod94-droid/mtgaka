@@ -6260,3 +6260,108 @@ a:hover {
         font-size: 10px;
     }
 }
+
+/* =========================================
+   MT.GAKA CHRISTMAS EDITION 2026
+   ANIMATED CHRISTMAS ATMOSPHERE
+   ========================================= */
+
+.hero-section {
+    position: relative;
+    overflow: hidden;
+}
+
+.christmas-atmosphere {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.christmas-snow {
+    position: absolute;
+    top: -30px;
+    color: rgba(216, 181, 109, 0.72);
+    font-size: 15px;
+    animation: christmasFall linear infinite;
+    text-shadow: 0 0 12px rgba(216, 181, 109, 0.5);
+}
+
+.snow-1 {
+    left: 8%;
+    animation-duration: 12s;
+}
+
+.snow-2 {
+    left: 21%;
+    animation-duration: 17s;
+    animation-delay: 3s;
+    font-size: 11px;
+}
+
+.snow-3 {
+    left: 38%;
+    animation-duration: 14s;
+    animation-delay: 1s;
+}
+
+.snow-4 {
+    left: 53%;
+    animation-duration: 19s;
+    animation-delay: 5s;
+    font-size: 12px;
+}
+
+.snow-5 {
+    left: 68%;
+    animation-duration: 15s;
+    animation-delay: 2s;
+}
+
+.snow-6 {
+    left: 79%;
+    animation-duration: 18s;
+    animation-delay: 4s;
+    font-size: 12px;
+}
+
+.snow-7 {
+    left: 91%;
+    animation-duration: 13s;
+    animation-delay: 6s;
+}
+
+.snow-8 {
+    left: 46%;
+    animation-duration: 20s;
+    animation-delay: 7s;
+    font-size: 10px;
+}
+
+@keyframes christmasFall {
+    0% {
+        transform: translateY(-30px) rotate(0deg);
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 0.8;
+    }
+
+    85% {
+        opacity: 0.6;
+    }
+
+    100% {
+        transform: translateY(100vh) rotate(240deg);
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .christmas-snow {
+        animation: none;
+        display: none;
+    }
+}
