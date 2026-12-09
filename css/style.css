@@ -538,79 +538,36 @@ body.menu-is-open .main-navigation a {
     overflow: hidden;
 }
 
-/* 🎃 MT.GAKA – HALLOWEEN LIGHT EFFECT */
+/* =========================================
+   MT.GAKA — CHRISTMAS EDITION 2026
+   ========================================= */
+
 .hero-section {
     background:
         radial-gradient(
             ellipse at 80% 25%,
-            rgba(255, 117, 24, 0.32) 0%,
-            rgba(255, 117, 24, 0.12) 35%,
+            rgba(25, 92, 55, 0.22) 0%,
+            rgba(199, 161, 90, 0.10) 35%,
             transparent 70%
         );
 }
 
-.hero-content {
-    position: relative;
-    z-index: 5;
-    width: min(100%, var(--max-width));
-    margin: auto;
+:root {
+    --christmas-green: #174b32;
+    --christmas-gold: #d8b56d;
 }
 
-.hero-eyebrow {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 25px;
-    color: var(--gold-light);
-    font-size: 8px;
-    font-weight: 600;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
+.admin-menu-divider {
+    border-top: 1px solid rgba(216, 181, 109, 0.35);
+    padding-top: 22px;
+    margin-top: 8px;
 }
 
-.hero-eyebrow::before {
-    content: "";
-    width: 34px;
-    height: 1px;
-    background: var(--gold);
-}
-
-.hero-title {
-    max-width: 900px;
-    font-family: var(--serif);
-    font-size: clamp(76px, 22vw, 190px);
-    font-weight: 500;
-    line-height: 0.72;
-    letter-spacing: -0.065em;
-}
-
-.hero-title span {
-    display: block;
-    color: var(--gold-light);
-}
-
-.hero-tagline {
-    margin-top: 38px;
-    max-width: 560px;
-    font-family: var(--serif);
-    font-size: clamp(31px, 8vw, 62px);
-    line-height: 0.94;
-    color: var(--white);
-}
-
-.hero-description {
-    max-width: 500px;
-    margin-top: 25px;
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.9;
-}
-
-.hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 11px;
-    margin-top: 32px;
+.admin-menu-divider span {
+    color: var(--christmas-gold);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    font-weight: 700;
 }
 
 
