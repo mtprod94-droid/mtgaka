@@ -1050,29 +1050,31 @@ async function startCamera() {
     if (!window.ZXingBrowser) {
       throw new Error("La bibliothèque ZXing n'est pas disponible.");
     }
-
-    if (!navigator.mediaDevices ||
-        !navigator.mediaDevices.getUserMedia) {
-      throw new Error("Votre navigateur ne permet pas l'accès à la caméra.");
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error("Accès caméra indisponible.");
     }
-
     if (!codeReader) {
-      codeReader = new ZXingBrowser.BrowserQRCodeReader();
+      codeReader = new ZXingBrowser.BrowserQRCodeReader(
+        undefined,
+        {
+          delayBetweenScanAttempts: 150,
+          delayBetweenScanSuccess: 500
+        }
+      );
     }
-
     cameraControls = await codeReader.decodeFromVideoDevice(
       undefined,
       "reader",
       (result, error) => {
         if (result) {
-          ticketInput.value = result.getText();
-
+          const scannedCode = result.getText().trim();
+          if (!scannedCode) return;
+          ticketInput.value = scannedCode;
           stopCamera();
           checkTicket();
         }
       }
     );
-
   } catch (error) {
     showTicketResult(
       "invalid",
