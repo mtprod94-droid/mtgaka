@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
+
+  <title>MT.GAKA | Espace Personnel</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --gold: #c9a96e;
+      --gold-light: #e5ca91;
+      --black: #090909;
+      --panel: #111111;
+      --border: rgba(201,169,110,.22);
+      --text: #f5f1e9;
+      --muted: #929292;
+      --danger: #ff6969;
+      --success: #69d69a;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 22px;
+      background:
+        radial-gradient(circle at 50% 10%, rgba(201,169,110,.13), transparent 38%),
+        linear-gradient(145deg, #080808, #15120d 55%, #080808);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 430px;
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .crown {
+      font-size: 39px;
+      margin-bottom: 8px;
+      filter: drop-shadow(0 0 12px rgba(201,169,110,.3));
+    }
+
+    .brand h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 35px;
+      letter-spacing: 5px;
+      color: var(--gold-light);
+    }
+
+    .brand .subtitle {
+      margin-top: 7px;
+      font-size: 10px;
+      letter-spacing: 4px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .line {
+      width: 55px;
+      height: 2px;
+      margin: 19px auto 0;
+      background: var(--gold);
+    }
+
+    .card {
+      padding: 34px 27px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: rgba(17,17,17,.94);
+      box-shadow: 0 20px 70px rgba(0,0,0,.5);
+      backdrop-filter: blur(15px);
+    }
+
+    .card h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 25px;
+      text-align: center;
+      margin-bottom: 9px;
+    }
+
+    .description {
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+      line-height: 1.6;
+      margin-bottom: 29px;
+    }
+
+    .field {
+      margin-bottom: 19px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 9px;
+      letter-spacing: .5px;
+    }
+
+    input {
+      width: 100%;
+      padding: 15px;
+      border: 1px solid #34312b;
+      border-radius: 10px;
+      background: #090909;
+      color: white;
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+      transition: .2s;
+    }
+
+    input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(201,169,110,.1);
+    }
+
+    input::placeholder {
+      color: #666;
+    }
+
+    .password-wrap {
+      position: relative;
+    }
+
+    .password-wrap input {
+      padding-right: 65px;
+    }
+
+    .toggle {
+      position: absolute;
+      right: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .login-button {
+      width: 100%;
+      padding: 16px;
+      margin-top: 9px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #b99351, #e5ca91, #b99351);
+      color: #15110a;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .login-button:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+
+    .login-button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .message {
+      display: none;
+      padding: 13px;
+      margin-top: 18px;
+      border-radius: 9px;
+      font-size: 12px;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .message.error {
+      display: block;
+      color: var(--danger);
+      background: rgba(255,80,80,.08);
+      border: 1px solid rgba(255,80,80,.2);
+    }
+
+    .message.success {
+      display: block;
+      color: var(--success);
+      background: rgba(80,220,140,.08);
+      border: 1px solid rgba(80,220,140,.2);
+    }
+
+    .footer {
+      margin-top: 25px;
+      text-align: center;
+      color: #777;
+      font-size: 10px;
+      letter-spacing: 1.2px;
+      line-height: 1.8;
+    }
+
+    .footer strong {
+      color: var(--gold);
+    }
+
+    .security {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      margin-top: 22px;
+      color: #777;
+      font-size: 10px;
+    }
+
+    .security span {
+      color: var(--success);
+    }
+
+    @media(max-width:380px) {
+      .card {
+        padding: 27px 20px;
+      }
+
+      .brand h1 {
+        font-size: 30px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="container">
+
+    <header class="brand">
+      <div class="crown">♛</div>
+      <h1>MT.GAKA</h1>
+      <div class="subtitle">Youth Experience</div>
+      <div class="line"></div>
+    </header>
+
+    <section class="card">
+
+      <h2>Espace Personnel</h2>
+
+      <p class="description">
+        Bienvenue dans votre espace professionnel MT.GAKA.
+        Veuillez vous connecter avec vos identifiants.
+      </p>
+
+      <form id="loginForm">
+
+        <div class="field">
+          <label for="username">NOM D'UTILISATEUR</label>
+
+          <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Votre identifiant"
+            autocomplete="username"
+            maxlength="30"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="password">MOT DE PASSE</label>
+
+          <div class="password-wrap">
+
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Votre mot de passe"
+              autocomplete="current-password"
+              required
+            >
+
+            <button
+              type="button"
+              class="toggle"
+              id="togglePassword"
+            >
+              VOIR
+            </button>
+
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="login-button"
+          id="loginButton"
+        >
+          SE CONNECTER
+        </button>
+
+        <div
+          id="message"
+          class="message"
+          role="status"
+          aria-live="polite"
+        ></div>
+
+      </form>
+
+      <div class="security">
+        <span>●</span>
+        Connexion sécurisée
+      </div>
+
+    </section>
+
+    <footer class="footer">
+      <strong>MT.GAKA</strong><br>
+      LA JEUNESSE EN MOUVEMENT<br>
+      © 2026 – TOUS DROITS RÉSERVÉS
+    </footer>
+
+  </main>
+
+  <script>
+    // =====================================
+    // SUPABASE CONFIGURATION
+    // =====================================
+
+    const SUPABASE_URL =
+      "https://hfucvtipxcenhklxasro.supabase.co";
+
+    const SUPABASE_ANON_KEY =
+      "sb_publishable_U_5Ez8S4rg9nwMMa_Uzv_A_ixq5iKA3";
+
+    const supabase = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY,
+      {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: false
+        }
+      }
+    );
+
+    // =====================================
+    // ELEMENTS
+    // =====================================
+
+    const loginForm = document.getElementById("loginForm");
+    const usernameInput = document.getElementById("username");
+    const passwordInput = document.getElementById("password");
+    const loginButton = document.getElementById("loginButton");
+    const messageBox = document.getElementById("message");
+    const togglePassword = document.getElementById("togglePassword");
+
+    // =====================================
+    // MESSAGE DISPLAY
+    // =====================================
+
+    function showMessage(text, type) {
+      messageBox.textContent = text;
+      messageBox.className = "message " + type;
+    }
+
+    // =====================================
+    // PASSWORD VISIBILITY
+    // =====================================
+
+    togglePassword.addEventListener("click", () => {
+      const hidden = passwordInput.type === "password";
+
+      passwordInput.type = hidden ? "text" : "password";
+
+      togglePassword.textContent = hidden ? "CACHER" : "VOIR";
+    });
+
+    // =====================================
+    // LOGIN
+    // =====================================
+
+    loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const username = usernameInput.value.trim().toUpperCase();
+      const password = passwordInput.value;
+
+      if (!username || !password) {
+        showMessage(
+          "Veuillez remplir tous les champs.",
+          "error"
+        );
+        return;
+      }
+
+      loginButton.disabled = true;
+      loginButton.textContent = "CONNEXION...";
+      messageBox.className = "message";
+
+      try {
+
+        // Call login Edge Function
+        const { data, error } = await supabase.functions.invoke(
+          "mtgaka-staff-login",
+          {
+            body: {
+              username,
+              password
+            }
+          }
+        );
+
+        if (error) {
+          console.error("Login function error:", error);
+          throw new Error(
+            data?.error || "Impossible de contacter le serveur."
+          );
+        }
+
+        if (!data || !data.success) {
+          throw new Error(
+            data?.error || "Identifiant ou mot de passe incorrect."
+          );
+        }
+
+        // Validate response
+        if (
+          !data.access_token ||
+          !data.refresh_token ||
+          !["ADMIN", "ENTRY"].includes(data.role)
+        ) {
+          throw new Error("Réponse de connexion invalide.");
+        }
+
+        // Save Supabase session
+        const { error: sessionError } =
+          await supabase.auth.setSession({
+            access_token: data.access_token,
+            refresh_token: data.refresh_token
+          });
+
+        if (sessionError) {
+          throw sessionError;
+        }
+
+        // First login: mandatory password change
+        if (data.must_change_password === true) {
+
+          showMessage(
+            "Connexion réussie. Modification du mot de passe obligatoire.",
+            "success"
+          );
+
+          sessionStorage.setItem(
+            "mtgaka_staff_username",
+            data.username
+          );
+
+          window.location.replace("change-password.html");
+          return;
+        }
+
+        // ADMIN dashboard
+        if (data.role === "ADMIN") {
+
+          showMessage(
+            "Connexion réussie. Ouverture de l'administration...",
+            "success"
+          );
+
+          window.location.replace("staff-admin.html");
+          return;
+        }
+
+        // ENTRY: temporary safe landing until
+        // the existing ticket-control page is verified.
+        if (data.role === "ENTRY") {
+
+          showMessage(
+            "Connexion réussie. Votre accès ENTRY est activé. La connexion à l'interface de contrôle des billets sera configurée.",
+            "success"
+          );
+
+          loginButton.textContent = "CONNECTÉ";
+          passwordInput.value = "";
+
+          return;
+        }
+
+      } catch (error) {
+
+        console.error("STAFF LOGIN:", error);
+
+        showMessage(
+          error.message || "Une erreur est survenue.",
+          "error"
+        );
+
+      } finally {
+
+        if (loginButton.textContent !== "CONNECTÉ") {
+          loginButton.disabled = false;
+          loginButton.textContent = "SE CONNECTER";
+        }
+
+      }
+    });
+
+  </script>
+
+</body>
+</html>
