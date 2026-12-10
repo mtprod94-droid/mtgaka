@@ -1021,7 +1021,7 @@ document.getElementById("refreshStatsButton")
   .addEventListener("click",loadDashboardStats);
 
 /* =====================================
-   TICKET SCANNER
+   TICKET SCANNER - QR CODE
 ===================================== */
 
 let codeReader = null;
@@ -1030,7 +1030,7 @@ let cameraControls = null;
 const ticketInput = document.getElementById("ticketInput");
 const ticketResult = document.getElementById("ticketResult");
 
-function showTicketResult(type,title,details) {
+function showTicketResult(type, title, details) {
   ticketResult.className = "result " + type;
 
   ticketResult.innerHTML = `
@@ -1040,28 +1040,27 @@ function showTicketResult(type,title,details) {
 }
 
 async function startCamera() {
-  if (!window.ZXingBrowser) {
-    showTicketResult(
-      "invalid",
-      "ERREUR",
-      "Le scanner n'a pas pu être chargé."
-    );
-    return;
-  }
-
   try {
+    if (!window.ZXingBrowser) {
+      throw new Error("La bibliothèque ZXing n'est pas disponible.");
+    }
+
+    if (!navigator.mediaDevices ||
+        !navigator.mediaDevices.getUserMedia) {
+      throw new Error("Votre navigateur ne permet pas l'accès à la caméra.");
+    }
+
     if (!codeReader) {
-      codeReader = new ZXingBrowser.BrowserPDF417Reader();
+      codeReader = new ZXingBrowser.BrowserQRCodeReader();
     }
 
     cameraControls = await codeReader.decodeFromVideoDevice(
       undefined,
       "reader",
-      (result,error) => {
+      (result, error) => {
         if (result) {
-          const scannedCode = result.getText();
+          ticketInput.value = result.getText();
 
-          ticketInput.value = scannedCode;
           stopCamera();
           checkTicket();
         }
@@ -1085,15 +1084,15 @@ function stopCamera() {
 }
 
 document.getElementById("startCameraButton")
-  .addEventListener("click",startCamera);
+  .addEventListener("click", startCamera);
 
 document.getElementById("stopCameraButton")
-  .addEventListener("click",stopCamera);
+  .addEventListener("click", stopCamera);
 
 document.getElementById("checkTicketButton")
-  .addEventListener("click",checkTicket);
+  .addEventListener("click", checkTicket);
 
-ticketInput.addEventListener("keydown",function(event) {
+ticketInput.addEventListener("keydown", function(event) {
   if (event.key === "Enter") {
     checkTicket();
   }
