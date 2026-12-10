@@ -7,6 +7,7 @@
 <title>MT.GAKA | BOSS Administration</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 :root {
   --gold:#c9a96e;
@@ -1667,162 +1668,375 @@ async function copyTicket(ticketNumber) {
 }
 /* =========================
    PARTAGER UNE INVITATION
+   MT.GAKA LUXURY TICKET PNG
 ========================= */
-function getInvitationText(ticket) {
-  return [
-    "MT.GAKA · INVITATION OFFICIELLE",
-    "",
-    "RESPONSABLE : " + ticket.inviter_name,
-    "RÔLE : " + ticket.inviter_role,
-    "ÉVÉNEMENT : CHALLENGE DAY",
-    "DATE : 24 DÉCEMBRE 2026",
-    "",
-    "NUMÉRO DE TICKET :",
-    ticket.ticket_number,
-    "",
-    "Présentez ce QR code à l'entrée.",
-    "Chaque invitation ne peut être utilisée qu'une seule fois.",
-    "",
-    "MT.GAKA · LA JEUNESSE EN MOUVEMENT"
-  ].join("\n");
-}
-function getQRBlob(container) {
-  return new Promise((resolve, reject) => {
-    if (!container) {
-      reject(new Error("QR-Code introuvable."));
-      return;
+
+async function createInvitationImage(ticket, index) {
+
+  if (typeof html2canvas === "undefined") {
+    throw new Error("La bibliothèque de création d'image est indisponible.");
+  }
+
+  const card = document.getElementById(`invitation-${index}`);
+
+  if (!card) {
+    throw new Error("Invitation introuvable.");
+  }
+
+  const qrContainer = card.querySelector(".qr-area");
+  const qrBlob = await getQRBlob(qrContainer);
+
+  const qrURL = URL.createObjectURL(qrBlob);
+
+  const status = String(ticket.ticket_status || "UNKNOWN").toUpperCase();
+
+  const statusColor =
+    status === "VALID" ? "#42bd78" :
+    status === "USED" ? "#e8c77f" :
+    status === "CANCELLED" ? "#e35c5c" :
+    "#aaaaaa";
+
+  const ticketElement = document.createElement("div");
+
+  ticketElement.style.cssText = `
+    position:fixed;
+    left:-10000px;
+    top:0;
+    width:900px;
+    padding:55px;
+    box-sizing:border-box;
+    background:#090909;
+    color:white;
+    font-family:Arial,sans-serif;
+    text-align:center;
+    overflow:hidden;
+  `;
+
+  ticketElement.innerHTML = `
+
+    <div style="
+      border:3px solid #c9a96e;
+      padding:45px 40px;
+      background:
+        radial-gradient(circle at top,#292014 0%,#111 45%,#090909 100%);
+      position:relative;
+    ">
+
+      <div style="
+        color:#c9a96e;
+        font-size:25px;
+        letter-spacing:9px;
+        font-weight:bold;
+      ">
+        ♛ MT.GAKA
+      </div>
+
+      <div style="
+        color:#aaa;
+        font-size:13px;
+        letter-spacing:5px;
+        margin-top:10px;
+      ">
+        LA JEUNESSE EN MOUVEMENT
+      </div>
+
+      <div style="
+        width:100px;
+        height:2px;
+        background:#c9a96e;
+        margin:30px auto;
+      "></div>
+
+      <h1 style="
+        color:#c9a96e;
+        font-size:32px;
+        letter-spacing:4px;
+        margin:0 0 12px;
+      ">
+        INVITATION OFFICIELLE
+      </h1>
+
+      <p style="
+        color:#aaa;
+        font-size:15px;
+        letter-spacing:3px;
+        margin-bottom:35px;
+      ">
+        CHALLENGE DAY · 2026
+      </p>
+
+      <div style="
+        border:1px solid #66502c;
+        background:#151515;
+        padding:25px;
+        text-align:left;
+        line-height:2;
+        font-size:19px;
+      ">
+
+        <div>
+          <span style="color:#c9a96e;font-weight:bold;">
+            RESPONSABLE :
+          </span>
+          ${escapeHTML(ticket.inviter_name)}
+        </div>
+
+        <div>
+          <span style="color:#c9a96e;font-weight:bold;">
+            RÔLE :
+          </span>
+          ${escapeHTML(ticket.inviter_role)}
+        </div>
+
+        <div>
+          <span style="color:#c9a96e;font-weight:bold;">
+            ÉVÉNEMENT :
+          </span>
+          CHALLENGE DAY
+        </div>
+
+        <div>
+          <span style="color:#c9a96e;font-weight:bold;">
+            DATE :
+          </span>
+          24 DÉCEMBRE 2026
+        </div>
+
+      </div>
+
+      <div style="
+        color:#c9a96e;
+        font-size:15px;
+        letter-spacing:3px;
+        margin-top:35px;
+        margin-bottom:15px;
+      ">
+        VOTRE TICKET OFFICIEL
+      </div>
+
+      <div style="
+        background:white;
+        padding:20px;
+        width:290px;
+        height:290px;
+        margin:auto;
+        box-sizing:border-box;
+      ">
+        <img
+          src="${qrURL}"
+          style="
+            width:250px;
+            height:250px;
+            display:block;
+          "
+        >
+      </div>
+
+      <div style="
+        color:#c9a96e;
+        font-size:15px;
+        letter-spacing:3px;
+        margin-top:30px;
+        margin-bottom:12px;
+      ">
+        NUMÉRO DE TICKET
+      </div>
+
+      <div style="
+        color:white;
+        font-family:monospace;
+        font-size:21px;
+        border:1px dashed #c9a96e;
+        padding:18px;
+        overflow-wrap:anywhere;
+      ">
+        ${escapeHTML(ticket.ticket_number)}
+      </div>
+
+      <div style="
+        margin-top:25px;
+        font-size:16px;
+        font-weight:bold;
+        color:${statusColor};
+        letter-spacing:3px;
+      ">
+        ${escapeHTML(status)}
+      </div>
+
+      <div style="
+        margin-top:30px;
+        color:#ccc;
+        font-size:16px;
+        line-height:1.8;
+      ">
+        PRÉSENTEZ CE QR CODE À L'ENTRÉE.<br>
+        CHAQUE INVITATION NE PEUT ÊTRE UTILISÉE<br>
+        QU'UNE SEULE FOIS.
+      </div>
+
+      <div style="
+        width:100px;
+        height:2px;
+        background:#c9a96e;
+        margin:35px auto 25px;
+      "></div>
+
+      <div style="
+        color:#c9a96e;
+        font-size:19px;
+        letter-spacing:3px;
+        font-weight:bold;
+      ">
+        MT.GAKA
+      </div>
+
+      <div style="
+        color:#999;
+        font-size:13px;
+        letter-spacing:4px;
+        margin-top:8px;
+      ">
+        LA JEUNESSE EN MOUVEMENT
+      </div>
+
+    </div>
+  `;
+
+  document.body.appendChild(ticketElement);
+
+  try {
+
+    const qrImage = ticketElement.querySelector("img");
+
+    await new Promise((resolve, reject) => {
+      qrImage.onload = resolve;
+      qrImage.onerror = () =>
+        reject(new Error("Impossible de charger le QR-Code."));
+      if (qrImage.complete && qrImage.naturalWidth > 0) {
+        resolve();
+      }
+    });
+
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
     }
-    const canvas = container.querySelector("canvas");
-    if (canvas) {
+
+    const canvas = await html2canvas(ticketElement, {
+      scale: 2,
+      backgroundColor: "#090909",
+      useCORS: true,
+      logging: false
+    });
+
+    const imageBlob = await new Promise((resolve, reject) => {
       canvas.toBlob(blob => {
-        if (!blob) {
-          reject(new Error("Impossible de créer l'image QR."));
-          return;
+        if (blob) {
+          resolve(blob);
+        } else {
+          reject(new Error("Impossible de créer le ticket PNG."));
         }
-        resolve(blob);
       }, "image/png");
-      return;
-    }
-    const image = container.querySelector("img");
-    if (image && image.src) {
-      fetch(image.src)
-        .then(response => {
-          if (!response.ok) {
-            throw new Error("Image QR inaccessible.");
-          }
-          return response.blob();
-        })
-        .then(resolve)
-        .catch(reject);
-      return;
-    }
-    reject(new Error("Le QR-Code n'est pas encore prêt."));
-  });
+    });
+
+    return imageBlob;
+
+  } finally {
+
+    ticketElement.remove();
+    URL.revokeObjectURL(qrURL);
+
+  }
 }
+
+
 async function shareInvitation(index) {
+
   const ticket = invitationTickets[index];
+
   if (!ticket) {
-    showInvitationMessage(
-      "Invitation introuvable.",
-      "error"
-    );
+    showInvitationMessage("Invitation introuvable.", "error");
     return;
   }
-  const card =
-    document.getElementById(`invitation-${index}`);
-  const qrContainer =
-    card?.querySelector(".qr-area");
-  const shareButton =
-    card?.querySelector(".share-btn");
-  if (!qrContainer) {
-    showInvitationMessage(
-      "QR-Code introuvable pour cette invitation.",
-      "error"
-    );
-    return;
-  }
+
+  const card = document.getElementById(`invitation-${index}`);
+  const shareButton = card?.querySelector(".share-btn");
+
   if (shareButton) {
     shareButton.disabled = true;
     shareButton.textContent = "PRÉPARATION...";
   }
+
   try {
-    const qrBlob = await getQRBlob(qrContainer);
+
+    const imageBlob = await createInvitationImage(ticket, index);
+
     const file = new File(
-      [qrBlob],
+      [imageBlob],
       ticket.ticket_number + ".png",
       { type: "image/png" }
     );
-    const shareText = getInvitationText(ticket);
+
     if (
       navigator.share &&
       navigator.canShare &&
       navigator.canShare({ files: [file] })
     ) {
+
       await navigator.share({
         title: "MT.GAKA · Invitation officielle",
-        text: shareText,
+        text: "MT.GAKA · INVITATION OFFICIELLE",
         files: [file]
       });
+
       showInvitationMessage(
-        "Invitation partagée avec succès."
+        "Invitation officielle partagée avec succès."
       );
+
     } else {
-      // Solution de secours : télécharger le QR-code.
-      const imageURL = URL.createObjectURL(qrBlob);
-      const downloadLink =
-        document.createElement("a");
+
+      const imageURL = URL.createObjectURL(imageBlob);
+
+      const downloadLink = document.createElement("a");
+
       downloadLink.href = imageURL;
-      downloadLink.download =
-        ticket.ticket_number + ".png";
+      downloadLink.download = ticket.ticket_number + ".png";
+
       document.body.appendChild(downloadLink);
       downloadLink.click();
       downloadLink.remove();
+
       setTimeout(() => {
         URL.revokeObjectURL(imageURL);
-      }, 10000);
-      // Partage du texte si le partage natif est disponible.
-      if (navigator.share) {
-        try {
-          await navigator.share({
-            title: "MT.GAKA · Invitation officielle",
-            text: shareText
-          });
-          showInvitationMessage(
-            "Le QR-Code a été téléchargé. Vous pouvez joindre cette image au message partagé."
-          );
-        } catch (shareError) {
-          if (shareError.name === "AbortError") {
-            showInvitationMessage(
-              "QR-Code téléchargé. Le partage du message a été annulé."
-            );
-          } else {
-            showInvitationMessage(
-              "QR-Code téléchargé. Joignez l'image manuellement à votre message."
-            );
-          }
-        }
-      } else {
-        showInvitationMessage(
-          "QR-Code téléchargé. Vous pouvez maintenant le partager depuis vos fichiers ou votre galerie."
-        );
-      }
-    }
-  } catch (error) {
-    if (error.name === "AbortError") {
+      }, 30000);
+
       showInvitationMessage(
-        "Partage annulé."
+        "Invitation complète téléchargée. Vous pouvez maintenant la partager."
       );
+
+    }
+
+  } catch (error) {
+
+    if (error.name === "AbortError") {
+
+      showInvitationMessage("Partage annulé.");
+
     } else {
+
       showInvitationMessage(
-        error.message || "Impossible de partager cette invitation.",
+        error.message || "Impossible de partager l'invitation.",
         "error"
       );
+
     }
+
   } finally {
+
     if (shareButton) {
       shareButton.disabled = false;
       shareButton.textContent = "PARTAGER";
     }
+
   }
 }
 /* =========================
