@@ -31,7 +31,7 @@
 body {
   background:var(--bg);
   color:var(--white);
-  font-family:Arial, sans-serif;
+  font-family:Arial,sans-serif;
   min-height:100vh;
   overflow-x:hidden;
 }
@@ -44,12 +44,12 @@ body::before {
   z-index:0;
   opacity:.16;
   background:
-    radial-gradient(circle at 20% 20%, #c9a96e 0, transparent 30%),
-    radial-gradient(circle at 80% 80%, #274b3c 0, transparent 30%);
+    radial-gradient(circle at 20% 20%,#c9a96e 0,transparent 30%),
+    radial-gradient(circle at 80% 80%,#274b3c 0,transparent 30%);
 }
 
 .container {
-  width:min(100% - 28px, 1050px);
+  width:min(100% - 28px,1050px);
   margin:25px auto;
   position:relative;
   z-index:1;
@@ -471,8 +471,7 @@ footer {
   <div id="loginMessage" class="message"></div>
 </section>
 
-
-<!-- 1. SCANNER -->
+<!-- SCANNER -->
 <section id="scannerSection" class="card hidden">
   <h2>📷 Contrôle des tickets</h2>
 
@@ -500,8 +499,7 @@ footer {
   <div id="ticketResult" class="result"></div>
 </section>
 
-
-<!-- 2. DASHBOARD ADMIN -->
+<!-- DASHBOARD ADMIN -->
 <section id="dashboardSection" class="card hidden">
   <h2>📊 Tableau de bord</h2>
 
@@ -549,8 +547,7 @@ footer {
   <div id="statsMessage" class="message"></div>
 </section>
 
-
-<!-- 3. ADMIN TOOLS -->
+<!-- ADMIN TOOLS -->
 <section id="adminToolsSection" class="card hidden">
   <h2>⚙️ Administration</h2>
 
@@ -573,8 +570,7 @@ footer {
   </div>
 </section>
 
-
-<!-- 4. ACCESS CONTROL HISTORY -->
+<!-- HISTORY -->
 <section id="historySection" class="card hidden">
   <h2>📋 Historique des contrôles</h2>
 
@@ -594,11 +590,8 @@ footer {
 
   <div style="margin-top:20px">
     <div class="history-controls">
-      <input
-        id="historySearch"
-        type="search"
-        placeholder="Rechercher un numéro de ticket..."
-      >
+      <input id="historySearch" type="search"
+        placeholder="Rechercher un numéro de ticket...">
 
       <select id="historyStatus">
         <option value="">Tous les statuts</option>
@@ -646,14 +639,12 @@ footer {
   </p>
 </section>
 
-
 <footer>
   MT.GAKA · LA JEUNESSE EN MOUVEMENT<br>
   Système officiel de contrôle des tickets
 </footer>
 
 </div>
-
 
 <script>
 /* =====================================
@@ -668,9 +659,15 @@ const SUPABASE_KEY =
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
-  SUPABASE_KEY
+  SUPABASE_KEY,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  }
 );
-
 
 /* =====================================
    MODE DE CONNEXION
@@ -694,12 +691,11 @@ if (entryMode) {
   loginEmail.required = false;
 }
 
-
 /* =====================================
    GENERAL HELPERS
 ===================================== */
 
-function showMessage(element, text, type = "info") {
+function showMessage(element,text,type="info") {
   element.textContent = text;
   element.className = "message " + type;
 }
@@ -710,13 +706,13 @@ function hideMessage(element) {
 }
 
 function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, function(char) {
+  return String(value ?? "").replace(/[&<>"']/g,function(char) {
     return {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#039;"
     }[char];
   });
 }
@@ -724,8 +720,8 @@ function escapeHtml(value) {
 function formatDate(value) {
   if (!value) return "-";
 
-  return new Date(value).toLocaleString("fr-FR", {
-    timeZone: "Africa/Lome"
+  return new Date(value).toLocaleString("fr-FR",{
+    timeZone:"Africa/Lome"
   });
 }
 
@@ -735,10 +731,124 @@ function getTicketFromURL() {
   return (
     urlParams.get("ticket") ||
     urlParams.get("code") ||
-    window.location.hash.replace("#", "")
+    window.location.hash.replace("#","")
   );
 }
 
+/* =====================================
+   SESSION AND ROLE MANAGEMENT
+===================================== */
+
+let currentStaffRole = null;
+let sessionInitializationDone = false;
+
+async function verifyStaffSession(session) {
+  if (!session || !session.user) {
+    return {
+      authorized:false,
+      reason:"Aucune session active."
+    };
+  }
+
+  const {data:role,error:roleError} =
+    await supabaseClient.rpc("mtgaka_current_staff_role");
+
+  if (roleError) {
+    throw roleError;
+  }
+
+  const expectedRole = entryMode ? "ENTRY" : "ADMIN";
+
+  if (role !== expectedRole) {
+    return {
+      authorized:false,
+      reason:"Accès refusé. Rôle requis : " + expectedRole
+    };
+  }
+
+  const {data:access,error:accessError} =
+    await supabaseClient.rpc("mtgaka_check_staff_access");
+
+  if (accessError) {
+    throw accessError;
+  }
+
+  if (access === false) {
+    return {
+      authorized:false,
+      reason:"Votre accès a été désactivé."
+    };
+  }
+
+  return {
+    authorized:true,
+    role
+  };
+}
+
+function showLogin(reason) {
+  currentStaffRole = null;
+
+  document.getElementById("loginSection")
+    .classList.remove("hidden");
+
+  document.getElementById("scannerSection")
+    .classList.add("hidden");
+
+  document.getElementById("dashboardSection")
+    .classList.add("hidden");
+
+  document.getElementById("adminToolsSection")
+    .classList.add("hidden");
+
+  document.getElementById("historySection")
+    .classList.add("hidden");
+
+  stopCamera();
+
+  if (reason) {
+    showMessage(
+      document.getElementById("loginMessage"),
+      reason,
+      "error"
+    );
+  }
+}
+
+async function showAuthorizedInterface(role) {
+  currentStaffRole = role;
+
+  document.getElementById("loginSection")
+    .classList.add("hidden");
+
+  document.getElementById("scannerSection")
+    .classList.remove("hidden");
+
+  const isAdmin = role === "ADMIN";
+
+  document.getElementById("dashboardSection")
+    .classList.toggle("hidden",!isAdmin);
+
+  document.getElementById("adminToolsSection")
+    .classList.toggle("hidden",!isAdmin);
+
+  document.getElementById("historySection")
+    .classList.toggle("hidden",!isAdmin);
+
+  if (isAdmin) {
+    await Promise.all([
+      loadDashboardStats(),
+      loadControlHistory()
+    ]);
+  }
+
+  const ticketFromURL = getTicketFromURL();
+
+  if (ticketFromURL) {
+    document.getElementById("ticketInput").value =
+      ticketFromURL;
+  }
+}
 
 /* =====================================
    LOGIN
@@ -747,7 +857,7 @@ function getTicketFromURL() {
 const loginButton = document.getElementById("loginButton");
 const loginMessage = document.getElementById("loginMessage");
 
-loginButton.addEventListener("click", login);
+loginButton.addEventListener("click",login);
 
 async function login() {
   hideMessage(loginMessage);
@@ -776,7 +886,7 @@ async function login() {
   loginButton.textContent = "CONNEXION...";
 
   try {
-    const { data, error } =
+    const {data,error} =
       await supabaseClient.auth.signInWithPassword({
         email,
         password
@@ -784,58 +894,21 @@ async function login() {
 
     if (error) throw error;
 
-    const { data: role, error: roleError } =
-      await supabaseClient.rpc("mtgaka_current_staff_role");
+    const verification =
+      await verifyStaffSession(data.session);
 
-    if (roleError) throw roleError;
+    if (!verification.authorized) {
+      /*
+       * IMPORTANT :
+       * Ne pas appeler signOut() ici.
+       * Une session BOSS partagée ne doit jamais
+       * être supprimée automatiquement.
+       */
 
-    const expectedRole = entryMode ? "ENTRY" : "ADMIN";
-
-    if (role !== expectedRole) {
-      await supabaseClient.auth.signOut();
-
-      throw new Error(
-        "Accès refusé. Rôle requis : " + expectedRole
-      );
+      throw new Error(verification.reason);
     }
 
-    const { data: access, error: accessError } =
-      await supabaseClient.rpc("mtgaka_check_staff_access");
-
-    if (accessError) throw accessError;
-
-    if (access === false) {
-      await supabaseClient.auth.signOut();
-
-      throw new Error("Votre accès a été désactivé.");
-    }
-
-    document.getElementById("loginSection")
-      .classList.add("hidden");
-
-    document.getElementById("scannerSection")
-      .classList.remove("hidden");
-
-    if (role === "ADMIN") {
-      document.getElementById("dashboardSection")
-        .classList.remove("hidden");
-
-      document.getElementById("adminToolsSection")
-        .classList.remove("hidden");
-
-      document.getElementById("historySection")
-        .classList.remove("hidden");
-
-      await loadDashboardStats();
-      await loadControlHistory();
-    }
-
-    const ticketFromURL = getTicketFromURL();
-
-    if (ticketFromURL) {
-      document.getElementById("ticketInput").value =
-        ticketFromURL;
-    }
+    await showAuthorizedInterface(verification.role);
 
   } catch (error) {
     showMessage(
@@ -843,12 +916,55 @@ async function login() {
       error.message || "Erreur de connexion.",
       "error"
     );
+
   } finally {
     loginButton.disabled = false;
     loginButton.textContent = "SE CONNECTER";
   }
 }
 
+/* =====================================
+   AUTOMATIC SESSION RESTORATION
+===================================== */
+
+async function checkExistingSession() {
+  try {
+    const {data,error} =
+      await supabaseClient.auth.getSession();
+
+    if (error) throw error;
+
+    if (!data || !data.session) {
+      showLogin();
+      return;
+    }
+
+    const verification =
+      await verifyStaffSession(data.session);
+
+    if (!verification.authorized) {
+      /*
+       * La session reste intacte.
+       * L'accès à cette page est simplement refusé.
+       */
+
+      showLogin(verification.reason);
+      return;
+    }
+
+    await showAuthorizedInterface(verification.role);
+
+  } catch (error) {
+    showLogin(
+      "Impossible de vérifier votre session : " +
+      (error.message || "Erreur inconnue.")
+    );
+  } finally {
+    sessionInitializationDone = true;
+  }
+}
+
+checkExistingSession();
 
 /* =====================================
    DASHBOARD STATISTICS
@@ -858,7 +974,7 @@ async function loadDashboardStats() {
   const message = document.getElementById("statsMessage");
 
   try {
-    const { data, error } =
+    const {data,error} =
       await supabaseClient.rpc("mtgaka_admin_dashboard_stats");
 
     if (error) throw error;
@@ -902,8 +1018,7 @@ async function loadDashboardStats() {
 }
 
 document.getElementById("refreshStatsButton")
-  .addEventListener("click", loadDashboardStats);
-
+  .addEventListener("click",loadDashboardStats);
 
 /* =====================================
    TICKET SCANNER
@@ -915,7 +1030,7 @@ let cameraControls = null;
 const ticketInput = document.getElementById("ticketInput");
 const ticketResult = document.getElementById("ticketResult");
 
-function showTicketResult(type, title, details) {
+function showTicketResult(type,title,details) {
   ticketResult.className = "result " + type;
 
   ticketResult.innerHTML = `
@@ -942,7 +1057,7 @@ async function startCamera() {
     cameraControls = await codeReader.decodeFromVideoDevice(
       undefined,
       "reader",
-      (result, error) => {
+      (result,error) => {
         if (result) {
           const scannedCode = result.getText();
 
@@ -970,26 +1085,34 @@ function stopCamera() {
 }
 
 document.getElementById("startCameraButton")
-  .addEventListener("click", startCamera);
+  .addEventListener("click",startCamera);
 
 document.getElementById("stopCameraButton")
-  .addEventListener("click", stopCamera);
+  .addEventListener("click",stopCamera);
 
 document.getElementById("checkTicketButton")
-  .addEventListener("click", checkTicket);
+  .addEventListener("click",checkTicket);
 
-ticketInput.addEventListener("keydown", function(event) {
+ticketInput.addEventListener("keydown",function(event) {
   if (event.key === "Enter") {
     checkTicket();
   }
 });
 
-
 /* =====================================
-   VALIDATION DU TICKET
+   TICKET VALIDATION
 ===================================== */
 
 async function checkTicket() {
+  if (!currentStaffRole) {
+    showTicketResult(
+      "invalid",
+      "ACCÈS REFUSÉ",
+      "Vous devez être connecté pour contrôler un ticket."
+    );
+    return;
+  }
+
   const code = ticketInput.value.trim();
 
   if (!code) {
@@ -1007,11 +1130,11 @@ async function checkTicket() {
   button.textContent = "VÉRIFICATION...";
 
   try {
-    const { data, error } =
+    const {data,error} =
       await supabaseClient.rpc(
         "mtgaka_redeem_ticket_secure",
         {
-          p_ticket_code: code
+          p_ticket_code:code
         }
       );
 
@@ -1078,7 +1201,6 @@ async function checkTicket() {
   }
 }
 
-
 /* =====================================
    CONTROL HISTORY - ADMIN ONLY
 ===================================== */
@@ -1100,8 +1222,9 @@ const historyStatus =
 const historyStaff =
   document.getElementById("historyStaff");
 
-
 async function loadControlHistory() {
+  if (currentStaffRole !== "ADMIN") return;
+
   showMessage(
     historyMessage,
     "Chargement de l'historique...",
@@ -1113,7 +1236,7 @@ async function loadControlHistory() {
   `;
 
   try {
-    const { data, error } = await supabaseClient
+    const {data,error} = await supabaseClient
       .from("mtgaka_ticket_control_logs")
       .select(`
         id,
@@ -1125,7 +1248,7 @@ async function loadControlHistory() {
         source_table,
         controlled_at
       `)
-      .order("controlled_at", { ascending: false })
+      .order("controlled_at",{ascending:false})
       .limit(200);
 
     if (error) throw error;
@@ -1151,7 +1274,6 @@ async function loadControlHistory() {
     );
   }
 }
-
 
 function updateStaffFilter() {
   const previousValue = historyStaff.value;
@@ -1179,32 +1301,29 @@ function updateStaffFilter() {
   }
 }
 
-
 function getStatusLabel(status) {
   const labels = {
-    ACCEPTED: "ACCEPTÉ",
-    ALREADY_USED: "DÉJÀ UTILISÉ",
-    PAYMENT_PENDING: "PAIEMENT EN ATTENTE",
-    INVALID: "INVALIDE",
-    NOT_FOUND: "INTROUVABLE"
+    ACCEPTED:"ACCEPTÉ",
+    ALREADY_USED:"DÉJÀ UTILISÉ",
+    PAYMENT_PENDING:"PAIEMENT EN ATTENTE",
+    INVALID:"INVALIDE",
+    NOT_FOUND:"INTROUVABLE"
   };
 
   return labels[status] || status || "-";
 }
 
-
 function getStatusClass(status) {
   const classes = {
-    ACCEPTED: "accepted",
-    ALREADY_USED: "already",
-    PAYMENT_PENDING: "pending",
-    INVALID: "invalid",
-    NOT_FOUND: "notfound"
+    ACCEPTED:"accepted",
+    ALREADY_USED:"already",
+    PAYMENT_PENDING:"pending",
+    INVALID:"invalid",
+    NOT_FOUND:"notfound"
   };
 
   return classes[status] || "notfound";
 }
-
 
 function renderHistory() {
   const search = historySearch.value.trim().toLowerCase();
@@ -1252,14 +1371,12 @@ function renderHistory() {
     historyData.length + " contrôle(s) chargé(s).";
 }
 
-
-historySearch.addEventListener("input", renderHistory);
-historyStatus.addEventListener("change", renderHistory);
-historyStaff.addEventListener("change", renderHistory);
+historySearch.addEventListener("input",renderHistory);
+historyStatus.addEventListener("change",renderHistory);
+historyStaff.addEventListener("change",renderHistory);
 
 document.getElementById("refreshHistoryButton")
-  .addEventListener("click", loadControlHistory);
-
+  .addEventListener("click",loadControlHistory);
 
 /* =====================================
    CSV EXPORT
@@ -1267,14 +1384,22 @@ document.getElementById("refreshHistoryButton")
 
 function csvCell(value) {
   const text = String(value ?? "");
-
-  return '"' + text.replace(/"/g, '""') + '"';
+  return '"' + text.replace(/"/g,'""') + '"';
 }
 
 document.getElementById("exportHistoryButton")
-  .addEventListener("click", exportHistoryCSV);
+  .addEventListener("click",exportHistoryCSV);
 
 function exportHistoryCSV() {
+  if (currentStaffRole !== "ADMIN") {
+    showMessage(
+      historyMessage,
+      "Accès réservé aux administrateurs.",
+      "error"
+    );
+    return;
+  }
+
   const search = historySearch.value.trim().toLowerCase();
   const status = historyStatus.value;
   const staff = historyStaff.value;
@@ -1329,7 +1454,7 @@ function exportHistoryCSV() {
 
   const blob = new Blob(
     ["\uFEFF" + csv],
-    { type: "text/csv;charset=utf-8;" }
+    {type:"text/csv;charset=utf-8;"}
   );
 
   const url = URL.createObjectURL(blob);
@@ -1338,7 +1463,7 @@ function exportHistoryCSV() {
   link.href = url;
   link.download =
     "MT-GAKA-controle-historique-" +
-    new Date().toISOString().slice(0, 10) +
+    new Date().toISOString().slice(0,10) +
     ".csv";
 
   document.body.appendChild(link);
@@ -1347,21 +1472,6 @@ function exportHistoryCSV() {
 
   URL.revokeObjectURL(url);
 }
-
-
-/* =====================================
-   SESSION CHECK
-===================================== */
-
-async function checkExistingSession() {
-  const { data } = await supabaseClient.auth.getSession();
-
-  if (data && data.session) {
-    await supabaseClient.auth.signOut();
-  }
-}
-
-checkExistingSession();
 
 </script>
 
