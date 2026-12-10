@@ -268,28 +268,127 @@ button:disabled {
 
 .stats-grid {
   display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:12px;
+  grid-template-columns:repeat(3,1fr);
+  gap:14px;
 }
 
 .stat {
-  background:#0b0b0b;
-  border:1px solid #42351f;
-  padding:17px 10px;
-  border-radius:10px;
+  position:relative;
+  overflow:hidden;
+  padding:22px 12px;
+  border-radius:12px;
   text-align:center;
+  background:#101010;
+  border:1px solid;
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+
+.stat:hover {
+  transform:translateY(-3px);
 }
 
 .stat strong {
   display:block;
-  color:var(--gold);
-  font-size:26px;
-  margin-bottom:7px;
+  font-size:30px;
+  font-weight:bold;
+  margin-bottom:9px;
 }
 
 .stat span {
-  color:#aaa;
+  display:block;
   font-size:11px;
+  font-weight:bold;
+  letter-spacing:1px;
+}
+
+/* BLUE - TOTAL */
+
+.stat-blue {
+  background:linear-gradient(145deg,#10283b,#0b121a);
+  border-color:#28618b;
+}
+
+.stat-blue strong {
+  color:#5aa9e6;
+}
+
+.stat-blue span {
+  color:#a8d9ff;
+}
+
+/* GREEN - USED */
+
+.stat-green {
+  background:linear-gradient(145deg,#103524,#091b13);
+  border-color:#286c4c;
+}
+
+.stat-green strong {
+  color:#39bd80;
+}
+
+.stat-green span {
+  color:#8be0b5;
+}
+
+/* PURPLE - UNUSED */
+
+.stat-purple {
+  background:linear-gradient(145deg,#281b40,#120d20);
+  border-color:#65439b;
+}
+
+.stat-purple strong {
+  color:#b18ae8;
+}
+
+.stat-purple span {
+  color:#d4baff;
+}
+
+/* ORANGE - STANDARD */
+
+.stat-orange {
+  background:linear-gradient(145deg,#422715,#211309);
+  border-color:#a65c27;
+}
+
+.stat-orange strong {
+  color:#f29a52;
+}
+
+.stat-orange span {
+  color:#ffd0a3;
+}
+
+/* GOLD - VIP */
+
+.stat-gold {
+  background:linear-gradient(145deg,#403319,#211a0b);
+  border-color:#a98943;
+}
+
+.stat-gold strong {
+  color:#e7c36f;
+}
+
+.stat-gold span {
+  color:#f0d9a2;
+}
+
+/* RED - ARTIST */
+
+.stat-red {
+  background:linear-gradient(145deg,#401d25,#210e13);
+  border-color:#a74758;
+}
+
+.stat-red strong {
+  color:#e87588;
+}
+
+.stat-red span {
+  color:#ffb4c0;
 }
 
 /* ADMIN TOOLS */
@@ -417,6 +516,19 @@ footer {
 @media(max-width:700px) {
   .stats-grid {
     grid-template-columns:repeat(2,1fr);
+    gap:10px;
+  }
+
+  .stat {
+    padding:19px 8px;
+  }
+
+  .stat strong {
+    font-size:26px;
+  }
+
+  .stat span {
+    font-size:10px;
   }
 
   .history-controls {
@@ -481,12 +593,12 @@ footer {
   </p>
 
   <video
-  id="reader"
-  autoplay
-  muted
-  playsinline
-  style="width:100%;max-width:500px;border-radius:12px;background:#000;">
-</video>
+    id="reader"
+    autoplay
+    muted
+    playsinline
+    style="width:100%;max-width:500px;border-radius:12px;background:#000;">
+  </video>
 
   <div class="scan-actions">
     <button id="startCameraButton">DÉMARRER LA CAMÉRA</button>
@@ -510,40 +622,37 @@ footer {
   <h2>📊 Tableau de bord</h2>
 
   <div class="stats-grid">
-    <div class="stat">
+
+    <div class="stat stat-blue">
       <strong id="totalTickets">0</strong>
       <span>TOTAL TICKETS</span>
     </div>
 
-    <div class="stat">
+    <div class="stat stat-green">
       <strong id="usedTickets">0</strong>
       <span>TICKETS UTILISÉS</span>
     </div>
 
-    <div class="stat">
+    <div class="stat stat-purple">
       <strong id="unusedTickets">0</strong>
       <span>NON UTILISÉS</span>
     </div>
 
-    <div class="stat">
+    <div class="stat stat-orange">
       <strong id="classicTickets">0</strong>
       <span>STANDARD</span>
     </div>
 
-    <div class="stat">
+    <div class="stat stat-gold">
       <strong id="vipTickets">0</strong>
       <span>VIP</span>
     </div>
 
-    <div class="stat">
-      <strong id="challengeTickets">0</strong>
-      <span>CHALLENGE</span>
-    </div>
-
-    <div class="stat">
+    <div class="stat stat-red">
       <strong id="artistTickets">0</strong>
       <span>ARTISTES</span>
     </div>
+
   </div>
 
   <button class="secondary full" id="refreshStatsButton" style="margin-top:18px">
@@ -1005,9 +1114,6 @@ async function loadDashboardStats() {
 
     document.getElementById("vipTickets").textContent =
       stats.vip_tickets ?? 0;
-
-    document.getElementById("challengeTickets").textContent =
-      stats.challenge_tickets ?? 0;
 
     document.getElementById("artistTickets").textContent =
       stats.artist_tickets ?? 0;
