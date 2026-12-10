@@ -1671,6 +1671,32 @@ async function copyTicket(ticketNumber) {
    MT.GAKA LUXURY TICKET PNG
 ========================= */
 
+/* =========================
+   RECUPERER LE QR CODE
+========================= */
+async function getQRBlob(container) {
+    if (!container) {
+        throw new Error("Conteneur QR introuvable.");
+    }
+
+    const canvas = container.querySelector("canvas");
+
+    if (canvas) {
+        const dataUrl = canvas.toDataURL("image/png");
+        const response = await fetch(dataUrl);
+        return await response.blob();
+    }
+
+    const img = container.querySelector("img");
+
+    if (img && img.src) {
+        const response = await fetch(img.src);
+        return await response.blob();
+    }
+
+    throw new Error("QR Code introuvable.");
+}
+
 async function createInvitationImage(ticket, index) {
 
   if (typeof html2canvas === "undefined") {
