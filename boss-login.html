@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
+
+  <title>MT.GAKA | BOSS Administration</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #090909;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 420px;
+      padding: 38px 28px;
+      background: #111;
+      border: 1px solid #c9a96e;
+      border-radius: 16px;
+      box-shadow: 0 0 35px rgba(201,169,110,.12);
+      text-align: center;
+    }
+
+    .crown {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      color: #c9a96e;
+      font-size: 27px;
+      letter-spacing: 2px;
+    }
+
+    .subtitle {
+      color: #aaa;
+      font-size: 13px;
+      margin-top: 10px;
+      line-height: 1.6;
+    }
+
+    .badge {
+      display: inline-block;
+      margin: 22px 0;
+      padding: 8px 18px;
+      border: 1px solid #c9a96e;
+      border-radius: 30px;
+      color: #c9a96e;
+      font-size: 11px;
+      letter-spacing: 2px;
+    }
+
+    .field {
+      text-align: left;
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      color: #c9a96e;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      margin-bottom: 9px;
+    }
+
+    input {
+      width: 100%;
+      padding: 15px;
+      background: #090909;
+      border: 1px solid #393939;
+      border-radius: 8px;
+      color: white;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #c9a96e;
+    }
+
+    .password-wrap {
+      position: relative;
+    }
+
+    .password-wrap input {
+      padding-right: 65px;
+    }
+
+    .show-password {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #c9a96e;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    button.login {
+      width: 100%;
+      padding: 16px;
+      margin-top: 10px;
+      background: #c9a96e;
+      color: #090909;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+    }
+
+    button.login:disabled {
+      opacity: .5;
+      cursor: wait;
+    }
+
+    #message {
+      margin-top: 18px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #ff7777;
+    }
+
+    .footer {
+      margin-top: 30px;
+      color: #666;
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="login-box">
+
+    <div class="crown">♛</div>
+
+    <h1>MT.GAKA</h1>
+
+    <p class="subtitle">
+      Espace privé de direction.<br>
+      Administration et gestion générale.
+    </p>
+
+    <div class="badge">BOSS ACCESS</div>
+
+    <form id="loginForm">
+
+      <div class="field">
+        <label for="username">NOM D'UTILISATEUR</label>
+        <input
+          id="username"
+          type="text"
+          value="BOSS"
+          autocomplete="username"
+          readonly
+          required
+        >
+      </div>
+
+      <div class="field">
+        <label for="password">MOT DE PASSE</label>
+
+        <div class="password-wrap">
+          <input
+            id="password"
+            type="password"
+            placeholder="Votre mot de passe"
+            autocomplete="current-password"
+            required
+          >
+
+          <button
+            type="button"
+            class="show-password"
+            id="togglePassword"
+          >VOIR</button>
+        </div>
+      </div>
+
+      <button class="login" id="loginButton" type="submit">
+        ACCÉDER À L'ADMINISTRATION
+      </button>
+
+      <div id="message" role="alert"></div>
+
+    </form>
+
+    <div class="footer">
+      MT.GAKA · YOUTH EXPERIENCE
+    </div>
+
+  </main>
+
+  <script>
+    const SUPABASE_URL =
+      "https://hfucvtipxcenhklxasro.supabase.co";
+
+    const SUPABASE_KEY =
+      "sb_publishable_U_5Ez8S4rg9nwMMa_Uzv_A_ixq5iKA3";
+
+    const client = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY,
+      {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: false
+        }
+      }
+    );
+
+    const form = document.getElementById("loginForm");
+    const passwordInput = document.getElementById("password");
+    const message = document.getElementById("message");
+    const loginButton = document.getElementById("loginButton");
+
+    document.getElementById("togglePassword").addEventListener(
+      "click",
+      () => {
+        passwordInput.type =
+          passwordInput.type === "password" ? "text" : "password";
+      }
+    );
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      message.textContent = "";
+      loginButton.disabled = true;
+      loginButton.textContent = "CONNEXION EN COURS...";
+
+      const password = passwordInput.value;
+
+      try {
+        const { data, error } = await client.functions.invoke(
+          "mtgaka-staff-login",
+          {
+            body: {
+              username: "BOSS",
+              password: password
+            }
+          }
+        );
+
+        if (error) {
+          throw new Error(
+            "Connexion impossible. Vérifiez le service d'authentification."
+          );
+        }
+
+        if (
+          !data ||
+          !data.access_token ||
+          !data.refresh_token
+        ) {
+          throw new Error(
+            data?.message || "Réponse de connexion invalide."
+          );
+        }
+
+        if (
+          String(data.username || "").toUpperCase() !== "BOSS" ||
+          String(data.role || "").toUpperCase() !== "ADMIN"
+        ) {
+          throw new Error(
+            "Accès refusé : ce compte n'est pas autorisé comme BOSS."
+          );
+        }
+
+        const { error: sessionError } =
+          await client.auth.setSession({
+            access_token: data.access_token,
+            refresh_token: data.refresh_token
+          });
+
+        if (sessionError) {
+          throw new Error(
+            "Impossible d'ouvrir la session sécurisée."
+          );
+        }
+
+        if (data.must_change_password === true) {
+          window.location.replace("change-password.html");
+          return;
+        }
+
+        window.location.replace("staff-admin.html");
+
+      } catch (error) {
+        console.error("BOSS LOGIN ERROR:", error);
+
+        message.textContent =
+          error.message || "Une erreur est survenue.";
+
+        loginButton.disabled = false;
+        loginButton.textContent = "ACCÉDER À L'ADMINISTRATION";
+      }
+    });
+  </script>
+
+</body>
+</html>
