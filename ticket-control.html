@@ -1133,11 +1133,13 @@ document.getElementById("refreshStatsButton")
   .addEventListener("click",loadDashboardStats);
 
 /* =====================================
-   TICKET SCANNER - QR CODE
+   TICKET SCANNER - MULTI FORMAT
+   QR CODE + PDF417
 ===================================== */
 
 let codeReader = null;
 let cameraControls = null;
+let scanLocked = false;
 
 const ticketInput = document.getElementById("ticketInput");
 const ticketResult = document.getElementById("ticketResult");
@@ -1156,32 +1158,61 @@ async function startCamera() {
     if (!window.ZXingBrowser) {
       throw new Error("La bibliothèque ZXing n'est pas disponible.");
     }
+
+    if (!ZXingBrowser.BrowserMultiFormatReader) {
+      throw new Error(
+        "Le lecteur multi-format ZXing n'est pas disponible."
+      );
+    }
+
     if (!navigator.mediaDevices?.getUserMedia) {
       throw new Error("Accès caméra indisponible.");
     }
-    if (!codeReader) {
-      codeReader = new ZXingBrowser.BrowserQRCodeReader(
-        undefined,
-        {
-          delayBetweenScanAttempts: 150,
-          delayBetweenScanSuccess: 500
-        }
-      );
+
+    if (cameraControls) {
+      stopCamera();
     }
+
+    scanLocked = false;
+
+    codeReader = new ZXingBrowser.BrowserMultiFormatReader(
+      undefined,
+      {
+        delayBetweenScanAttempts: 250,
+        delayBetweenScanSuccess: 1000
+      }
+    );
+
+    showTicketResult(
+      "warning",
+      "SCANNER ACTIF",
+      "Présentez un ticket CLASSIC ou une invitation QR devant la caméra."
+    );
+
     cameraControls = await codeReader.decodeFromVideoDevice(
       undefined,
       "reader",
-      (result, error) => {
-        if (result) {
-          const scannedCode = result.getText().trim();
-          if (!scannedCode) return;
-          ticketInput.value = scannedCode;
-          stopCamera();
-          checkTicket();
-        }
+      async (result, error) => {
+
+        if (!result || scanLocked) return;
+
+        const scannedCode = result.getText().trim();
+
+        if (!scannedCode) return;
+
+        scanLocked = true;
+
+        ticketInput.value = scannedCode;
+
+        stopCamera();
+
+        await checkTicket();
       }
     );
+
   } catch (error) {
+    stopCamera();
+
     showTicketResult(
       "invalid",
       "CAMÉRA INDISPONIBLE",
@@ -1195,6 +1226,8 @@ function stopCamera() {
     cameraControls.stop();
     cameraControls = null;
   }
+
+  scanLocked = false;
 }
 
 document.getElementById("startCameraButton")
