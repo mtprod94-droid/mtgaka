@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090909">
 <title>MT.GAKA | BOSS Administration</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
 <style>
 :root {
   --gold:#c9a96e;
@@ -18,14 +21,18 @@
   --red:#e35c5c;
   --blue:#5aa9e6;
 }
+
 * { box-sizing:border-box; }
+
 body {
   margin:0;
   background:var(--bg);
   color:white;
   font-family:Arial,sans-serif;
 }
+
 button,input,select { font:inherit; }
+
 header {
   padding:22px;
   border-bottom:1px solid var(--border);
@@ -35,12 +42,14 @@ header {
   justify-content:space-between;
   gap:15px;
 }
+
 .brand {
   color:var(--gold);
   font-size:22px;
   font-weight:bold;
   letter-spacing:3px;
 }
+
 .brand small {
   display:block;
   color:#888;
@@ -48,15 +57,18 @@ header {
   letter-spacing:2px;
   margin-top:5px;
 }
+
 .header-right {
   display:flex;
   align-items:center;
   gap:12px;
 }
+
 #adminName {
   color:var(--gold);
   font-size:13px;
 }
+
 button {
   border:0;
   border-radius:7px;
@@ -64,37 +76,45 @@ button {
   cursor:pointer;
   font-weight:bold;
 }
+
 .gold-btn {
   background:linear-gradient(135deg,var(--gold),var(--gold-dark));
   color:#090909;
 }
+
 .dark-btn {
   background:#292929;
   color:white;
   border:1px solid #444;
 }
+
 button:disabled {
   opacity:.45;
   cursor:not-allowed;
 }
+
 main {
   max-width:1200px;
   margin:auto;
   padding:25px 18px 60px;
 }
+
 .page-title {
   margin-bottom:25px;
 }
+
 .page-title h1 {
   color:var(--gold);
   font-size:26px;
   margin-bottom:8px;
 }
+
 .page-title p {
   color:var(--muted);
   font-size:13px;
   line-height:1.6;
 }
+
 .boss-banner {
   padding:22px;
   border:1px solid var(--gold-dark);
@@ -102,18 +122,21 @@ main {
   background:linear-gradient(120deg,#241d11,#111);
   margin-bottom:25px;
 }
+
 .boss-banner strong {
   display:block;
   color:var(--gold);
   font-size:19px;
   margin-bottom:8px;
 }
+
 .boss-banner p {
   color:#bbb;
   font-size:13px;
   line-height:1.6;
   margin:0;
 }
+
 .message {
   display:none;
   padding:13px;
@@ -122,51 +145,60 @@ main {
   font-size:13px;
   line-height:1.5;
 }
+
 .message.success {
   display:block;
   color:#8be0aa;
   background:#153222;
   border:1px solid #28623e;
 }
+
 .message.error {
   display:block;
   color:#ffaaaa;
   background:#381b1b;
   border:1px solid #713333;
 }
+
 .stats {
   display:grid;
   grid-template-columns:repeat(3,1fr);
   gap:15px;
   margin-bottom:25px;
 }
+
 .stat {
   padding:22px;
   background:var(--panel);
   border:1px solid var(--border);
   border-radius:12px;
 }
+
 .stat span {
   color:var(--muted);
   font-size:12px;
 }
+
 .stat strong {
   display:block;
   color:var(--gold);
   font-size:28px;
   margin-top:10px;
 }
+
 .section-title {
   color:var(--gold);
   font-size:18px;
   margin:30px 0 15px;
 }
+
 .modules {
   display:grid;
   grid-template-columns:repeat(2,1fr);
   gap:15px;
   margin-bottom:30px;
 }
+
 .module {
   display:block;
   padding:22px;
@@ -177,26 +209,31 @@ main {
   color:white;
   transition:.2s;
 }
+
 .module:hover {
   border-color:var(--gold);
   transform:translateY(-2px);
   background:#1b1915;
 }
+
 .module-icon {
   font-size:28px;
   margin-bottom:14px;
 }
+
 .module h3 {
   color:var(--gold);
   font-size:16px;
   margin:0 0 9px;
 }
+
 .module p {
   color:#aaa;
   font-size:12px;
   line-height:1.6;
   margin:0;
 }
+
 .module .open {
   display:block;
   color:var(--gold);
@@ -204,6 +241,7 @@ main {
   font-weight:bold;
   margin-top:16px;
 }
+
 .panel {
   background:var(--panel);
   border:1px solid var(--border);
@@ -211,6 +249,7 @@ main {
   margin-bottom:22px;
   overflow:hidden;
 }
+
 .panel-heading {
   padding:18px;
   display:flex;
@@ -219,30 +258,37 @@ main {
   gap:10px;
   border-bottom:1px solid var(--border);
 }
+
 .panel-heading h2 {
   color:var(--gold);
   font-size:16px;
   margin:0;
 }
+
 .table-wrap { overflow-x:auto; }
+
 table {
   width:100%;
   border-collapse:collapse;
   min-width:760px;
 }
+
 th,td {
   padding:15px;
   border-bottom:1px solid #292929;
   text-align:left;
   font-size:12px;
 }
+
 th {
   color:var(--gold);
   background:#1c1a16;
   font-size:11px;
   text-transform:uppercase;
 }
+
 td { color:#ddd; }
+
 .badge {
   display:inline-block;
   padding:6px 9px;
@@ -250,41 +296,65 @@ td { color:#ddd; }
   font-size:10px;
   font-weight:bold;
 }
+
 .badge-admin {
   background:#49381b;
   color:#e8c77f;
 }
+
 .badge-entry {
   background:#1b3449;
   color:#9bc9f0;
 }
+
 .badge-active {
   background:#163b27;
   color:#7be3a4;
 }
+
 .badge-inactive {
   background:#471e1e;
   color:#ff9999;
 }
+
+.badge-valid {
+  background:#163b27;
+  color:#7be3a4;
+}
+
+.badge-used {
+  background:#49381b;
+  color:#e8c77f;
+}
+
+.badge-cancelled {
+  background:#471e1e;
+  color:#ff9999;
+}
+
 .actions {
   display:flex;
   flex-wrap:wrap;
   gap:7px;
 }
+
 .actions button {
   font-size:10px;
   padding:8px;
 }
+
 .loading {
   text-align:center;
   padding:35px;
   color:var(--gold);
 }
+
 .empty {
   text-align:center;
   color:var(--muted);
   padding:30px;
 }
+
 #temporaryPassword {
   display:none;
   padding:18px;
@@ -293,9 +363,11 @@ td { color:#ddd; }
   border-radius:10px;
   margin-bottom:20px;
 }
+
 #temporaryPassword strong {
   color:var(--gold);
 }
+
 .password-value {
   display:block;
   padding:12px;
@@ -306,6 +378,205 @@ td { color:#ddd; }
   font-family:monospace;
   font-size:15px;
 }
+
+/* INVITATIONS */
+
+.invitation-section {
+  margin-top:35px;
+}
+
+.invitation-intro {
+  color:#aaa;
+  font-size:13px;
+  line-height:1.7;
+  margin-bottom:20px;
+}
+
+.quota-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:13px;
+  margin-bottom:25px;
+}
+
+.quota-card {
+  background:#151515;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:18px;
+}
+
+.quota-card h3 {
+  color:var(--gold);
+  font-size:14px;
+  margin:0 0 6px;
+}
+
+.quota-card .role {
+  color:#888;
+  font-size:11px;
+  text-transform:uppercase;
+}
+
+.quota-numbers {
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  margin-top:18px;
+}
+
+.quota-numbers strong {
+  color:white;
+  font-size:27px;
+}
+
+.quota-numbers span {
+  color:#999;
+  font-size:11px;
+}
+
+.quota-bar {
+  height:6px;
+  background:#333;
+  border-radius:10px;
+  margin-top:13px;
+  overflow:hidden;
+}
+
+.quota-bar div {
+  height:100%;
+  background:var(--gold);
+  transition:.3s;
+}
+
+.invitation-form {
+  padding:20px;
+  background:#151515;
+  border:1px solid var(--border);
+  border-radius:12px;
+  margin-bottom:25px;
+}
+
+.invitation-form h3 {
+  color:var(--gold);
+  margin:0 0 18px;
+  font-size:16px;
+}
+
+.form-grid {
+  display:grid;
+  grid-template-columns:2fr 1fr;
+  gap:15px;
+}
+
+.form-group label {
+  display:block;
+  color:#aaa;
+  font-size:12px;
+  margin-bottom:8px;
+}
+
+.form-group select,
+.form-group input {
+  width:100%;
+  padding:13px;
+  border-radius:7px;
+  border:1px solid #444;
+  background:#090909;
+  color:white;
+  outline:none;
+}
+
+.form-group select:focus,
+.form-group input:focus {
+  border-color:var(--gold);
+}
+
+.invitation-form .gold-btn {
+  margin-top:18px;
+  width:100%;
+}
+
+.invitation-info {
+  color:#888;
+  font-size:11px;
+  line-height:1.6;
+  margin-top:12px;
+}
+
+.invitation-list {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:15px;
+  padding:15px;
+}
+
+.invitation-card {
+  background:#101010;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:17px;
+}
+
+.invitation-card h3 {
+  color:var(--gold);
+  font-size:14px;
+  margin:0 0 7px;
+}
+
+.invitation-card .ticket-role {
+  color:#999;
+  font-size:11px;
+  margin-bottom:15px;
+}
+
+.ticket-number {
+  background:#090909;
+  border:1px dashed #66502c;
+  padding:12px;
+  border-radius:7px;
+  font-family:monospace;
+  font-size:12px;
+  word-break:break-all;
+  color:white;
+}
+
+.qr-area {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:white;
+  padding:12px;
+  width:160px;
+  height:160px;
+  margin:15px auto;
+  border-radius:8px;
+}
+
+.qr-area img {
+  max-width:100%;
+}
+
+.ticket-status {
+  text-align:center;
+  margin:12px 0;
+}
+
+.invitation-card .actions {
+  justify-content:center;
+}
+
+.invitation-card .actions button {
+  font-size:11px;
+}
+
+.invitation-empty {
+  text-align:center;
+  color:#888;
+  padding:35px 15px;
+  grid-column:1/-1;
+}
+
 .footer {
   text-align:center;
   color:#666;
@@ -313,176 +584,420 @@ td { color:#ddd; }
   margin-top:35px;
   line-height:1.8;
 }
+
+@media(max-width:800px) {
+  .quota-grid {
+    grid-template-columns:repeat(2,1fr);
+  }
+}
+
 @media(max-width:650px) {
   header {
     align-items:flex-start;
     flex-direction:column;
   }
+
   .stats {
     grid-template-columns:1fr;
   }
+
   .stat { padding:16px; }
+
   .header-right {
     width:100%;
     justify-content:space-between;
   }
+
   .modules {
     grid-template-columns:1fr;
   }
+
   .page-title h1 {
     font-size:21px;
+  }
+
+  .quota-grid {
+    grid-template-columns:1fr;
+  }
+
+  .form-grid {
+    grid-template-columns:1fr;
+  }
+
+  .invitation-list {
+    grid-template-columns:1fr;
+  }
+}
+
+@media print {
+  body * {
+    visibility:hidden;
+  }
+
+  #printArea,
+  #printArea * {
+    visibility:visible;
+  }
+
+  #printArea {
+    position:absolute;
+    left:0;
+    top:0;
+    width:100%;
+    background:white;
+    color:black;
+  }
+
+  .invitation-card {
+    border:1px solid #999;
+    color:black;
+    break-inside:avoid;
+    margin-bottom:15px;
+  }
+
+  .invitation-card h3,
+  .invitation-card .ticket-role,
+  .ticket-number {
+    color:black;
+  }
+
+  .ticket-number {
+    border:1px dashed #555;
+  }
+
+  .qr-area {
+    border:1px solid #ddd;
+  }
+
+  .invitation-card .actions {
+    display:none;
   }
 }
 </style>
 </head>
+
 <body>
+
 <header>
   <div class="brand">
     ♛ MT.GAKA
     <small>BOSS CENTRAL ADMINISTRATION</small>
   </div>
+
   <div class="header-right">
     <span id="adminName">Vérification...</span>
     <button class="dark-btn" id="logoutBtn">Déconnexion</button>
   </div>
 </header>
+
 <main>
-  <section class="page-title">
-    <h1>♛ Centre de contrôle BOSS</h1>
-    <p>Administration centrale de MT.GAKA · Tous les accès de gestion réunis.</p>
-  </section>
-  <div class="boss-banner">
-    <strong>Bienvenue dans votre espace BOSS</strong>
-    <p>
-      Vous disposez des droits d'administration de MT.GAKA.
-      Gérez le personnel, surveillez les tickets et accédez
-      aux opérations de paiement depuis cet espace central.
-    </p>
+
+<section class="page-title">
+  <h1>♛ Centre de contrôle BOSS</h1>
+  <p>Administration centrale de MT.GAKA · Tous les accès de gestion réunis.</p>
+</section>
+
+<div class="boss-banner">
+  <strong>Bienvenue dans votre espace BOSS</strong>
+  <p>
+    Vous disposez des droits d'administration de MT.GAKA.
+    Gérez le personnel, surveillez les tickets et accédez
+    aux opérations de paiement depuis cet espace central.
+  </p>
+</div>
+
+<div id="message" class="message"></div>
+
+<section class="stats">
+  <div class="stat">
+    <span>TOTAL DU PERSONNEL</span>
+    <strong id="totalCount">—</strong>
   </div>
-  <div id="message" class="message"></div>
-  <section class="stats">
-    <div class="stat">
-      <span>TOTAL DU PERSONNEL</span>
-      <strong id="totalCount">—</strong>
-    </div>
-    <div class="stat">
-      <span>COMPTES ACTIFS</span>
-      <strong id="activeCount">—</strong>
-    </div>
-    <div class="stat">
-      <span>COMPTES ADMIN</span>
-      <strong id="adminCount">—</strong>
-    </div>
-  </section>
-  <h2 class="section-title">CENTRE DE GESTION</h2>
-  <section class="modules">
-    <a class="module" href="#personnel">
-      <div class="module-icon">👥</div>
-      <h3>Gestion du personnel</h3>
-      <p>
-        Consulter les comptes, modifier les noms,
-        activer ou désactiver les agents et réinitialiser leurs mots de passe.
-      </p>
-      <span class="open">ACCÉDER À LA GESTION →</span>
-    </a>
-    <a class="module" href="ticket-control.html">
-      <div class="module-icon">🎟️</div>
-      <h3>Contrôle des tickets</h3>
-      <p>
-        Accéder au scanner QR, contrôler les entrées,
-        consulter les statistiques et l'historique des contrôles.
-      </p>
-      <span class="open">OUVRIR LE CONTRÔLE →</span>
-    </a>
-    <a class="module" href="payment-admin.html">
-      <div class="module-icon">💳</div>
-      <h3>Gestion des paiements</h3>
-      <p>
-        Accéder à la vérification des paiements,
-        aux commandes en attente et au suivi des tickets payés.
-      </p>
-      <span class="open">OUVRIR LES PAIEMENTS →</span>
-    </a>
-    <a class="module" href="reset-password.html">
-      <div class="module-icon">🔐</div>
-      <h3>Sécurité et mots de passe</h3>
-      <p>
-        Accéder à la gestion des mots de passe
-        et aux outils de sécurité disponibles.
-      </p>
-      <span class="open">OUVRIR LA SÉCURITÉ →</span>
-    </a>
-  </section>
-  <section id="temporaryPassword">
-    <strong>Mot de passe temporaire</strong>
+
+  <div class="stat">
+    <span>COMPTES ACTIFS</span>
+    <strong id="activeCount">—</strong>
+  </div>
+
+  <div class="stat">
+    <span>COMPTES ADMIN</span>
+    <strong id="adminCount">—</strong>
+  </div>
+</section>
+
+<h2 class="section-title">CENTRE DE GESTION</h2>
+
+<section class="modules">
+
+  <a class="module" href="#personnel">
+    <div class="module-icon">👥</div>
+    <h3>Gestion du personnel</h3>
     <p>
-      Transmettez ce mot de passe au membre concerné
-      par un canal sécurisé.
+      Consulter les comptes, modifier les noms,
+      activer ou désactiver les agents et réinitialiser leurs mots de passe.
     </p>
-    <span class="password-value" id="passwordValue"></span>
-    <button class="gold-btn" id="copyPasswordBtn">
-      Copier le mot de passe
-    </button>
-    <button class="dark-btn" id="closePasswordBtn">
-      Fermer
-    </button>
-  </section>
-  <section class="panel" id="personnel">
+    <span class="open">ACCÉDER À LA GESTION →</span>
+  </a>
+
+  <a class="module" href="ticket-control.html">
+    <div class="module-icon">🎟️</div>
+    <h3>Contrôle des tickets</h3>
+    <p>
+      Accéder au scanner QR, contrôler les entrées,
+      consulter les statistiques et l'historique des contrôles.
+    </p>
+    <span class="open">OUVRIR LE CONTRÔLE →</span>
+  </a>
+
+  <a class="module" href="payment-admin.html">
+    <div class="module-icon">💳</div>
+    <h3>Gestion des paiements</h3>
+    <p>
+      Accéder à la vérification des paiements,
+      aux commandes en attente et au suivi des tickets payés.
+    </p>
+    <span class="open">OUVRIR LES PAIEMENTS →</span>
+  </a>
+
+  <a class="module" href="reset-password.html">
+    <div class="module-icon">🔐</div>
+    <h3>Sécurité et mots de passe</h3>
+    <p>
+      Accéder à la gestion des mots de passe
+      et aux outils de sécurité disponibles.
+    </p>
+    <span class="open">OUVRIR LA SÉCURITÉ →</span>
+  </a>
+
+  <a class="module" href="#invitations">
+    <div class="module-icon">🎫</div>
+    <h3>Gestion des invitations</h3>
+    <p>
+      Créer les invitations officielles de l'équipe,
+      générer les QR codes et suivre leur utilisation.
+    </p>
+    <span class="open">GÉRER LES INVITATIONS →</span>
+  </a>
+
+</section>
+
+<section id="temporaryPassword">
+  <strong>Mot de passe temporaire</strong>
+
+  <p>
+    Transmettez ce mot de passe au membre concerné
+    par un canal sécurisé.
+  </p>
+
+  <span class="password-value" id="passwordValue"></span>
+
+  <button class="gold-btn" id="copyPasswordBtn">
+    Copier le mot de passe
+  </button>
+
+  <button class="dark-btn" id="closePasswordBtn">
+    Fermer
+  </button>
+</section>
+
+<!-- PERSONNEL -->
+
+<section class="panel" id="personnel">
+
+  <div class="panel-heading">
+    <h2>Gestion du personnel</h2>
+    <button class="gold-btn" id="refreshBtn">Actualiser</button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Identifiant</th>
+          <th>Rôle</th>
+          <th>Statut</th>
+          <th>Dernière connexion</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody id="staffTable">
+        <tr>
+          <td colspan="6" class="loading">Chargement...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</section>
+
+<!-- INVITATIONS -->
+
+<section class="invitation-section" id="invitations">
+
+  <h2 class="section-title">🎫 GESTION DES INVITATIONS</h2>
+
+  <p class="invitation-intro">
+    Administration des invitations officielles MT.GAKA.
+    Chaque invitation possède un numéro unique et un QR code personnel.
+    Les invitations sont contrôlées à l'entrée par le scanner officiel.
+  </p>
+
+  <div id="invitationMessage" class="message"></div>
+
+  <div class="panel">
+
     <div class="panel-heading">
-      <h2>Gestion du personnel</h2>
-      <button class="gold-btn" id="refreshBtn">Actualiser</button>
+      <h2>CONTINGENTS DES RESPONSABLES</h2>
+
+      <button
+        class="dark-btn"
+        id="refreshInvitationsBtn"
+      >
+        Actualiser
+      </button>
     </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Nom</th>
-            <th>Identifiant</th>
-            <th>Rôle</th>
-            <th>Statut</th>
-            <th>Dernière connexion</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody id="staffTable">
-          <tr>
-            <td colspan="6" class="loading">Chargement...</td>
-          </tr>
-        </tbody>
-      </table>
+
+    <div class="quota-grid" id="quotaGrid">
+      <div class="loading">Chargement des contingents...</div>
     </div>
-  </section>
-  <div class="footer">
-    MT.GAKA · LA JEUNESSE EN MOUVEMENT<br>
-    BOSS CENTRAL ADMINISTRATION SYSTEM
+
   </div>
+
+  <div class="invitation-form">
+
+    <h3>CRÉER DE NOUVELLES INVITATIONS</h3>
+
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label for="inviterSelect">
+          RESPONSABLE
+        </label>
+
+        <select id="inviterSelect">
+          <option value="">Chargement...</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="invitationQuantity">
+          NOMBRE D'INVITATIONS
+        </label>
+
+        <input
+          type="number"
+          id="invitationQuantity"
+          min="1"
+          max="5"
+          value="1"
+        >
+      </div>
+
+    </div>
+
+    <button
+      class="gold-btn"
+      id="createInvitationsBtn"
+    >
+      + CRÉER LES INVITATIONS
+    </button>
+
+    <div class="invitation-info">
+      La création est réservée au compte BOSS.
+      Le nombre d'invitations ne peut jamais dépasser le contingent du responsable.
+    </div>
+
+  </div>
+
+  <div class="panel">
+
+    <div class="panel-heading">
+      <h2>INVITATIONS CRÉÉES</h2>
+
+      <button
+        class="dark-btn"
+        id="printAllInvitationsBtn"
+      >
+        Imprimer tout
+      </button>
+    </div>
+
+    <div id="printArea">
+
+      <div class="invitation-list" id="invitationList">
+        <div class="invitation-empty">
+          Chargement des invitations...
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<div class="footer">
+  MT.GAKA · LA JEUNESSE EN MOUVEMENT<br>
+  BOSS CENTRAL ADMINISTRATION SYSTEM
+</div>
+
 </main>
+
 <script>
 const SUPABASE_URL =
   "https://hfucvtipxcenhklxasro.supabase.co";
+
 const SUPABASE_KEY =
   "sb_publishable_U_5Ez8S4rg9nwMMa_Uzv_A_ixq5iKA3";
+
 const client = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+
 let currentUser = null;
 let currentUsername = "";
 let currentRole = "";
 let staffMembers = [];
+
+let invitationQuotas = [];
+let invitationTickets = [];
+
 const table = document.getElementById("staffTable");
 const message = document.getElementById("message");
+
 function showMessage(text, type = "success") {
   message.textContent = text;
   message.className = "message " + type;
+
   window.scrollTo({
     top: 0,
     behavior: "smooth"
   });
+
   setTimeout(() => {
     message.className = "message";
   }, 6000);
 }
+
+function showInvitationMessage(text, type = "success") {
+  const box = document.getElementById("invitationMessage");
+
+  box.textContent = text;
+  box.className = "message " + type;
+
+  box.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+
+  setTimeout(() => {
+    box.className = "message";
+  }, 7000);
+}
+
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
@@ -492,116 +1007,180 @@ function escapeHTML(value) {
     "'": "&#039;"
   })[char]);
 }
+
 function formatDate(value) {
   if (!value) return "Jamais";
+
   const date = new Date(value);
+
   if (Number.isNaN(date.getTime())) return "—";
+
   return date.toLocaleString("fr-FR", {
     dateStyle: "short",
     timeStyle: "short",
     timeZone: "Africa/Lome"
   });
 }
+
+/* =========================
+   BOSS AUTHENTIFICATION
+========================= */
+
 async function requireBoss() {
-  const { data, error } = await client.auth.getSession();
+
+  const { data, error } =
+    await client.auth.getSession();
+
   if (error || !data.session) {
     window.location.replace("boss-login.html");
     return false;
   }
+
   const { data: result, error: functionError } =
     await client.functions.invoke("mtgaka-staff-list");
+
   if (functionError || !result?.success) {
+
     await client.auth.signOut();
+
     window.location.replace("boss-login.html");
+
     return false;
   }
+
   currentUser = data.session.user;
+
   staffMembers = result.staff || [];
+
   currentUsername = result.requested_by || "";
+
   const current = staffMembers.find(
     item => item.user_id === currentUser.id
   );
+
   currentRole = current?.role || "";
+
   if (
     currentRole !== "ADMIN" ||
     currentUsername.toUpperCase() !== "BOSS"
   ) {
+
     await client.auth.signOut();
+
     showMessage(
       "Accès refusé. Cette interface est réservée au compte BOSS.",
       "error"
     );
+
     setTimeout(() => {
       window.location.replace("boss-login.html");
     }, 1800);
+
     return false;
   }
+
   document.getElementById("adminName").textContent =
     "♛ " + currentUsername + " · BOSS / ADMIN";
+
   return true;
 }
+
+/* =========================
+   GESTION DU PERSONNEL
+========================= */
+
 async function loadStaff() {
+
   table.innerHTML =
     '<tr><td colspan="6" class="loading">Chargement...</td></tr>';
+
   const { data, error } =
     await client.functions.invoke("mtgaka-staff-list");
+
   if (error || !data?.success) {
+
     table.innerHTML =
       '<tr><td colspan="6" class="empty">Impossible de charger les données.</td></tr>';
+
     showMessage(
       data?.error || error?.message || "Erreur de chargement.",
       "error"
     );
+
     return;
   }
+
   staffMembers = data.staff || [];
+
   renderStaff();
 }
+
 function renderStaff() {
+
   const total = staffMembers.length;
+
   const active = staffMembers.filter(
     item => item.is_active === true
   ).length;
+
   const admins = staffMembers.filter(
     item => item.role === "ADMIN"
   ).length;
+
   document.getElementById("totalCount").textContent = total;
+
   document.getElementById("activeCount").textContent = active;
+
   document.getElementById("adminCount").textContent = admins;
+
   if (!total) {
+
     table.innerHTML =
       '<tr><td colspan="6" class="empty">Aucun membre trouvé.</td></tr>';
+
     return;
   }
+
   table.innerHTML = staffMembers.map(member => {
+
     const isBoss =
       String(member.username).toUpperCase() === "BOSS";
+
     const roleBadge = member.role === "ADMIN"
       ? '<span class="badge badge-admin">ADMIN</span>'
       : '<span class="badge badge-entry">ENTRY</span>';
+
     const statusBadge = member.is_active
       ? '<span class="badge badge-active">ACTIF</span>'
       : '<span class="badge badge-inactive">INACTIF</span>';
+
     let actions = "";
+
     if (isBoss) {
+
       actions =
         '<span style="color:#c9a96e">Compte BOSS protégé</span>';
+
     } else {
+
       actions = `
         <button class="dark-btn"
           onclick="renameStaff('${member.user_id}')">
           Modifier le nom
         </button>
+
         <button class="dark-btn"
           onclick="toggleStatus('${member.user_id}', ${!member.is_active})">
           ${member.is_active ? "Désactiver" : "Activer"}
         </button>
+
         <button class="dark-btn"
           onclick="resetPassword('${member.user_id}')">
           Réinitialiser
         </button>
       `;
     }
+
     return `
       <tr>
         <td>${escapeHTML(member.display_name)}</td>
@@ -612,51 +1191,79 @@ function renderStaff() {
         <td><div class="actions">${actions}</div></td>
       </tr>
     `;
+
   }).join("");
 }
+
 async function updateStaff(payload) {
+
   const { data, error } =
     await client.functions.invoke("mtgaka-staff-update", {
       body: payload
     });
+
   if (error || !data?.success) {
+
     showMessage(
       data?.error || error?.message || "Modification impossible.",
       "error"
     );
+
     return false;
   }
+
   showMessage(data.message || "Modification réussie.");
+
   await loadStaff();
+
   return true;
 }
+
 async function renameStaff(userId) {
+
   if (currentUsername.toUpperCase() !== "BOSS") {
+
     showMessage("Accès réservé à BOSS.", "error");
+
     return;
   }
+
   const member = staffMembers.find(
     item => item.user_id === userId
   );
+
   if (!member) return;
+
   if (String(member.username).toUpperCase() === "BOSS") {
+
     showMessage("Le compte BOSS est protégé.", "error");
+
     return;
   }
+
   const newName = prompt(
     `Nouveau nom pour ${member.username} :`,
     member.display_name || ""
   );
+
   if (newName === null) return;
+
   const displayName = newName.trim();
+
   if (!displayName) {
+
     showMessage("Le nom ne peut pas être vide.", "error");
+
     return;
   }
+
   if (displayName.length > 60) {
+
     showMessage("Le nom ne peut pas dépasser 60 caractères.", "error");
+
     return;
   }
+
   const { data, error } =
     await client.functions.invoke("mtgaka-staff-rename", {
       body: {
@@ -664,45 +1271,65 @@ async function renameStaff(userId) {
         display_name: displayName
       }
     });
+
   if (error || !data?.success) {
+
     showMessage(
       data?.error || error?.message ||
       "Impossible de modifier le nom.",
       "error"
     );
+
     return;
   }
+
   showMessage(
     data.message || "Nom du membre modifié avec succès."
   );
+
   await loadStaff();
 }
+
 async function toggleStatus(userId, newStatus) {
+
   if (currentUsername.toUpperCase() !== "BOSS") {
+
     showMessage("Accès réservé à BOSS.", "error");
+
     return;
   }
+
   const action = newStatus ? "activer" : "désactiver";
+
   if (!confirm(
     `Voulez-vous vraiment ${action} ce compte ?`
   )) return;
+
   await updateStaff({
     user_id: userId,
     is_active: newStatus
   });
 }
+
 async function resetPassword(userId) {
+
   if (currentUsername.toUpperCase() !== "BOSS") {
+
     showMessage("Accès réservé à BOSS.", "error");
+
     return;
   }
+
   const member = staffMembers.find(
     item => item.user_id === userId
   );
+
   if (!member) return;
+
   if (!confirm(
     `Réinitialiser le mot de passe de ${member.username} ?`
   )) return;
+
   const { data, error } =
     await client.functions.invoke(
       "mtgaka-staff-reset-password",
@@ -712,43 +1339,805 @@ async function resetPassword(userId) {
         }
       }
     );
+
   if (error || !data?.success) {
+
     showMessage(
       data?.error || error?.message ||
       "Réinitialisation impossible.",
       "error"
     );
+
     return;
   }
+
   document.getElementById("passwordValue").textContent =
     data.temporary_password;
+
   document.getElementById("temporaryPassword").style.display =
     "block";
+
   showMessage(
     "Mot de passe temporaire généré. Transmettez-le de manière sécurisée."
   );
+
   await loadStaff();
 }
+
+/* =========================
+   GESTION DES INVITATIONS
+========================= */
+
+async function loadInvitations() {
+
+  if (currentUsername.toUpperCase() !== "BOSS") {
+    return;
+  }
+
+  const grid = document.getElementById("quotaGrid");
+
+  const list = document.getElementById("invitationList");
+
+  grid.innerHTML =
+    '<div class="loading">Chargement des contingents...</div>';
+
+  list.innerHTML =
+    '<div class="invitation-empty">Chargement des invitations...</div>';
+
+  const { data, error } =
+    await client.rpc("mtgaka_admin_list_staff_invitations");
+
+  if (error || !data) {
+
+    grid.innerHTML =
+      '<div class="empty">Impossible de charger les contingents.</div>';
+
+    list.innerHTML =
+      '<div class="invitation-empty">Impossible de charger les invitations.</div>';
+
+    showInvitationMessage(
+      error?.message || "Erreur de chargement des invitations.",
+      "error"
+    );
+
+    return;
+  }
+
+  invitationQuotas = data.quotas || [];
+
+  invitationTickets = data.invitations || [];
+
+  renderQuotas();
+
+  renderInvitations();
+
+  updateInviterOptions();
+}
+
+function renderQuotas() {
+
+  const grid = document.getElementById("quotaGrid");
+
+  if (!invitationQuotas.length) {
+
+    grid.innerHTML =
+      '<div class="empty">Aucun contingent trouvé.</div>';
+
+    return;
+  }
+
+  grid.innerHTML = invitationQuotas.map(item => {
+
+    const limit = Number(item.invitation_limit) || 0;
+
+    const used = Number(item.used_count) || 0;
+
+    const remaining = Number(item.remaining) || 0;
+
+    const percentage = limit > 0
+      ? Math.min(100, (used / limit) * 100)
+      : 0;
+
+    return `
+      <div class="quota-card">
+
+        <h3>${escapeHTML(item.inviter_name)}</h3>
+
+        <div class="role">
+          ${escapeHTML(item.inviter_role)}
+        </div>
+
+        <div class="quota-numbers">
+
+          <strong>${remaining}</strong>
+
+          <span>
+            Disponible sur ${limit}
+          </span>
+
+        </div>
+
+        <div class="quota-bar">
+          <div style="width:${percentage}%"></div>
+        </div>
+
+      </div>
+    `;
+
+  }).join("");
+}
+
+function updateInviterOptions() {
+
+  const select = document.getElementById("inviterSelect");
+
+  const quantityInput =
+    document.getElementById("invitationQuantity");
+
+  const createButton =
+    document.getElementById("createInvitationsBtn");
+
+  const available = invitationQuotas.filter(
+    item => Number(item.remaining) > 0
+  );
+
+  if (!available.length) {
+
+    select.innerHTML =
+      '<option value="">Aucun contingent disponible</option>';
+
+    quantityInput.max = 1;
+
+    quantityInput.value = 1;
+
+    createButton.disabled = true;
+
+    return;
+  }
+
+  createButton.disabled = false;
+
+  select.innerHTML =
+    '<option value="">Choisir un responsable</option>' +
+
+    available.map(item => `
+      <option value="${escapeHTML(item.inviter_name)}">
+        ${escapeHTML(item.inviter_name)}
+        — ${Number(item.remaining)} disponible(s)
+      </option>
+    `).join("");
+
+  quantityInput.max = 5;
+
+  quantityInput.value = 1;
+}
+
+function getSelectedQuota() {
+
+  const name =
+    document.getElementById("inviterSelect").value;
+
+  return invitationQuotas.find(
+    item => item.inviter_name === name
+  );
+}
+
+document.getElementById("inviterSelect").addEventListener(
+  "change",
+  () => {
+
+    const quota = getSelectedQuota();
+
+    const quantityInput =
+      document.getElementById("invitationQuantity");
+
+    if (!quota) return;
+
+    const remaining = Number(quota.remaining) || 0;
+
+    quantityInput.max = remaining;
+
+    quantityInput.value = remaining > 0 ? 1 : 0;
+  }
+);
+
+async function createInvitations() {
+
+  if (currentUsername.toUpperCase() !== "BOSS") {
+
+    showInvitationMessage(
+      "Accès réservé au compte BOSS.",
+      "error"
+    );
+
+    return;
+  }
+
+  const inviterName =
+    document.getElementById("inviterSelect").value;
+
+  const quantity =
+    Number(document.getElementById("invitationQuantity").value);
+
+  const quota = getSelectedQuota();
+
+  if (!quota) {
+
+    showInvitationMessage(
+      "Veuillez sélectionner un responsable.",
+      "error"
+    );
+
+    return;
+  }
+
+  const remaining = Number(quota.remaining) || 0;
+
+  if (
+    !Number.isInteger(quantity) ||
+    quantity < 1 ||
+    quantity > remaining
+  ) {
+
+    showInvitationMessage(
+      `Nombre invalide. Il reste ${remaining} invitation(s) pour ce responsable.`,
+      "error"
+    );
+
+    return;
+  }
+
+  if (!confirm(
+    `Créer ${quantity} invitation(s) pour ${inviterName} ?`
+  )) return;
+
+  const button =
+    document.getElementById("createInvitationsBtn");
+
+  button.disabled = true;
+
+  button.textContent = "CRÉATION EN COURS...";
+
+  const { data, error } =
+    await client.rpc(
+      "mtgaka_admin_create_staff_invitations",
+      {
+        p_inviter_name: inviterName,
+        p_quantity: quantity
+      }
+    );
+
+  button.disabled = false;
+
+  button.textContent = "+ CRÉER LES INVITATIONS";
+
+  if (error) {
+
+    showInvitationMessage(
+      error.message || "Impossible de créer les invitations.",
+      "error"
+    );
+
+    return;
+  }
+
+  if (!data || !data.length) {
+
+    showInvitationMessage(
+      "Aucune invitation retournée par le serveur.",
+      "error"
+    );
+
+    return;
+  }
+
+  showInvitationMessage(
+    `${data.length} invitation(s) créée(s) avec succès pour ${inviterName}.`
+  );
+
+  await loadInvitations();
+}
+
+/* =========================
+   AFFICHAGE DES TICKETS
+========================= */
+
+function getStatusBadge(status) {
+
+  const normalized = String(status || "").toUpperCase();
+
+  if (normalized === "VALID") {
+
+    return '<span class="badge badge-valid">VALID</span>';
+  }
+
+  if (normalized === "USED") {
+
+    return '<span class="badge badge-used">USED</span>';
+  }
+
+  if (normalized === "CANCELLED") {
+
+    return '<span class="badge badge-cancelled">CANCELLED</span>';
+  }
+
+  return '<span class="badge">UNKNOWN</span>';
+}
+
+function renderInvitations() {
+
+  const list = document.getElementById("invitationList");
+
+  if (!invitationTickets.length) {
+
+    list.innerHTML = `
+      <div class="invitation-empty">
+        Aucune invitation créée pour le moment.
+      </div>
+    `;
+
+    return;
+  }
+
+  list.innerHTML = invitationTickets.map((ticket, index) => {
+
+    const ticketNumber =
+      escapeHTML(ticket.ticket_number);
+
+    const inviter =
+      escapeHTML(ticket.inviter_name);
+
+    const role =
+      escapeHTML(ticket.inviter_role);
+
+    return `
+      <div class="invitation-card" id="invitation-${index}">
+
+        <h3>MT.GAKA · INVITATION OFFICIELLE</h3>
+
+        <div class="ticket-role">
+          RESPONSABLE : ${inviter}<br>
+          RÔLE : ${role}<br>
+          CHALLENGE DAY · 24 DÉCEMBRE 2026
+        </div>
+
+        <div class="ticket-number">
+          ${ticketNumber}
+        </div>
+
+        <div
+          class="qr-area"
+          id="qr-${index}"
+          data-ticket="${ticketNumber}"
+        ></div>
+
+        <div class="ticket-status">
+          ${getStatusBadge(ticket.ticket_status)}
+        </div>
+
+        <div style="
+          color:#888;
+          font-size:10px;
+          text-align:center;
+          margin-bottom:12px;
+        ">
+          Créé le ${escapeHTML(formatDate(ticket.created_at))}
+        </div>
+
+        <div class="actions">
+
+          <button
+            class="dark-btn"
+            onclick="copyTicket('${ticketNumber}')"
+          >
+            Copier
+          </button>
+
+          <button
+            class="gold-btn"
+            onclick="printSingleInvitation(${index})"
+          >
+            Imprimer
+          </button>
+
+        </div>
+
+      </div>
+    `;
+
+  }).join("");
+
+  generateAllQR();
+}
+
+function generateAllQR() {
+
+  if (typeof QRCode === "undefined") {
+
+    showInvitationMessage(
+      "La bibliothèque QR n'est pas disponible. Vérifiez votre connexion Internet.",
+      "error"
+    );
+
+    return;
+  }
+
+  invitationTickets.forEach((ticket, index) => {
+
+    const container =
+      document.getElementById(`qr-${index}`);
+
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    new QRCode(container, {
+      text: ticket.ticket_number,
+      width: 130,
+      height: 130,
+      colorDark: "#000000",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.H
+    });
+
+  });
+}
+
+async function copyTicket(ticketNumber) {
+
+  try {
+
+    await navigator.clipboard.writeText(ticketNumber);
+
+    showInvitationMessage(
+      "Numéro de ticket copié : " + ticketNumber
+    );
+
+  } catch {
+
+    showInvitationMessage(
+      "Copie impossible sur cet appareil.",
+      "error"
+    );
+  }
+}
+
+function printSingleInvitation(index) {
+
+  const card =
+    document.getElementById(`invitation-${index}`);
+
+  if (!card) return;
+
+  const clone = card.cloneNode(true);
+
+  clone.querySelectorAll(".actions").forEach(
+    element => element.remove()
+  );
+
+  const printWindow = window.open(
+    "",
+    "_blank",
+    "width=700,height=850"
+  );
+
+  if (!printWindow) {
+
+    showInvitationMessage(
+      "Autorisez les fenêtres pop-up pour imprimer.",
+      "error"
+    );
+
+    return;
+  }
+
+  const qrImage =
+    card.querySelector(".qr-area img");
+
+  const qrCanvas =
+    card.querySelector(".qr-area canvas");
+
+  let qrSource = "";
+
+  if (qrImage) {
+
+    qrSource = qrImage.src;
+
+  } else if (qrCanvas) {
+
+    qrSource = qrCanvas.toDataURL("image/png");
+  }
+
+  const qrContainer =
+    clone.querySelector(".qr-area");
+
+  if (qrContainer && qrSource) {
+
+    qrContainer.innerHTML =
+      `<img src="${qrSource}" width="130" height="130">`;
+  }
+
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head>
+      <meta charset="UTF-8">
+      <title>MT.GAKA Invitation</title>
+
+      <style>
+        body {
+          font-family:Arial,sans-serif;
+          padding:25px;
+          color:#111;
+        }
+
+        .invitation-card {
+          border:2px solid #c9a96e;
+          border-radius:12px;
+          padding:25px;
+          max-width:450px;
+          margin:auto;
+          text-align:center;
+        }
+
+        h3 {
+          color:#8e6c32;
+          font-size:18px;
+        }
+
+        .ticket-role {
+          font-size:12px;
+          line-height:1.8;
+          margin-bottom:20px;
+        }
+
+        .ticket-number {
+          font-family:monospace;
+          font-size:13px;
+          border:1px dashed #777;
+          padding:12px;
+          word-break:break-all;
+        }
+
+        .qr-area {
+          margin:20px auto;
+          width:160px;
+          height:160px;
+          display:flex;
+          justify-content:center;
+          align-items:center;
+        }
+
+        .qr-area img {
+          width:130px;
+          height:130px;
+        }
+
+        .ticket-status {
+          margin:15px;
+          font-weight:bold;
+        }
+
+        .badge {
+          color:green;
+        }
+
+        .invitation-card > div:last-child {
+          display:none;
+        }
+
+        @media print {
+          body { padding:0; }
+        }
+      </style>
+
+    </head>
+
+    <body>
+      ${clone.outerHTML}
+
+      <script>
+        window.onload = function() {
+          setTimeout(function() {
+            window.print();
+          }, 500);
+        };
+      <\/script>
+
+    </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+}
+
+function printAllInvitations() {
+
+  if (!invitationTickets.length) {
+
+    showInvitationMessage(
+      "Aucune invitation à imprimer.",
+      "error"
+    );
+
+    return;
+  }
+
+  const cards = [];
+
+  invitationTickets.forEach((ticket, index) => {
+
+    const card =
+      document.getElementById(`invitation-${index}`);
+
+    if (!card) return;
+
+    const clone = card.cloneNode(true);
+
+    clone.querySelectorAll(".actions").forEach(
+      element => element.remove()
+    );
+
+    const originalQR =
+      card.querySelector(".qr-area img");
+
+    const originalCanvas =
+      card.querySelector(".qr-area canvas");
+
+    let source = "";
+
+    if (originalQR) {
+
+      source = originalQR.src;
+
+    } else if (originalCanvas) {
+
+      source = originalCanvas.toDataURL("image/png");
+    }
+
+    const targetQR =
+      clone.querySelector(".qr-area");
+
+    if (targetQR && source) {
+
+      targetQR.innerHTML =
+        `<img src="${source}" width="130" height="130">`;
+    }
+
+    cards.push(clone.outerHTML);
+  });
+
+  const printWindow = window.open(
+    "",
+    "_blank",
+    "width=800,height=900"
+  );
+
+  if (!printWindow) {
+
+    showInvitationMessage(
+      "Autorisez les fenêtres pop-up pour imprimer.",
+      "error"
+    );
+
+    return;
+  }
+
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head>
+      <meta charset="UTF-8">
+      <title>MT.GAKA Invitations</title>
+
+      <style>
+        body {
+          font-family:Arial,sans-serif;
+          padding:20px;
+          color:#111;
+        }
+
+        .invitation-card {
+          border:2px solid #c9a96e;
+          border-radius:12px;
+          padding:20px;
+          max-width:430px;
+          margin:20px auto;
+          text-align:center;
+          break-inside:avoid;
+        }
+
+        h3 { color:#8e6c32; }
+
+        .ticket-role {
+          font-size:12px;
+          line-height:1.8;
+        }
+
+        .ticket-number {
+          font-family:monospace;
+          font-size:12px;
+          border:1px dashed #777;
+          padding:10px;
+          word-break:break-all;
+        }
+
+        .qr-area {
+          margin:15px auto;
+          width:160px;
+          height:160px;
+          display:flex;
+          justify-content:center;
+          align-items:center;
+        }
+
+        .ticket-status {
+          font-weight:bold;
+          margin:12px;
+        }
+
+        .badge { color:green; }
+
+        @media print {
+          body { padding:0; }
+        }
+      </style>
+
+    </head>
+
+    <body>
+
+      ${cards.join("")}
+
+      <script>
+        window.onload = function() {
+          setTimeout(function() {
+            window.print();
+          }, 700);
+        };
+      <\/script>
+
+    </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+}
+
+/* =========================
+   BOUTONS
+========================= */
+
 document.getElementById("refreshBtn").addEventListener(
   "click",
   loadStaff
 );
+
 document.getElementById("logoutBtn").addEventListener(
   "click",
   async () => {
+
     await client.auth.signOut();
+
     window.location.replace("boss-login.html");
   }
 );
+
 document.getElementById("copyPasswordBtn").addEventListener(
   "click",
   async () => {
+
     const password =
       document.getElementById("passwordValue").textContent;
+
     try {
+
       await navigator.clipboard.writeText(password);
+
       showMessage("Mot de passe copié.");
+
     } catch {
+
       showMessage(
         "Copie automatique impossible. Sélectionnez le mot de passe.",
         "error"
@@ -756,20 +2145,50 @@ document.getElementById("copyPasswordBtn").addEventListener(
     }
   }
 );
+
 document.getElementById("closePasswordBtn").addEventListener(
   "click",
   () => {
+
     document.getElementById("temporaryPassword").style.display =
       "none";
+
     document.getElementById("passwordValue").textContent = "";
   }
 );
+
+document.getElementById("createInvitationsBtn").addEventListener(
+  "click",
+  createInvitations
+);
+
+document.getElementById("refreshInvitationsBtn").addEventListener(
+  "click",
+  loadInvitations
+);
+
+document.getElementById("printAllInvitationsBtn").addEventListener(
+  "click",
+  printAllInvitations
+);
+
+/* =========================
+   INITIALISATION
+========================= */
+
 (async function init() {
+
   const allowed = await requireBoss();
+
   if (allowed) {
+
     renderStaff();
+
+    await loadInvitations();
   }
+
 })();
 </script>
+
 </body>
 </html>
