@@ -763,6 +763,18 @@ footer {
 
 <script>
 /* =====================================
+   MODE DE CONNEXION
+===================================== */
+
+const params = new URLSearchParams(window.location.search);
+const entryMode = params.get("mode") === "entry";
+
+const entryAccounts = {
+  "MT.GAKA-01": "chabanfousseni@googlemail.com",
+  "MT.GAKA-02": "chabanefousseni@gmail.com"
+};
+
+/* =====================================
    CONFIGURATION SUPABASE
 ===================================== */
 
@@ -777,24 +789,12 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY,
   {
     auth: {
-      persistSession: true,
+      persistSession: !entryMode,
       autoRefreshToken: true,
-      detectSessionInUrl: true
+      detectSessionInUrl: !entryMode
     }
   }
 );
-
-/* =====================================
-   MODE DE CONNEXION
-===================================== */
-
-const params = new URLSearchParams(window.location.search);
-const entryMode = params.get("mode") === "entry";
-
-const entryAccounts = {
-  "MT.GAKA-01": "chabanfousseni@googlemail.com",
-  "MT.GAKA-02": "chabanefousseni@gmail.com"
-};
 
 const loginEmail = document.getElementById("loginEmail");
 const entryAccountBox = document.getElementById("entryAccountBox");
@@ -1011,24 +1011,6 @@ async function login() {
 
     const verification =
       await verifyStaffSession(data.session);
-
-const debugRole = await supabaseClient.rpc(
-  "mtgaka_current_staff_role"
-);
-
-const debugAccess = await supabaseClient.rpc(
-  "mtgaka_check_staff_access"
-);
-
-alert(
-  "MT.GAKA LOGIN DIAGNOSTIC\n\n" +
-  "E-Mail: " + data.session.user.email + "\n" +
-  "User-ID: " + data.session.user.id + "\n" +
-  "Rolle: " + JSON.stringify(debugRole.data) + "\n" +
-  "Rollenfehler: " + JSON.stringify(debugRole.error) + "\n" +
-  "Zugriff: " + JSON.stringify(debugAccess.data) + "\n" +
-  "Zugriffsfehler: " + JSON.stringify(debugAccess.error)
-);
 
     if (!verification.authorized) {
       /*
