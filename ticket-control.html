@@ -1012,6 +1012,13 @@ async function login() {
     const verification =
       await verifyStaffSession(data.session);
 
+console.log("LOGIN DEBUG:", {
+  email: data.session.user.email,
+  user_id: data.session.user.id,
+  role: await supabaseClient.rpc("mtgaka_current_staff_role"),
+  access: await supabaseClient.rpc("mtgaka_check_staff_access")
+});
+
     if (!verification.authorized) {
       /*
        * IMPORTANT :
