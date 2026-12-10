@@ -4,397 +4,436 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090909">
-<title>MT.GAKA | Administration du personnel</title>
+<title>MT.GAKA | BOSS Administration</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 :root {
-  --gold: #c9a96e;
-  --gold-dark: #8e6c32;
-  --bg: #090909;
-  --panel: #151515;
-  --border: #332b1d;
-  --muted: #999;
-  --green: #42bd78;
-  --red: #e35c5c;
+  --gold:#c9a96e;
+  --gold-dark:#8e6c32;
+  --bg:#090909;
+  --panel:#151515;
+  --border:#332b1d;
+  --muted:#999;
+  --green:#42bd78;
+  --red:#e35c5c;
+  --blue:#5aa9e6;
 }
-
-* { box-sizing: border-box; }
-
+* { box-sizing:border-box; }
 body {
-  margin: 0;
-  background: var(--bg);
-  color: white;
-  font-family: Arial, sans-serif;
+  margin:0;
+  background:var(--bg);
+  color:white;
+  font-family:Arial,sans-serif;
 }
-
-button, input, select { font: inherit; }
-
+button,input,select { font:inherit; }
 header {
-  padding: 22px;
-  border-bottom: 1px solid var(--border);
-  background: #101010;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
+  padding:22px;
+  border-bottom:1px solid var(--border);
+  background:#101010;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
 }
-
 .brand {
-  color: var(--gold);
-  font-size: 22px;
-  font-weight: bold;
-  letter-spacing: 3px;
+  color:var(--gold);
+  font-size:22px;
+  font-weight:bold;
+  letter-spacing:3px;
 }
-
 .brand small {
-  display: block;
-  color: #888;
-  font-size: 9px;
-  letter-spacing: 2px;
-  margin-top: 5px;
+  display:block;
+  color:#888;
+  font-size:9px;
+  letter-spacing:2px;
+  margin-top:5px;
 }
-
 .header-right {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  display:flex;
+  align-items:center;
+  gap:12px;
 }
-
 #adminName {
-  color: var(--gold);
-  font-size: 13px;
+  color:var(--gold);
+  font-size:13px;
 }
-
 button {
-  border: 0;
-  border-radius: 7px;
-  padding: 11px 15px;
-  cursor: pointer;
-  font-weight: bold;
+  border:0;
+  border-radius:7px;
+  padding:11px 15px;
+  cursor:pointer;
+  font-weight:bold;
 }
-
 .gold-btn {
-  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-  color: #090909;
+  background:linear-gradient(135deg,var(--gold),var(--gold-dark));
+  color:#090909;
 }
-
 .dark-btn {
-  background: #292929;
-  color: white;
-  border: 1px solid #444;
+  background:#292929;
+  color:white;
+  border:1px solid #444;
 }
-
-.danger-btn {
-  background: #411d1d;
-  color: #ffaaaa;
-  border: 1px solid #713333;
-}
-
 button:disabled {
-  opacity: .45;
-  cursor: not-allowed;
+  opacity:.45;
+  cursor:not-allowed;
 }
-
 main {
-  max-width: 1200px;
-  margin: auto;
-  padding: 25px 18px 60px;
+  max-width:1200px;
+  margin:auto;
+  padding:25px 18px 60px;
 }
-
 .page-title {
-  margin-bottom: 25px;
+  margin-bottom:25px;
 }
-
 .page-title h1 {
-  color: var(--gold);
-  font-size: 25px;
-  margin-bottom: 8px;
+  color:var(--gold);
+  font-size:26px;
+  margin-bottom:8px;
 }
-
 .page-title p {
-  color: var(--muted);
-  font-size: 13px;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.6;
 }
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 15px;
-  margin-bottom: 25px;
+.boss-banner {
+  padding:22px;
+  border:1px solid var(--gold-dark);
+  border-radius:12px;
+  background:linear-gradient(120deg,#241d11,#111);
+  margin-bottom:25px;
 }
-
-.stat {
-  padding: 22px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+.boss-banner strong {
+  display:block;
+  color:var(--gold);
+  font-size:19px;
+  margin-bottom:8px;
 }
-
-.stat span {
-  color: var(--muted);
-  font-size: 12px;
+.boss-banner p {
+  color:#bbb;
+  font-size:13px;
+  line-height:1.6;
+  margin:0;
 }
-
-.stat strong {
-  display: block;
-  color: var(--gold);
-  font-size: 28px;
-  margin-top: 10px;
-}
-
-.panel {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  margin-bottom: 22px;
-  overflow: hidden;
-}
-
-.panel-heading {
-  padding: 18px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  border-bottom: 1px solid var(--border);
-}
-
-.panel-heading h2 {
-  color: var(--gold);
-  font-size: 16px;
-  margin: 0;
-}
-
-.table-wrap { overflow-x: auto; }
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 760px;
-}
-
-th, td {
-  padding: 15px;
-  border-bottom: 1px solid #292929;
-  text-align: left;
-  font-size: 12px;
-}
-
-th {
-  color: var(--gold);
-  background: #1c1a16;
-  font-size: 11px;
-  text-transform: uppercase;
-}
-
-td { color: #ddd; }
-
-.badge {
-  display: inline-block;
-  padding: 6px 9px;
-  border-radius: 20px;
-  font-size: 10px;
-  font-weight: bold;
-}
-
-.badge-admin {
-  background: #49381b;
-  color: #e8c77f;
-}
-
-.badge-entry {
-  background: #1b3449;
-  color: #9bc9f0;
-}
-
-.badge-active {
-  background: #163b27;
-  color: #7be3a4;
-}
-
-.badge-inactive {
-  background: #471e1e;
-  color: #ff9999;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.actions button {
-  font-size: 10px;
-  padding: 8px;
-}
-
 .message {
-  display: none;
-  padding: 13px;
-  border-radius: 8px;
-  margin-bottom: 18px;
-  font-size: 13px;
-  line-height: 1.5;
+  display:none;
+  padding:13px;
+  border-radius:8px;
+  margin-bottom:18px;
+  font-size:13px;
+  line-height:1.5;
 }
-
 .message.success {
-  display: block;
-  color: #8be0aa;
-  background: #153222;
-  border: 1px solid #28623e;
+  display:block;
+  color:#8be0aa;
+  background:#153222;
+  border:1px solid #28623e;
 }
-
 .message.error {
-  display: block;
-  color: #ffaaaa;
-  background: #381b1b;
-  border: 1px solid #713333;
+  display:block;
+  color:#ffaaaa;
+  background:#381b1b;
+  border:1px solid #713333;
 }
-
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+  margin-bottom:25px;
+}
+.stat {
+  padding:22px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+}
+.stat span {
+  color:var(--muted);
+  font-size:12px;
+}
+.stat strong {
+  display:block;
+  color:var(--gold);
+  font-size:28px;
+  margin-top:10px;
+}
+.section-title {
+  color:var(--gold);
+  font-size:18px;
+  margin:30px 0 15px;
+}
+.modules {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:15px;
+  margin-bottom:30px;
+}
+.module {
+  display:block;
+  padding:22px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+  text-decoration:none;
+  color:white;
+  transition:.2s;
+}
+.module:hover {
+  border-color:var(--gold);
+  transform:translateY(-2px);
+  background:#1b1915;
+}
+.module-icon {
+  font-size:28px;
+  margin-bottom:14px;
+}
+.module h3 {
+  color:var(--gold);
+  font-size:16px;
+  margin:0 0 9px;
+}
+.module p {
+  color:#aaa;
+  font-size:12px;
+  line-height:1.6;
+  margin:0;
+}
+.module .open {
+  display:block;
+  color:var(--gold);
+  font-size:11px;
+  font-weight:bold;
+  margin-top:16px;
+}
+.panel {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+  margin-bottom:22px;
+  overflow:hidden;
+}
+.panel-heading {
+  padding:18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  border-bottom:1px solid var(--border);
+}
+.panel-heading h2 {
+  color:var(--gold);
+  font-size:16px;
+  margin:0;
+}
+.table-wrap { overflow-x:auto; }
+table {
+  width:100%;
+  border-collapse:collapse;
+  min-width:760px;
+}
+th,td {
+  padding:15px;
+  border-bottom:1px solid #292929;
+  text-align:left;
+  font-size:12px;
+}
+th {
+  color:var(--gold);
+  background:#1c1a16;
+  font-size:11px;
+  text-transform:uppercase;
+}
+td { color:#ddd; }
+.badge {
+  display:inline-block;
+  padding:6px 9px;
+  border-radius:20px;
+  font-size:10px;
+  font-weight:bold;
+}
+.badge-admin {
+  background:#49381b;
+  color:#e8c77f;
+}
+.badge-entry {
+  background:#1b3449;
+  color:#9bc9f0;
+}
+.badge-active {
+  background:#163b27;
+  color:#7be3a4;
+}
+.badge-inactive {
+  background:#471e1e;
+  color:#ff9999;
+}
+.actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+}
+.actions button {
+  font-size:10px;
+  padding:8px;
+}
 .loading {
-  text-align: center;
-  padding: 35px;
-  color: var(--gold);
+  text-align:center;
+  padding:35px;
+  color:var(--gold);
 }
-
 .empty {
-  text-align: center;
-  color: var(--muted);
-  padding: 30px;
+  text-align:center;
+  color:var(--muted);
+  padding:30px;
 }
-
-.footer {
-  text-align: center;
-  color: #666;
-  font-size: 10px;
-  margin-top: 35px;
-}
-
 #temporaryPassword {
-  display: none;
-  padding: 18px;
-  background: #252016;
-  border: 1px solid var(--gold);
-  border-radius: 10px;
-  margin-bottom: 20px;
+  display:none;
+  padding:18px;
+  background:#252016;
+  border:1px solid var(--gold);
+  border-radius:10px;
+  margin-bottom:20px;
 }
-
 #temporaryPassword strong {
-  color: var(--gold);
+  color:var(--gold);
 }
-
 .password-value {
-  display: block;
-  padding: 12px;
-  margin: 12px 0;
-  background: #090909;
-  color: white;
-  word-break: break-all;
-  font-family: monospace;
-  font-size: 15px;
+  display:block;
+  padding:12px;
+  margin:12px 0;
+  background:#090909;
+  color:white;
+  word-break:break-all;
+  font-family:monospace;
+  font-size:15px;
 }
-
+.footer {
+  text-align:center;
+  color:#666;
+  font-size:10px;
+  margin-top:35px;
+  line-height:1.8;
+}
 @media(max-width:650px) {
   header {
-    align-items: flex-start;
-    flex-direction: column;
+    align-items:flex-start;
+    flex-direction:column;
   }
-
   .stats {
-    grid-template-columns: 1fr;
+    grid-template-columns:1fr;
   }
-
-  .stat {
-    padding: 16px;
-  }
-
+  .stat { padding:16px; }
   .header-right {
-    width: 100%;
-    justify-content: space-between;
+    width:100%;
+    justify-content:space-between;
   }
-
+  .modules {
+    grid-template-columns:1fr;
+  }
   .page-title h1 {
-    font-size: 21px;
+    font-size:21px;
   }
 }
 </style>
 </head>
-
 <body>
-
 <header>
   <div class="brand">
     ♛ MT.GAKA
-    <small>STAFF MANAGEMENT SYSTEM</small>
+    <small>BOSS CENTRAL ADMINISTRATION</small>
   </div>
-
   <div class="header-right">
     <span id="adminName">Vérification...</span>
     <button class="dark-btn" id="logoutBtn">Déconnexion</button>
   </div>
 </header>
-
 <main>
-
   <section class="page-title">
-    <h1>Administration du personnel</h1>
-    <p>Gestion des comptes et des informations du personnel MT.GAKA.</p>
+    <h1>♛ Centre de contrôle BOSS</h1>
+    <p>Administration centrale de MT.GAKA · Tous les accès de gestion réunis.</p>
   </section>
-
+  <div class="boss-banner">
+    <strong>Bienvenue dans votre espace BOSS</strong>
+    <p>
+      Vous disposez des droits d'administration de MT.GAKA.
+      Gérez le personnel, surveillez les tickets et accédez
+      aux opérations de paiement depuis cet espace central.
+    </p>
+  </div>
   <div id="message" class="message"></div>
-
   <section class="stats">
-
     <div class="stat">
       <span>TOTAL DU PERSONNEL</span>
       <strong id="totalCount">—</strong>
     </div>
-
     <div class="stat">
       <span>COMPTES ACTIFS</span>
       <strong id="activeCount">—</strong>
     </div>
-
     <div class="stat">
       <span>COMPTES ADMIN</span>
       <strong id="adminCount">—</strong>
     </div>
-
   </section>
-
+  <h2 class="section-title">CENTRE DE GESTION</h2>
+  <section class="modules">
+    <a class="module" href="#personnel">
+      <div class="module-icon">👥</div>
+      <h3>Gestion du personnel</h3>
+      <p>
+        Consulter les comptes, modifier les noms,
+        activer ou désactiver les agents et réinitialiser leurs mots de passe.
+      </p>
+      <span class="open">ACCÉDER À LA GESTION →</span>
+    </a>
+    <a class="module" href="ticket-control.html">
+      <div class="module-icon">🎟️</div>
+      <h3>Contrôle des tickets</h3>
+      <p>
+        Accéder au scanner QR, contrôler les entrées,
+        consulter les statistiques et l'historique des contrôles.
+      </p>
+      <span class="open">OUVRIR LE CONTRÔLE →</span>
+    </a>
+    <a class="module" href="payment-admin.html">
+      <div class="module-icon">💳</div>
+      <h3>Gestion des paiements</h3>
+      <p>
+        Accéder à la vérification des paiements,
+        aux commandes en attente et au suivi des tickets payés.
+      </p>
+      <span class="open">OUVRIR LES PAIEMENTS →</span>
+    </a>
+    <a class="module" href="reset-password.html">
+      <div class="module-icon">🔐</div>
+      <h3>Sécurité et mots de passe</h3>
+      <p>
+        Accéder à la gestion des mots de passe
+        et aux outils de sécurité disponibles.
+      </p>
+      <span class="open">OUVRIR LA SÉCURITÉ →</span>
+    </a>
+  </section>
   <section id="temporaryPassword">
-
     <strong>Mot de passe temporaire</strong>
-
     <p>
       Transmettez ce mot de passe au membre concerné
       par un canal sécurisé.
     </p>
-
     <span class="password-value" id="passwordValue"></span>
-
     <button class="gold-btn" id="copyPasswordBtn">
       Copier le mot de passe
     </button>
-
     <button class="dark-btn" id="closePasswordBtn">
       Fermer
     </button>
-
   </section>
-
-  <section class="panel">
-
+  <section class="panel" id="personnel">
     <div class="panel-heading">
-      <h2>Liste du personnel</h2>
+      <h2>Gestion du personnel</h2>
       <button class="gold-btn" id="refreshBtn">Actualiser</button>
     </div>
-
     <div class="table-wrap">
-
       <table>
-
         <thead>
           <tr>
             <th>Nom</th>
@@ -405,61 +444,45 @@ td { color: #ddd; }
             <th>Actions</th>
           </tr>
         </thead>
-
         <tbody id="staffTable">
           <tr>
-            <td colspan="6" class="loading">
-              Chargement...
-            </td>
+            <td colspan="6" class="loading">Chargement...</td>
           </tr>
         </tbody>
-
       </table>
-
     </div>
-
   </section>
-
   <div class="footer">
-    MT.GAKA · LA JEUNESSE EN MOUVEMENT
+    MT.GAKA · LA JEUNESSE EN MOUVEMENT<br>
+    BOSS CENTRAL ADMINISTRATION SYSTEM
   </div>
-
 </main>
-
 <script>
 const SUPABASE_URL =
   "https://hfucvtipxcenhklxasro.supabase.co";
-
 const SUPABASE_KEY =
   "sb_publishable_U_5Ez8S4rg9nwMMa_Uzv_A_ixq5iKA3";
-
 const client = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
-
 let currentUser = null;
 let currentUsername = "";
 let currentRole = "";
 let staffMembers = [];
-
 const table = document.getElementById("staffTable");
 const message = document.getElementById("message");
-
 function showMessage(text, type = "success") {
   message.textContent = text;
   message.className = "message " + type;
-
   window.scrollTo({
     top: 0,
     behavior: "smooth"
   });
-
   setTimeout(() => {
     message.className = "message";
   }, 6000);
 }
-
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
@@ -469,272 +492,171 @@ function escapeHTML(value) {
     "'": "&#039;"
   })[char]);
 }
-
 function formatDate(value) {
   if (!value) return "Jamais";
-
   const date = new Date(value);
-
   if (Number.isNaN(date.getTime())) return "—";
-
   return date.toLocaleString("fr-FR", {
     dateStyle: "short",
-    timeStyle: "short"
+    timeStyle: "short",
+    timeZone: "Africa/Lome"
   });
 }
-
-async function requireAdmin() {
-
+async function requireBoss() {
   const { data, error } = await client.auth.getSession();
-
   if (error || !data.session) {
-    window.location.replace("staff-login.html");
+    window.location.replace("boss-login.html");
     return false;
   }
-
   const { data: result, error: functionError } =
     await client.functions.invoke("mtgaka-staff-list");
-
   if (functionError || !result?.success) {
-
     await client.auth.signOut();
-
-    showMessage(
-      result?.error || "Accès administrateur refusé.",
-      "error"
-    );
-
-    setTimeout(() => {
-      window.location.replace("staff-login.html");
-    }, 1800);
-
+    window.location.replace("boss-login.html");
     return false;
   }
-
   currentUser = data.session.user;
   staffMembers = result.staff || [];
   currentUsername = result.requested_by || "";
-
   const current = staffMembers.find(
     item => item.user_id === currentUser.id
   );
-
   currentRole = current?.role || "";
-
-  if (currentRole !== "ADMIN") {
+  if (
+    currentRole !== "ADMIN" ||
+    currentUsername.toUpperCase() !== "BOSS"
+  ) {
     await client.auth.signOut();
-    window.location.replace("staff-login.html");
+    showMessage(
+      "Accès refusé. Cette interface est réservée au compte BOSS.",
+      "error"
+    );
+    setTimeout(() => {
+      window.location.replace("boss-login.html");
+    }, 1800);
     return false;
   }
-
   document.getElementById("adminName").textContent =
-    currentUsername + " · ADMIN";
-
+    "♛ " + currentUsername + " · BOSS / ADMIN";
   return true;
 }
-
 async function loadStaff() {
-
   table.innerHTML =
     '<tr><td colspan="6" class="loading">Chargement...</td></tr>';
-
   const { data, error } =
     await client.functions.invoke("mtgaka-staff-list");
-
   if (error || !data?.success) {
-
     table.innerHTML =
       '<tr><td colspan="6" class="empty">Impossible de charger les données.</td></tr>';
-
     showMessage(
       data?.error || error?.message || "Erreur de chargement.",
       "error"
     );
-
     return;
   }
-
   staffMembers = data.staff || [];
-
   renderStaff();
 }
-
 function renderStaff() {
-
   const total = staffMembers.length;
-
   const active = staffMembers.filter(
     item => item.is_active === true
   ).length;
-
   const admins = staffMembers.filter(
     item => item.role === "ADMIN"
   ).length;
-
   document.getElementById("totalCount").textContent = total;
   document.getElementById("activeCount").textContent = active;
   document.getElementById("adminCount").textContent = admins;
-
   if (!total) {
-
     table.innerHTML =
       '<tr><td colspan="6" class="empty">Aucun membre trouvé.</td></tr>';
-
     return;
   }
-
-  const isBossAdmin =
-    currentUsername.toUpperCase() === "BOSS";
-
   table.innerHTML = staffMembers.map(member => {
-
     const isBoss =
       String(member.username).toUpperCase() === "BOSS";
-
-    const isSelf =
-      member.user_id === currentUser.id;
-
     const roleBadge = member.role === "ADMIN"
       ? '<span class="badge badge-admin">ADMIN</span>'
       : '<span class="badge badge-entry">ENTRY</span>';
-
     const statusBadge = member.is_active
       ? '<span class="badge badge-active">ACTIF</span>'
       : '<span class="badge badge-inactive">INACTIF</span>';
-
     let actions = "";
-
     if (isBoss) {
-
       actions =
-        '<span style="color:#c9a96e">Compte protégé</span>';
-
-    } else if (isBossAdmin) {
-
-      actions += `
+        '<span style="color:#c9a96e">Compte BOSS protégé</span>';
+    } else {
+      actions = `
         <button class="dark-btn"
           onclick="renameStaff('${member.user_id}')">
           Modifier le nom
         </button>
-
         <button class="dark-btn"
           onclick="toggleStatus('${member.user_id}', ${!member.is_active})">
           ${member.is_active ? "Désactiver" : "Activer"}
         </button>
-
         <button class="dark-btn"
           onclick="resetPassword('${member.user_id}')">
           Réinitialiser
         </button>
       `;
-
-    } else if (isSelf) {
-
-      actions =
-        '<span style="color:#999">Votre compte</span>';
-
     }
-
     return `
       <tr>
-
         <td>${escapeHTML(member.display_name)}</td>
-
         <td>${escapeHTML(member.username)}</td>
-
         <td>${roleBadge}</td>
-
         <td>${statusBadge}</td>
-
-        <td>${formatDate(member.last_login_at)}</td>
-
-        <td>
-          <div class="actions">
-            ${actions}
-          </div>
-        </td>
-
+        <td>${escapeHTML(formatDate(member.last_login_at))}</td>
+        <td><div class="actions">${actions}</div></td>
       </tr>
     `;
-
   }).join("");
 }
-
 async function updateStaff(payload) {
-
   const { data, error } =
     await client.functions.invoke("mtgaka-staff-update", {
       body: payload
     });
-
   if (error || !data?.success) {
-
     showMessage(
       data?.error || error?.message || "Modification impossible.",
       "error"
     );
-
     return false;
   }
-
   showMessage(data.message || "Modification réussie.");
-
   await loadStaff();
-
   return true;
 }
-
-/* MODIFIER LE NOM */
-
 async function renameStaff(userId) {
-
   if (currentUsername.toUpperCase() !== "BOSS") {
-    showMessage(
-      "Seul BOSS peut modifier les noms.",
-      "error"
-    );
+    showMessage("Accès réservé à BOSS.", "error");
     return;
   }
-
   const member = staffMembers.find(
     item => item.user_id === userId
   );
-
   if (!member) return;
-
   if (String(member.username).toUpperCase() === "BOSS") {
-    showMessage(
-      "Le compte BOSS est protégé.",
-      "error"
-    );
+    showMessage("Le compte BOSS est protégé.", "error");
     return;
   }
-
   const newName = prompt(
     `Nouveau nom pour ${member.username} :`,
     member.display_name || ""
   );
-
   if (newName === null) return;
-
   const displayName = newName.trim();
-
   if (!displayName) {
-    showMessage(
-      "Le nom ne peut pas être vide.",
-      "error"
-    );
+    showMessage("Le nom ne peut pas être vide.", "error");
     return;
   }
-
   if (displayName.length > 60) {
-    showMessage(
-      "Le nom ne peut pas dépasser 60 caractères.",
-      "error"
-    );
+    showMessage("Le nom ne peut pas dépasser 60 caractères.", "error");
     return;
   }
-
   const { data, error } =
     await client.functions.invoke("mtgaka-staff-rename", {
       body: {
@@ -742,75 +664,45 @@ async function renameStaff(userId) {
         display_name: displayName
       }
     });
-
   if (error || !data?.success) {
-
     showMessage(
       data?.error || error?.message ||
       "Impossible de modifier le nom.",
       "error"
     );
-
     return;
   }
-
   showMessage(
     data.message || "Nom du membre modifié avec succès."
   );
-
   await loadStaff();
 }
-
-/* ACTIVER / DÉSACTIVER */
-
 async function toggleStatus(userId, newStatus) {
-
   if (currentUsername.toUpperCase() !== "BOSS") {
-    showMessage(
-      "Accès réservé à BOSS.",
-      "error"
-    );
+    showMessage("Accès réservé à BOSS.", "error");
     return;
   }
-
   const action = newStatus ? "activer" : "désactiver";
-
   if (!confirm(
     `Voulez-vous vraiment ${action} ce compte ?`
-  )) {
-    return;
-  }
-
+  )) return;
   await updateStaff({
     user_id: userId,
     is_active: newStatus
   });
 }
-
-/* RÉINITIALISER LE MOT DE PASSE */
-
 async function resetPassword(userId) {
-
   if (currentUsername.toUpperCase() !== "BOSS") {
-    showMessage(
-      "Accès réservé à BOSS.",
-      "error"
-    );
+    showMessage("Accès réservé à BOSS.", "error");
     return;
   }
-
   const member = staffMembers.find(
     item => item.user_id === userId
   );
-
   if (!member) return;
-
   if (!confirm(
     `Réinitialiser le mot de passe de ${member.username} ?`
-  )) {
-    return;
-  }
-
+  )) return;
   const { data, error } =
     await client.functions.invoke(
       "mtgaka-staff-reset-password",
@@ -820,67 +712,43 @@ async function resetPassword(userId) {
         }
       }
     );
-
   if (error || !data?.success) {
-
     showMessage(
       data?.error || error?.message ||
       "Réinitialisation impossible.",
       "error"
     );
-
     return;
   }
-
   document.getElementById("passwordValue").textContent =
     data.temporary_password;
-
   document.getElementById("temporaryPassword").style.display =
     "block";
-
   showMessage(
     "Mot de passe temporaire généré. Transmettez-le de manière sécurisée."
   );
-
   await loadStaff();
 }
-
-/* ACTUALISER */
-
 document.getElementById("refreshBtn").addEventListener(
   "click",
   loadStaff
 );
-
-/* DÉCONNEXION */
-
 document.getElementById("logoutBtn").addEventListener(
   "click",
   async () => {
-
     await client.auth.signOut();
-
-    window.location.replace("staff-login.html");
+    window.location.replace("boss-login.html");
   }
 );
-
-/* COPIER LE MOT DE PASSE */
-
 document.getElementById("copyPasswordBtn").addEventListener(
   "click",
   async () => {
-
     const password =
       document.getElementById("passwordValue").textContent;
-
     try {
-
       await navigator.clipboard.writeText(password);
-
       showMessage("Mot de passe copié.");
-
     } catch {
-
       showMessage(
         "Copie automatique impossible. Sélectionnez le mot de passe.",
         "error"
@@ -888,32 +756,20 @@ document.getElementById("copyPasswordBtn").addEventListener(
     }
   }
 );
-
-/* FERMER LE MOT DE PASSE */
-
 document.getElementById("closePasswordBtn").addEventListener(
   "click",
   () => {
-
     document.getElementById("temporaryPassword").style.display =
       "none";
-
     document.getElementById("passwordValue").textContent = "";
   }
 );
-
-/* INITIALISATION */
-
 (async function init() {
-
-  const allowed = await requireAdmin();
-
+  const allowed = await requireBoss();
   if (allowed) {
     renderStaff();
   }
-
 })();
-
 </script>
 </body>
 </html>
