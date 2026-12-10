@@ -37,7 +37,7 @@
     </div>
 
     <div class="inline-actions">
-        <a href="ticket-control.html"
+        <a href="staff-admin.html"
            class="secondary small-button"
            style="text-decoration:none;display:inline-flex;align-items:center;">
             ← Administration
@@ -150,16 +150,14 @@ async function showSession(session) {
 
     try {
         if (!await checkAdmin(session)) {
-            await db.auth.signOut();
+    showMessage(
+        $("loginMessage"),
+        "Accès refusé : cette page est réservée à un administrateur MT.GAKA.",
+        "error"
+    );
 
-            showMessage(
-                $("loginMessage"),
-                "Accès refusé : cette page est réservée à un administrateur MT.GAKA.",
-                "error"
-            );
-
-            return;
-        }
+    return;
+}
 
         $("sessionEmail").textContent = session.user.email || "";
 
