@@ -318,6 +318,81 @@ td { color:#ddd; }
   font-family:monospace;
   font-size:15px;
 }
+
+/* BOSS: MOT DE PASSE PERSONNALISÉ */
+.password-modal {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  background:rgba(0,0,0,.85);
+  padding:20px;
+  align-items:center;
+  justify-content:center;
+}
+
+.password-modal.active {
+  display:flex;
+}
+
+.password-modal-content {
+  width:100%;
+  max-width:420px;
+  padding:24px;
+  background:#151515;
+  border:1px solid var(--gold);
+  border-radius:12px;
+}
+
+.password-modal-content h2 {
+  color:var(--gold);
+  font-size:19px;
+  margin-top:0;
+}
+
+.password-modal-content p {
+  color:#aaa;
+  font-size:13px;
+  line-height:1.6;
+}
+
+.password-modal-content label {
+  display:block;
+  color:#ccc;
+  font-size:12px;
+  margin:16px 0 7px;
+}
+
+.password-modal-content input {
+  width:100%;
+  padding:13px;
+  border:1px solid #444;
+  border-radius:7px;
+  background:#090909;
+  color:white;
+  outline:none;
+}
+
+.password-modal-content input:focus {
+  border-color:var(--gold);
+}
+
+.password-modal-actions {
+  display:flex;
+  gap:10px;
+  margin-top:20px;
+}
+
+.password-modal-actions button {
+  flex:1;
+}
+
+.password-modal-status {
+  margin-top:14px;
+  font-size:12px;
+  line-height:1.5;
+}
+
 /* INVITATIONS */
 .invitation-section {
   margin-top:35px;
@@ -671,6 +746,71 @@ td { color:#ddd; }
     Fermer
   </button>
 </section>
+
+<!-- BOSS: MOT DE PASSE PERSONNALISÉ -->
+<div class="password-modal" id="passwordModal">
+  <div class="password-modal-content">
+    <h2>🔐 Définir un mot de passe</h2>
+
+    <p>
+      Membre sélectionné :
+      <strong id="passwordTargetName" style="color:var(--gold)"></strong>
+    </p>
+
+    <form id="setPasswordForm">
+      <label for="newStaffPassword">
+        Nouveau mot de passe
+      </label>
+
+      <input
+        type="password"
+        id="newStaffPassword"
+        minlength="8"
+        autocomplete="new-password"
+        placeholder="8 caractères minimum"
+        required
+      >
+
+      <label for="confirmStaffPassword">
+        Confirmer le mot de passe
+      </label>
+
+      <input
+        type="password"
+        id="confirmStaffPassword"
+        minlength="8"
+        autocomplete="new-password"
+        placeholder="Répéter le mot de passe"
+        required
+      >
+
+      <div
+        id="passwordModalStatus"
+        class="password-modal-status"
+        role="status"
+      ></div>
+
+      <div class="password-modal-actions">
+        <button
+          type="submit"
+          class="gold-btn"
+          id="saveStaffPasswordBtn"
+        >
+          ENREGISTRER
+        </button>
+
+        <button
+          type="button"
+          class="dark-btn"
+          id="cancelPasswordBtn"
+        >
+          ANNULER
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- PERSONNEL -->
 <section class="panel" id="personnel">
   <div class="panel-heading">
@@ -940,9 +1080,15 @@ function renderStaff() {
           ${member.is_active ? "Désactiver" : "Activer"}
         </button>
         <button class="dark-btn"
-          onclick="resetPassword('${member.user_id}')">
-          Réinitialiser
-        </button>
+  onclick="openPasswordModal('${member.user_id}')">
+  Définir un mot de passe
+</button>
+
+<button class="dark-btn"
+  onclick="resetPassword('${member.user_id}')">
+  Réinitialiser automatiquement
+</button>
+
       `;
     }
     return `
@@ -1072,6 +1218,151 @@ async function resetPassword(userId) {
   );
   await loadStaff();
 }
+
+/* =========================
+   BOSS: MOT DE PASSE PERSONNALISÉ
+========================= */
+
+let selectedPasswordUserId = null;
+
+function openPasswordModal(userId) {
+  if (currentUsername.toUpperCase() !== "BOSS") {
+    showMessage("Accès réservé à BOSS.", "error");
+    return;
+  }
+
+  const member = staffMembers.find(
+    item => item.user_id === userId
+  );
+
+  if (!member) {
+    showMessage("Membre introuvable.", "error");
+    return;
+  }
+
+  if (String(member.username).toUpperCase() === "BOSS") {
+    showMessage("Le compte BOSS est protégé.", "error");
+    return;
+  }
+
+  selectedPasswordUserId = userId;
+
+  document.getElementById("passwordTargetName").textContent =
+    member.display_name || member.username;
+
+  document.getElementById("setPasswordForm").reset();
+
+  document.getElementById("passwordModalStatus").textContent = "";
+  document.getElementById("passwordModalStatus").style.color = "#aaa";
+
+  document.getElementById("passwordModal").classList.add("active");
+}
+
+function closePasswordModal() {
+  document.getElementById("passwordModal").classList.remove("active");
+
+  document.getElementById("setPasswordForm").reset();
+
+  document.getElementById("passwordModalStatus").textContent = "";
+
+  selectedPasswordUserId = null;
+}
+
+document.getElementById("cancelPasswordBtn").addEventListener(
+  "click",
+  closePasswordModal
+);
+
+document.getElementById("setPasswordForm").addEventListener(
+  "submit",
+  async function(event) {
+    event.preventDefault();
+
+    if (currentUsername.toUpperCase() !== "BOSS") {
+      showMessage("Accès réservé à BOSS.", "error");
+      return;
+    }
+
+    if (!selectedPasswordUserId) {
+      showMessage("Aucun membre sélectionné.", "error");
+      return;
+    }
+
+    const password =
+      document.getElementById("newStaffPassword").value;
+
+    const confirmation =
+      document.getElementById("confirmStaffPassword").value;
+
+    const status =
+      document.getElementById("passwordModalStatus");
+
+    const saveButton =
+      document.getElementById("saveStaffPasswordBtn");
+
+    if (password.length < 8) {
+      status.style.color = "#ff8585";
+      status.textContent =
+        "Le mot de passe doit contenir au moins 8 caractères.";
+      return;
+    }
+
+    if (password !== confirmation) {
+      status.style.color = "#ff8585";
+      status.textContent =
+        "Les deux mots de passe ne correspondent pas.";
+      return;
+    }
+
+    if (!confirm(
+      "Voulez-vous vraiment modifier le mot de passe de ce membre ?"
+    )) {
+      return;
+    }
+
+    saveButton.disabled = true;
+    saveButton.textContent = "ENREGISTREMENT...";
+    status.style.color = "#c9a96e";
+    status.textContent = "Modification du mot de passe en cours...";
+
+    try {
+      const { data, error } =
+        await client.functions.invoke(
+          "mtgaka-boss-set-password",
+          {
+            body: {
+              user_id: selectedPasswordUserId,
+              password: password
+            }
+          }
+        );
+
+      if (error || !data?.success) {
+        throw new Error(
+          data?.error ||
+          error?.message ||
+          "Impossible de modifier le mot de passe."
+        );
+      }
+
+      closePasswordModal();
+
+      showMessage(
+        "Le mot de passe du membre a été modifié avec succès."
+      );
+
+    } catch (error) {
+      status.style.color = "#ff8585";
+      status.textContent =
+        error.message || "Une erreur est survenue.";
+
+    } finally {
+      saveButton.disabled = false;
+      saveButton.textContent = "ENREGISTRER";
+    }
+  }
+);
+
 /* =========================
    GESTION DES INVITATIONS
 ========================= */
