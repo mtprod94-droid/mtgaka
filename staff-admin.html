@@ -2335,7 +2335,8 @@ function printAllInvitations() {
 }
 
 /* =========================
-   EXPORTER TOUTES LES INVITATIONS EN PDF
+   EXPORT PDF – 6 INVITATIONS PAR PAGE
+   DESIGN MT.GAKA NOIR & OR
 ========================= */
 
 async function exportInvitationsPDF() {
@@ -2351,8 +2352,8 @@ async function exportInvitationsPDF() {
     return;
   }
 
-  if (!window.jspdf || typeof html2canvas === "undefined") {
-    alert("Les bibliothèques PDF ne sont pas disponibles.");
+  if (!window.jspdf) {
+    alert("La bibliothèque PDF n'est pas disponible.");
     return;
   }
 
@@ -2369,53 +2370,381 @@ async function exportInvitationsPDF() {
       format: "a4"
     });
 
+    const pageWidth = 210;
+    const pageHeight = 297;
+
+    const margin = 7;
+    const gapX = 4;
+    const gapY = 4;
+
+    const columns = 2;
+    const rows = 3;
+
+    const cardWidth =
+      (pageWidth - 2 * margin - gapX) / columns;
+
+    const cardHeight =
+      (pageHeight - 2 * margin - 2 * gapY) / rows;
+
+    const totalPerPage = 6;
+
     for (let i = 0; i < cards.length; i++) {
 
-      const canvas = await html2canvas(cards[i], {
-        scale: 2,
-        backgroundColor: "#ffffff",
-        useCORS: true,
-        logging: false
-      });
-
-      const image = canvas.toDataURL("image/jpeg", 0.95);
-
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-
-      const margin = 10;
-      const maxWidth = pageWidth - margin * 2;
-      const maxHeight = pageHeight - margin * 2;
-
-      const ratio = Math.min(
-        maxWidth / canvas.width,
-        maxHeight / canvas.height
-      );
-
-      const imageWidth = canvas.width * ratio;
-      const imageHeight = canvas.height * ratio;
-
-      const x = (pageWidth - imageWidth) / 2;
-      const y = (pageHeight - imageHeight) / 2;
-
-      if (i > 0) {
+      if (i > 0 && i % totalPerPage === 0) {
         pdf.addPage();
       }
 
+      const ticket = invitationTickets[i];
+
+      if (!ticket) {
+        throw new Error(
+          "Données manquantes pour l'invitation " + (i + 1)
+        );
+      }
+
+      const position = i % totalPerPage;
+
+      const column = position % columns;
+      const row = Math.floor(position / columns);
+
+      const x = margin + column * (cardWidth + gapX);
+      const y = margin + row * (cardHeight + gapY);
+
+      const status = String(
+        ticket.ticket_status || "UNKNOWN"
+      ).toUpperCase();
+
+      const statusColor =
+        status === "VALID" ? [66, 189, 120] :
+        status === "USED" ? [232, 199, 127] :
+        status === "CANCELLED" ? [227, 92, 92] :
+        [170, 170, 170];
+
+      // FOND NOIR ET CADRE OR
+
+      pdf.setFillColor(9, 9, 9);
+      pdf.rect(x, y, cardWidth, cardHeight, "F");
+
+      pdf.setDrawColor(201, 169, 110);
+      pdf.setLineWidth(0.7);
+      pdf.rect(x + 1, y + 1, cardWidth - 2, cardHeight - 2);
+
+      // EN-TÊTE MT.GAKA
+
+      pdf.setTextColor(201, 169, 110);
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(12);
+
+      pdf.text(
+        "MT.GAKA",
+        x + cardWidth / 2,
+        y + 8,
+        { align: "center" }
+      );
+
+      pdf.setTextColor(175, 175, 175);
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(5);
+
+      pdf.text(
+        "LA JEUNESSE EN MOUVEMENT",
+        x + cardWidth / 2,
+        y + 12,
+        { align: "center" }
+      );
+
+      pdf.setDrawColor(201, 169, 110);
+      pdf.line(
+        x + cardWidth * 0.35,
+        y + 15,
+        x + cardWidth * 0.65,
+        y + 15
+      );
+
+      // TITRE
+
+      pdf.setTextColor(201, 169, 110);
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(9);
+
+      pdf.text(
+        "INVITATION OFFICIELLE",
+        x + cardWidth / 2,
+        y + 21,
+        { align: "center" }
+      );
+
+      pdf.setTextColor(190, 190, 190);
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(6);
+
+      pdf.text(
+        "CHALLENGE DAY · 2026",
+        x + cardWidth / 2,
+        y + 25,
+        { align: "center" }
+      );
+
+      // INFORMATIONS DU RESPONSABLE
+
+      const infoX = x + 4;
+      const infoY = y + 29;
+      const infoWidth = cardWidth - 8;
+      const infoHeight = 17;
+
+      pdf.setFillColor(21, 21, 21);
+      pdf.rect(
+        infoX,
+        infoY,
+        infoWidth,
+        infoHeight,
+        "F"
+      );
+
+      pdf.setDrawColor(102, 80, 44);
+      pdf.setLineWidth(0.25);
+
+      pdf.rect(
+        infoX,
+        infoY,
+        infoWidth,
+        infoHeight
+      );
+
+      pdf.setFontSize(6.5);
+      pdf.setFont("helvetica", "bold");
+      pdf.setTextColor(201, 169, 110);
+
+      pdf.text(
+        "RESPONSABLE :",
+        infoX + 2,
+        infoY + 5
+      );
+
+      pdf.setFont("helvetica", "normal");
+      pdf.setTextColor(255, 255, 255);
+
+      const responsible = pdf.splitTextToSize(
+        String(ticket.inviter_name || "—"),
+        infoWidth - 27
+      );
+
+      pdf.text(
+        responsible.slice(0, 1),
+        infoX + 27,
+        infoY + 5
+      );
+
+      pdf.setFont("helvetica", "bold");
+      pdf.setTextColor(201, 169, 110);
+
+      pdf.text(
+        "RÔLE :",
+        infoX + 2,
+        infoY + 11
+      );
+
+      pdf.setFont("helvetica", "normal");
+      pdf.setTextColor(255, 255, 255);
+
+      const role = pdf.splitTextToSize(
+        String(ticket.inviter_role || "—"),
+        infoWidth - 15
+      );
+
+      pdf.text(
+        role.slice(0, 1),
+        infoX + 15,
+        infoY + 11
+      );
+
+      pdf.setFont("helvetica", "bold");
+      pdf.setTextColor(201, 169, 110);
+
+      pdf.text(
+        "DATE :",
+        infoX + 2,
+        infoY + 15
+      );
+
+      pdf.setFont("helvetica", "normal");
+      pdf.setTextColor(255, 255, 255);
+
+      pdf.text(
+        "24 DÉCEMBRE 2026",
+        infoX + 15,
+        infoY + 15
+      );
+
+      // QR CODE
+
+      pdf.setTextColor(201, 169, 110);
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(6);
+
+      pdf.text(
+        "VOTRE TICKET OFFICIEL",
+        x + cardWidth / 2,
+        y + 51,
+        { align: "center" }
+      );
+
+      const qrContainer = document.getElementById(
+        `qr-${i}`
+      );
+
+      let qrSource = "";
+
+      const qrCanvas = qrContainer?.querySelector("canvas");
+      const qrImage = qrContainer?.querySelector("img");
+
+      if (qrCanvas) {
+        qrSource = qrCanvas.toDataURL("image/png");
+      } else if (qrImage) {
+        qrSource = qrImage.src;
+      }
+
+      if (!qrSource) {
+        throw new Error(
+          "QR Code introuvable pour " + ticket.ticket_number
+        );
+      }
+
+      const qrSize = 25;
+      const qrX = x + (cardWidth - qrSize) / 2;
+      const qrY = y + 54;
+
+      pdf.setFillColor(255, 255, 255);
+
+      pdf.rect(
+        qrX - 1,
+        qrY - 1,
+        qrSize + 2,
+        qrSize + 2,
+        "F"
+      );
+
       pdf.addImage(
-        image,
-        "JPEG",
-        x,
-        y,
-        imageWidth,
-        imageHeight
+        qrSource,
+        "PNG",
+        qrX,
+        qrY,
+        qrSize,
+        qrSize
+      );
+
+      // NUMÉRO DE TICKET
+
+      pdf.setTextColor(201, 169, 110);
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(6);
+
+      pdf.text(
+        "NUMÉRO DE TICKET",
+        x + cardWidth / 2,
+        y + 83,
+        { align: "center" }
+      );
+
+      pdf.setDrawColor(201, 169, 110);
+      pdf.setLineDashPattern([1, 1], 0);
+
+      pdf.rect(
+        x + 4,
+        y + 85,
+        cardWidth - 8,
+        5
+      );
+
+      pdf.setLineDashPattern([], 0);
+
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFont("courier", "bold");
+      pdf.setFontSize(5.5);
+
+      const ticketNumber = String(ticket.ticket_number || "");
+
+      pdf.text(
+        ticketNumber,
+        x + cardWidth / 2,
+        y + 88.3,
+        {
+          align: "center",
+          maxWidth: cardWidth - 12
+        }
+      );
+
+      // STATUT
+
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(7);
+      pdf.setTextColor(...statusColor);
+
+      pdf.text(
+        status,
+        x + cardWidth / 2,
+        y + 95,
+        { align: "center" }
+      );
+
+      // CONSIGNE D'UTILISATION
+
+      pdf.setTextColor(215, 215, 215);
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(5.5);
+
+      pdf.text(
+        "PRÉSENTEZ CE QR CODE À L'ENTRÉE.",
+        x + cardWidth / 2,
+        y + 101,
+        { align: "center" }
+      );
+
+      pdf.text(
+        "UTILISATION UNIQUE.",
+        x + cardWidth / 2,
+        y + 105,
+        { align: "center" }
+      );
+
+      // PIED DE PAGE
+
+      pdf.setDrawColor(201, 169, 110);
+
+      pdf.line(
+        x + cardWidth * 0.35,
+        y + 110,
+        x + cardWidth * 0.65,
+        y + 110
+      );
+
+      pdf.setTextColor(201, 169, 110);
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(8);
+
+      pdf.text(
+        "MT.GAKA",
+        x + cardWidth / 2,
+        y + 115,
+        { align: "center" }
+      );
+
+      pdf.setTextColor(160, 160, 160);
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(4.5);
+
+      pdf.text(
+        "LA JEUNESSE EN MOUVEMENT",
+        x + cardWidth / 2,
+        y + 119,
+        { align: "center" }
       );
 
       button.textContent =
         `CRÉATION ${i + 1}/${cards.length}...`;
     }
 
-    pdf.save("MT-GAKA-13-INVITATIONS.pdf");
+    pdf.save("MT-GAKA-INVITATIONS.pdf");
 
     button.textContent = "PDF CRÉÉ";
 
