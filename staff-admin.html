@@ -8,6 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
 <style>
 :root {
   --gold:#c9a96e;
@@ -693,9 +694,6 @@ td { color:#ddd; }
   }
 }
 </style>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
-
 </head>
 <body>
 <header>
@@ -2332,10 +2330,111 @@ function printAllInvitations() {
     });
 
   document.getElementById("savePrintPDFBtn")
-    .addEventListener("click", () => {
-      window.print();
+  .addEventListener("click", exportInvitationsPDF);
+
+}
+
+/* =========================
+   EXPORTER TOUTES LES INVITATIONS EN PDF
+========================= */
+
+async function exportInvitationsPDF() {
+
+  const button = document.getElementById("savePrintPDFBtn");
+
+  const cards = document.querySelectorAll(
+    "#printViewContent .invitation-card"
+  );
+
+  if (!cards.length) {
+    alert("Aucune invitation à exporter.");
+    return;
+  }
+
+  if (!window.jspdf || typeof html2canvas === "undefined") {
+    alert("Les bibliothèques PDF ne sont pas disponibles.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "CRÉATION DU PDF...";
+
+  try {
+
+    const { jsPDF } = window.jspdf;
+
+    const pdf = new jsPDF({
+      orientation: "portrait",
+      unit: "mm",
+      format: "a4"
     });
 
+    for (let i = 0; i < cards.length; i++) {
+
+      const canvas = await html2canvas(cards[i], {
+        scale: 2,
+        backgroundColor: "#ffffff",
+        useCORS: true,
+        logging: false
+      });
+
+      const image = canvas.toDataURL("image/jpeg", 0.95);
+
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+
+      const margin = 10;
+      const maxWidth = pageWidth - margin * 2;
+      const maxHeight = pageHeight - margin * 2;
+
+      const ratio = Math.min(
+        maxWidth / canvas.width,
+        maxHeight / canvas.height
+      );
+
+      const imageWidth = canvas.width * ratio;
+      const imageHeight = canvas.height * ratio;
+
+      const x = (pageWidth - imageWidth) / 2;
+      const y = (pageHeight - imageHeight) / 2;
+
+      if (i > 0) {
+        pdf.addPage();
+      }
+
+      pdf.addImage(
+        image,
+        "JPEG",
+        x,
+        y,
+        imageWidth,
+        imageHeight
+      );
+
+      button.textContent =
+        `CRÉATION ${i + 1}/${cards.length}...`;
+    }
+
+    pdf.save("MT-GAKA-13-INVITATIONS.pdf");
+
+    button.textContent = "PDF CRÉÉ";
+
+  } catch (error) {
+
+    console.error("Erreur PDF:", error);
+
+    alert(
+      "Erreur pendant la création du PDF : " +
+      error.message
+    );
+
+    button.textContent = "RÉESSAYER";
+
+  } finally {
+
+    button.disabled = false;
+
+  }
 }
 /* =========================
    BOUTONS
