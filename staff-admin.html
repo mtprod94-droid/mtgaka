@@ -2340,64 +2340,124 @@ function printAllInvitations() {
 ========================= */
 
 async function exportInvitationsPDF() {
+
   const button = document.getElementById("savePrintPDFBtn");
-  const cards = document.querySelectorAll(
-    "#printViewContent .invitation-card"
-  );
-  if (!cards.length) {
+
+  if (!invitationTickets.length) {
     alert("Aucune invitation à exporter.");
     return;
   }
-  if (!window.jspdf || !window.html2canvas) {
-    alert("Les bibliothèques PDF ou image ne sont pas disponibles.");
+
+  if (!window.jspdf) {
+    alert("La bibliothèque PDF n'est pas disponible.");
     return;
   }
+
   button.disabled = true;
   button.textContent = "CRÉATION DU PDF...";
+
   try {
+
     const { jsPDF } = window.jspdf;
+
     const pdf = new jsPDF({
       orientation: "portrait",
       unit: "mm",
       format: "a4",
       compress: true
     });
+
     const pageWidth = 210;
     const pageHeight = 297;
-    // FORMAT A4 : DEUX INVITATIONS CÔTE À CÔTE
+
     const marginX = 7;
     const marginY = 7;
     const gapX = 5;
-    const cardWidth = (pageWidth - 2 * marginX - gapX) / 2;
-    const maxCardHeight = pageHeight - 2 * marginY;
-    for (let i = 0; i < cards.length; i++) {
-      button.textContent =
-        `CRÉATION ${i + 1}/${cards.length}...`;
-      // Capture exacte de la carte HTML originale
-      const canvas = await html2canvas(cards[i], {
-        scale: 3,
-        backgroundColor: "#090909",
-        useCORS: true,
-        logging: false
+
+    const columns = 2;
+
+    const cardWidth =
+      (pageWidth - 2 * marginX - gapX) / columns;
+
+    const maxCardHeight =
+      pageHeight - 2 * marginY;
+
+    // BLOB VERS DATA URL
+
+    function blobToDataURL(blob) {
+      return new Promise((resolve, reject) => {
+
+        const reader = new FileReader();
+
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () =>
+          reject(new Error("Impossible de lire l'image."));
+
+        reader.readAsDataURL(blob);
+
       });
-      const imageData = canvas.toDataURL("image/png");
-      const imageRatio = canvas.width / canvas.height;
-      // Préserver exactement les proportions originales
+    }
+
+    // CHAQUE INVITATION UTILISE LE DESIGN DU BOUTON PARTAGER
+
+    for (let i = 0; i < invitationTickets.length; i++) {
+
+      button.textContent =
+        `CRÉATION ${i + 1}/${invitationTickets.length}...`;
+
+      const ticket = invitationTickets[i];
+
+      // IMAGE ORIGINALE NOIR & OR
+
+      const imageBlob = await createInvitationImage(
+        ticket,
+        i
+      );
+
+      const imageData = await blobToDataURL(imageBlob);
+
+      // DIMENSIONS ORIGINALES
+
+      const image = new Image();
+
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () =>
+          reject(new Error("Image d'invitation invalide."));
+        image.src = imageData;
+      });
+
+      const imageRatio =
+        image.width / image.height;
+
+      // CONSERVATION DES PROPORTIONS
+
       let finalWidth = cardWidth;
       let finalHeight = finalWidth / imageRatio;
+
       if (finalHeight > maxCardHeight) {
+
         finalHeight = maxCardHeight;
         finalWidth = finalHeight * imageRatio;
+
       }
-      // Position : deux cartes par page
+
+      // NOUVELLE PAGE TOUS LES DEUX TICKETS
+
       if (i > 0 && i % 2 === 0) {
         pdf.addPage();
       }
+
       const position = i % 2;
+
       const x = position === 0
         ? marginX
         : pageWidth - marginX - finalWidth;
+
       const y = (pageHeight - finalHeight) / 2;
+
+      // INSERTION DE L'IMAGE ORIGINALE
+
       pdf.addImage(
         imageData,
         "PNG",
@@ -2408,19 +2468,30 @@ async function exportInvitationsPDF() {
         undefined,
         "FAST"
       );
+
     }
+
     pdf.save("MT-GAKA-INVITATIONS.pdf");
+
     button.textContent = "PDF CRÉÉ";
+
   } catch (error) {
+
     console.error("Erreur PDF:", error);
+
     alert(
       "Erreur pendant la création du PDF : " +
       error.message
     );
+
     button.textContent = "RÉESSAYER";
+
   } finally {
+
     button.disabled = false;
+
   }
+
 }
 /* =========================
    BOUTONS
