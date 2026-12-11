@@ -166,46 +166,55 @@ main {
 }
 .modules {
   display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:15px;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
   margin-bottom:30px;
+  align-items:stretch;
 }
 .module {
-  display:block;
-  padding:22px;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  padding:16px;
   background:var(--panel);
   border:1px solid var(--border);
-  border-radius:12px;
+  border-radius:10px;
   text-decoration:none;
   color:white;
-  transition:.2s;
+  transition:background .2s,border-color .2s,transform .2s;
 }
+
 .module:hover {
   border-color:var(--gold);
   transform:translateY(-2px);
   background:#1b1915;
 }
+
 .module-icon {
-  font-size:28px;
-  margin-bottom:14px;
+  font-size:23px;
+  margin-bottom:10px;
 }
+
 .module h3 {
   color:var(--gold);
-  font-size:16px;
-  margin:0 0 9px;
+  font-size:14px;
+  margin:0 0 6px;
 }
+
 .module p {
   color:#aaa;
-  font-size:12px;
-  line-height:1.6;
+  font-size:11px;
+  line-height:1.5;
   margin:0;
 }
+
 .module .open {
   display:block;
   color:var(--gold);
-  font-size:11px;
+  font-size:10px;
   font-weight:bold;
-  margin-top:16px;
+  margin-top:auto;
+  padding-top:13px;
 }
 .panel {
   background:var(--panel);
@@ -689,8 +698,31 @@ td { color:#ddd; }
     justify-content:space-between;
   }
   .modules {
-    grid-template-columns:1fr;
-  }
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+}
+
+.module {
+  padding:13px 11px;
+}
+
+.module-icon {
+  font-size:21px;
+  margin-bottom:8px;
+}
+
+.module h3 {
+  font-size:12px;
+}
+
+.module p {
+  font-size:10px;
+}
+
+.module .open {
+  font-size:9px;
+  padding-top:11px;
+}
   .page-title h1 {
     font-size:21px;
   }
@@ -840,52 +872,44 @@ td { color:#ddd; }
 <div id="message" class="message"></div>
 
 <h2 class="section-title">CENTRE DE GESTION</h2>
+
 <section class="modules">
+
   <a class="module" href="#personnel">
     <div class="module-icon">👥</div>
-    <h3>Gestion du personnel</h3>
-    <p>
-      Consulter les comptes, modifier les noms,
-      activer ou désactiver les agents et réinitialiser leurs mots de passe.
-    </p>
-    <span class="open">ACCÉDER À LA GESTION →</span>
+    <h3>Personnel</h3>
+    <p>Gestion des comptes et des agents</p>
+    <span class="open">ACCÉDER <span>↗</span></span>
   </a>
+
   <a class="module" href="ticket-control.html">
     <div class="module-icon">🎟️</div>
-    <h3>Contrôle des tickets</h3>
-    <p>
-      Accéder au scanner QR, contrôler les entrées,
-      consulter les statistiques et l'historique des contrôles.
-    </p>
-    <span class="open">OUVRIR LE CONTRÔLE →</span>
+    <h3>Tickets</h3>
+    <p>Scanner QR et contrôle des entrées</p>
+    <span class="open">ACCÉDER <span>↗</span></span>
   </a>
+
   <a class="module" href="payment-admin.html">
     <div class="module-icon">💳</div>
-    <h3>Gestion des paiements</h3>
-    <p>
-      Accéder à la vérification des paiements,
-      aux commandes en attente et au suivi des tickets payés.
-    </p>
-    <span class="open">OUVRIR LES PAIEMENTS →</span>
+    <h3>Paiements</h3>
+    <p>Vérification et suivi des paiements</p>
+    <span class="open">ACCÉDER <span>↗</span></span>
   </a>
+
   <a class="module" href="reset-password.html">
     <div class="module-icon">🔐</div>
-    <h3>Sécurité et mots de passe</h3>
-    <p>
-      Accéder à la gestion des mots de passe
-      et aux outils de sécurité disponibles.
-    </p>
-    <span class="open">OUVRIR LA SÉCURITÉ →</span>
+    <h3>Sécurité</h3>
+    <p>Mots de passe et accès</p>
+    <span class="open">ACCÉDER <span>↗</span></span>
   </a>
+
   <a class="module" href="#invitations">
     <div class="module-icon">🎫</div>
-    <h3>Gestion des invitations</h3>
-    <p>
-      Créer les invitations officielles de l'équipe,
-      générer les QR codes et suivre leur utilisation.
-    </p>
-    <span class="open">GÉRER LES INVITATIONS →</span>
+    <h3>Invitations</h3>
+    <p>Création et suivi des invitations</p>
+    <span class="open">ACCÉDER <span>↗</span></span>
   </a>
+
 </section>
 <section id="temporaryPassword">
   <strong>Mot de passe temporaire</strong>
