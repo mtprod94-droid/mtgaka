@@ -826,20 +826,7 @@ td { color:#ddd; }
   </p>
 </div>
 <div id="message" class="message"></div>
-<section class="stats">
-  <div class="stat">
-    <span>TOTAL DU PERSONNEL</span>
-    <strong id="totalCount">—</strong>
-  </div>
-  <div class="stat">
-    <span>COMPTES ACTIFS</span>
-    <strong id="activeCount">—</strong>
-  </div>
-  <div class="stat">
-    <span>COMPTES ADMIN</span>
-    <strong id="adminCount">—</strong>
-  </div>
-</section>
+
 <h2 class="section-title">CENTRE DE GESTION</h2>
 <section class="modules">
   <a class="module" href="#personnel">
@@ -1202,9 +1189,6 @@ function renderStaff() {
   const admins = staffMembers.filter(
     item => item.role === "ADMIN"
   ).length;
-  document.getElementById("totalCount").textContent = total;
-  document.getElementById("activeCount").textContent = active;
-  document.getElementById("adminCount").textContent = admins;
   if (!total) {
     table.innerHTML =
       '<tr><td colspan="6" class="empty">Aucun membre trouvé.</td></tr>';
