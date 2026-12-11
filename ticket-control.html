@@ -1539,7 +1539,7 @@ async function loadControlHistory() {
     historyData = data || [];
 
 
-    /* LOAD STAFF USERNAMES */
+    /* LOAD STAFF ACCOUNTS */
 
     const {data:staffAccounts,error:staffError} =
       await supabaseClient
@@ -1563,18 +1563,29 @@ async function loadControlHistory() {
 
       if (!account.user_id) return;
 
-      staffNameMap[account.user_id] = {
-        username:
-          account.username ||
-          account.display_name ||
-          "AGENT INCONNU",
+      const username = account.username || "";
 
-        display_name:
-          account.display_name || ""
+      const isBoss =
+        username.trim().toUpperCase() === "BOSS";
+
+      staffNameMap[account.user_id] = {
+        username: isBoss
+          ? "BOSS"
+          : (
+              account.display_name?.trim() ||
+              username ||
+              "AGENT INCONNU"
+            ),
+
+        display_name: account.display_name || ""
       };
 
     });
 
+
+    /* ASSIGN UNIQUE STABLE COLORS */
+
+    buildAgentColorMap();
 
     updateStaffFilter();
     renderHistory();
@@ -1602,7 +1613,32 @@ async function loadControlHistory() {
 
 
 /* =====================================
-   GET STAFF USERNAME
+   AGENT NAME
+===================================== */
+
+function renderAgentName(userId) {
+
+  const username = getStaffUsername(userId);
+
+  const color = agentColorMap[userId] || agentColors[0];
+
+  return `
+    <span
+      class="agent-name"
+      style="
+        --agent-color:${color.color};
+        --agent-bg:${color.bg};
+        --agent-border:${color.border};
+      "
+    >
+      ${escapeHtml(username)}
+    </span>
+  `;
+}
+
+
+/* =====================================
+   GET STAFF DISPLAY NAME
 ===================================== */
 
 function getStaffUsername(userId) {
@@ -1620,52 +1656,25 @@ function getStaffUsername(userId) {
 
 
 /* =====================================
-   STABLE USER COLORS
+   UNIQUE COLOR ASSIGNMENT
 ===================================== */
 
-const agentColors = [
-  {
-    color:"#f0c674",
-    bg:"rgba(240,198,116,.10)",
-    border:"rgba(240,198,116,.35)"
-  },
-  {
-    color:"#75baff",
-    bg:"rgba(117,186,255,.10)",
-    border:"rgba(117,186,255,.35)"
-  },
-  {
-    color:"#70d9a5",
-    bg:"rgba(112,217,165,.10)",
-    border:"rgba(112,217,165,.35)"
-  },
-  {
-    color:"#c49aff",
-    bg:"rgba(196,154,255,.10)",
-    border:"rgba(196,154,255,.35)"
-  },
-  {
-    color:"#ff9b9b",
-    bg:"rgba(255,155,155,.10)",
-    border:"rgba(255,155,155,.35)"
-  },
-  {
-    color:"#ffb878",
-    bg:"rgba(255,184,120,.10)",
-    border:"rgba(255,184,120,.35)"
-  },
-  {
-    color:"#75ddd8",
-    bg:"rgba(117,221,216,.10)",
-    border:"rgba(117,221,216,.35)"
-  },
-  {
-    color:"#e99acb",
-    bg:"rgba(233,154,203,.10)",
-    border:"rgba(233,154,203,.35)"
-  }
-];
+let agentColorMap = {};
 
+function buildAgentColorMap() {
+
+  agentColorMap = {};
+
+  const userIds = Object.keys(staffNameMap).sort();
+
+  userIds.forEach((userId, index) => {
+
+    agentColorMap[userId] =
+      agentColors[index % agentColors.length];
+
+  });
+
+}
 
 function getAgentColor(username) {
 
