@@ -500,6 +500,22 @@ tr:hover td {
   background:#333;
 }
 
+/* AGENT USERNAME */
+
+.agent-name {
+  display:inline-flex;
+  align-items:center;
+  padding:6px 10px;
+  border-radius:6px;
+  font-size:11px;
+  font-weight:bold;
+  letter-spacing:.4px;
+  color:var(--agent-color);
+  background:var(--agent-bg);
+  border:1px solid var(--agent-border);
+  white-space:nowrap;
+}
+
 .history-actions {
   display:flex;
   gap:10px;
@@ -731,7 +747,7 @@ footer {
           <th>DATE</th>
           <th>TICKET</th>
           <th>TYPE</th>
-          <th>AGENT (UUID)</th>
+          <th>AGENT</th>
           <th>RÔLE</th>
           <th>RÉSULTAT</th>
           <th>SOURCE</th>
@@ -1460,9 +1476,11 @@ async function checkTicket() {
 
 /* =====================================
    CONTROL HISTORY - ADMIN ONLY
+   USERNAME DISPLAY
 ===================================== */
 
 let historyData = [];
+let staffNameMap = {};
 
 const historyBody =
   document.getElementById("historyTableBody");
@@ -1479,6 +1497,11 @@ const historyStatus =
 const historyStaff =
   document.getElementById("historyStaff");
 
+
+/* =====================================
+   LOAD CONTROL HISTORY
+===================================== */
+
 async function loadControlHistory() {
   if (currentStaffRole !== "ADMIN") return;
 
@@ -1493,6 +1516,9 @@ async function loadControlHistory() {
   `;
 
   try {
+
+    /* LOAD CONTROL LOGS */
+
     const {data,error} = await supabaseClient
       .from("mtgaka_ticket_control_logs")
       .select(`
@@ -1512,15 +1538,56 @@ async function loadControlHistory() {
 
     historyData = data || [];
 
+
+    /* LOAD STAFF USERNAMES */
+
+    const {data:staffAccounts,error:staffError} =
+      await supabaseClient
+        .from("mtgaka_staff_accounts")
+        .select(`
+          user_id,
+          username,
+          display_name
+        `);
+
+    if (staffError) {
+      throw new Error(
+        "Impossible de charger les noms des agents : " +
+        staffError.message
+      );
+    }
+
+    staffNameMap = {};
+
+    (staffAccounts || []).forEach(account => {
+
+      if (!account.user_id) return;
+
+      staffNameMap[account.user_id] = {
+        username:
+          account.username ||
+          account.display_name ||
+          "AGENT INCONNU",
+
+        display_name:
+          account.display_name || ""
+      };
+
+    });
+
+
     updateStaffFilter();
     renderHistory();
 
     hideMessage(historyMessage);
 
   } catch (error) {
+
     historyBody.innerHTML = `
       <tr>
-        <td colspan="7">Impossible de charger l'historique.</td>
+        <td colspan="7">
+          Impossible de charger l'historique.
+        </td>
       </tr>
     `;
 
@@ -1529,15 +1596,126 @@ async function loadControlHistory() {
       "Erreur : " + error.message,
       "error"
     );
+
   }
 }
 
+
+/* =====================================
+   GET STAFF USERNAME
+===================================== */
+
+function getStaffUsername(userId) {
+
+  if (!userId) return "INCONNU";
+
+  const staff = staffNameMap[userId];
+
+  if (!staff) {
+    return "AGENT INCONNU";
+  }
+
+  return staff.username;
+}
+
+
+/* =====================================
+   STABLE USER COLORS
+===================================== */
+
+const agentColors = [
+  {
+    color:"#f0c674",
+    bg:"rgba(240,198,116,.10)",
+    border:"rgba(240,198,116,.35)"
+  },
+  {
+    color:"#75baff",
+    bg:"rgba(117,186,255,.10)",
+    border:"rgba(117,186,255,.35)"
+  },
+  {
+    color:"#70d9a5",
+    bg:"rgba(112,217,165,.10)",
+    border:"rgba(112,217,165,.35)"
+  },
+  {
+    color:"#c49aff",
+    bg:"rgba(196,154,255,.10)",
+    border:"rgba(196,154,255,.35)"
+  },
+  {
+    color:"#ff9b9b",
+    bg:"rgba(255,155,155,.10)",
+    border:"rgba(255,155,155,.35)"
+  },
+  {
+    color:"#ffb878",
+    bg:"rgba(255,184,120,.10)",
+    border:"rgba(255,184,120,.35)"
+  },
+  {
+    color:"#75ddd8",
+    bg:"rgba(117,221,216,.10)",
+    border:"rgba(117,221,216,.35)"
+  },
+  {
+    color:"#e99acb",
+    bg:"rgba(233,154,203,.10)",
+    border:"rgba(233,154,203,.35)"
+  }
+];
+
+
+function getAgentColor(username) {
+
+  let hash = 0;
+
+  for (let i = 0; i < username.length; i++) {
+    hash = username.charCodeAt(i) + ((hash << 5) - hash);
+  }
+
+  const index =
+    Math.abs(hash) % agentColors.length;
+
+  return agentColors[index];
+}
+
+
+function renderAgentName(userId) {
+
+  const username = getStaffUsername(userId);
+
+  const color = getAgentColor(username);
+
+  return `
+    <span
+      class="agent-name"
+      style="
+        --agent-color:${color.color};
+        --agent-bg:${color.bg};
+        --agent-border:${color.border};
+      "
+    >
+      ${escapeHtml(username)}
+    </span>
+  `;
+}
+
+
+/* =====================================
+   STAFF FILTER
+===================================== */
+
 function updateStaffFilter() {
+
   const previousValue = historyStaff.value;
 
   const staffIds = [
     ...new Set(
-      historyData.map(item => item.staff_user_id).filter(Boolean)
+      historyData
+        .map(item => item.staff_user_id)
+        .filter(Boolean)
     )
   ];
 
@@ -1545,20 +1723,31 @@ function updateStaffFilter() {
     '<option value="">Tous les agents</option>';
 
   staffIds.forEach(id => {
+
     const option = document.createElement("option");
 
     option.value = id;
-    option.textContent = id;
+
+    option.textContent =
+      getStaffUsername(id);
 
     historyStaff.appendChild(option);
+
   });
 
   if (staffIds.includes(previousValue)) {
     historyStaff.value = previousValue;
   }
+
 }
 
+
+/* =====================================
+   STATUS LABELS
+===================================== */
+
 function getStatusLabel(status) {
+
   const labels = {
     ACCEPTED:"ACCEPTÉ",
     ALREADY_USED:"DÉJÀ UTILISÉ",
@@ -1568,9 +1757,12 @@ function getStatusLabel(status) {
   };
 
   return labels[status] || status || "-";
+
 }
 
+
 function getStatusClass(status) {
+
   const classes = {
     ACCEPTED:"accepted",
     ALREADY_USED:"already",
@@ -1580,61 +1772,119 @@ function getStatusClass(status) {
   };
 
   return classes[status] || "notfound";
+
 }
 
+
+/* =====================================
+   RENDER HISTORY
+===================================== */
+
 function renderHistory() {
-  const search = historySearch.value.trim().toLowerCase();
+
+  const search =
+    historySearch.value.trim().toLowerCase();
+
   const status = historyStatus.value;
+
   const staff = historyStaff.value;
 
+
   const filtered = historyData.filter(item => {
+
     const matchesSearch =
       !search ||
-      String(item.ticket_code || "").toLowerCase().includes(search);
+      String(item.ticket_code || "")
+        .toLowerCase()
+        .includes(search);
 
     const matchesStatus =
-      !status || item.control_status === status;
+      !status ||
+      item.control_status === status;
 
     const matchesStaff =
-      !staff || item.staff_user_id === staff;
+      !staff ||
+      item.staff_user_id === staff;
 
-    return matchesSearch && matchesStatus && matchesStaff;
+    return (
+      matchesSearch &&
+      matchesStatus &&
+      matchesStaff
+    );
+
   });
 
+
   if (filtered.length === 0) {
+
     historyBody.innerHTML = `
-      <tr><td colspan="7">Aucun résultat trouvé.</td></tr>
-    `;
-  } else {
-    historyBody.innerHTML = filtered.map(item => `
       <tr>
-        <td>${escapeHtml(formatDate(item.controlled_at))}</td>
-        <td>${escapeHtml(item.ticket_code)}</td>
-        <td>${escapeHtml(item.ticket_type || "-")}</td>
-        <td>${escapeHtml(item.staff_user_id || "-")}</td>
-        <td>${escapeHtml(item.staff_role || "-")}</td>
+        <td colspan="7">Aucun résultat trouvé.</td>
+      </tr>
+    `;
+
+  } else {
+
+    historyBody.innerHTML = filtered.map(item => `
+
+      <tr>
+
+        <td>
+          ${escapeHtml(formatDate(item.controlled_at))}
+        </td>
+
+        <td>
+          ${escapeHtml(item.ticket_code)}
+        </td>
+
+        <td>
+          ${escapeHtml(item.ticket_type || "-")}
+        </td>
+
+        <td>
+          ${renderAgentName(item.staff_user_id)}
+        </td>
+
+        <td>
+          ${escapeHtml(item.staff_role || "-")}
+        </td>
+
         <td>
           <span class="badge ${getStatusClass(item.control_status)}">
             ${escapeHtml(getStatusLabel(item.control_status))}
           </span>
         </td>
-        <td>${escapeHtml(item.source_table || "-")}</td>
+
+        <td>
+          ${escapeHtml(item.source_table || "-")}
+        </td>
+
       </tr>
+
     `).join("");
+
   }
 
+
   document.getElementById("historyCount").textContent =
-    filtered.length + " résultat(s) affiché(s) sur " +
-    historyData.length + " contrôle(s) chargé(s).";
+    filtered.length +
+    " résultat(s) affiché(s) sur " +
+    historyData.length +
+    " contrôle(s) chargé(s).";
+
 }
 
+
 historySearch.addEventListener("input",renderHistory);
+
 historyStatus.addEventListener("change",renderHistory);
+
 historyStaff.addEventListener("change",renderHistory);
+
 
 document.getElementById("refreshHistoryButton")
   .addEventListener("click",loadControlHistory);
-
+  
 /* =====================================
    CSV EXPORT
 ===================================== */
@@ -1688,7 +1938,7 @@ function exportHistoryCSV() {
     "Date",
     "Ticket",
     "Type",
-    "Staff UUID",
+    "Agent",
     "Rôle",
     "Statut",
     "Source"
@@ -1698,7 +1948,7 @@ function exportHistoryCSV() {
     formatDate(item.controlled_at),
     item.ticket_code,
     item.ticket_type,
-    item.staff_user_id,
+    getStaffUsername(item.staff_user_id),
     item.staff_role,
     getStatusLabel(item.control_status),
     item.source_table
