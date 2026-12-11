@@ -1136,6 +1136,7 @@ document.getElementById("refreshStatsButton")
 /* =====================================
    MT.GAKA DUAL SCANNER
    QR CODE + PDF417
+   iOS / Safari compatible
 ===================================== */
 
 let codeReader = null;
@@ -1175,11 +1176,13 @@ async function startCamera() {
     if (!window.ZXing ||
         !ZXing.DecodeHintType ||
         !ZXing.BarcodeFormat) {
-      throw new Error("Configuration des formats indisponible.");
+      throw new Error("Formats de lecture indisponibles.");
     }
 
     if (!navigator.mediaDevices?.getUserMedia) {
-      throw new Error("Caméra indisponible. Vérifiez HTTPS.");
+      throw new Error(
+        "Caméra indisponible. Vérifiez que la page utilise HTTPS."
+      );
     }
 
     scanLocked = false;
@@ -1199,11 +1202,16 @@ async function startCamera() {
       true
     );
 
+    hints.set(
+      ZXing.DecodeHintType.ALSO_INVERTED,
+      true
+    );
+
     codeReader =
       new ZXingBrowser.BrowserMultiFormatReader(
         hints,
         {
-          delayBetweenScanAttempts: 100,
+          delayBetweenScanAttempts: 150,
           delayBetweenScanSuccess: 500
         }
       );
@@ -1211,7 +1219,7 @@ async function startCamera() {
     showTicketResult(
       "warning",
       "SCANNER ACTIF",
-      "Présentez un QR Code ou un code PDF417 devant la caméra arrière."
+      "Présentez un QR Code ou un code PDF417 devant la caméra."
     );
 
     cameraControls =
@@ -1225,7 +1233,7 @@ async function startCamera() {
           }
         },
         scannerVideo,
-        async (result, error) => {
+        (result, error) => {
 
           if (!result || scanLocked) return;
 
@@ -1255,12 +1263,11 @@ async function startCamera() {
           showTicketResult(
             "info",
             "✓ " + formatName,
-            "Code reconnu. Vérifiez maintenant le ticket avec le bouton ci-dessous."
+            "Code reconnu. Appuyez sur VÉRIFIER LE TICKET pour contrôler sa validité."
           );
         }
       );
 
-    // Autofokus, falls unterstützt
     const stream = scannerVideo.srcObject;
 
     if (stream) {
@@ -1283,7 +1290,7 @@ async function startCamera() {
             });
           }
         } catch (error) {
-          console.log("Autofokus nicht verfügbar:", error);
+          console.log("Autofokus indisponible:", error);
         }
       }
     }
@@ -1309,7 +1316,7 @@ function stopCamera() {
     try {
       cameraControls.stop();
     } catch (error) {
-      console.log(error);
+      console.log("Erreur arrêt caméra:", error);
     }
 
     cameraControls = null;
