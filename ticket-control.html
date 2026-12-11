@@ -1660,7 +1660,7 @@ function getStaffUsername(userId) {
 ===================================== */
 
 let agentColorMap = {};
-const agentColors = [
+window.agentColors = [
   {
     color:"#f0c674",
     bg:"rgba(240,198,116,.10)",
@@ -1712,7 +1712,7 @@ function buildAgentColorMap() {
   userIds.forEach((userId, index) => {
 
     agentColorMap[userId] =
-      agentColors[index % agentColors.length];
+      window.agentColors[index % window.agentColors.length];
 
   });
 
