@@ -8,6 +8,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/@zxing/browser@0.2.1"></script>
+<script src="https://unpkg.com/@zxing/library@0.21.3"></script>
 
 <style>
 :root {
@@ -1133,15 +1134,19 @@ document.getElementById("refreshStatsButton")
   .addEventListener("click",loadDashboardStats);
 
 /* =====================================
-   TICKET SCANNER - OPTIMIZED MOBILE QR
+   MT.GAKA DUAL SCANNER
+   QR CODE + PDF417
 ===================================== */
+
 let codeReader = null;
 let cameraControls = null;
 let scanLocked = false;
 let cameraStarting = false;
+
 const ticketInput = document.getElementById("ticketInput");
 const ticketResult = document.getElementById("ticketResult");
 const scannerVideo = document.getElementById("reader");
+
 function showTicketResult(type, title, details) {
   ticketResult.className = "result " + type;
   ticketResult.innerHTML = `
@@ -1149,79 +1154,124 @@ function showTicketResult(type, title, details) {
     <p>${escapeHtml(details)}</p>
   `;
 }
+
 async function startCamera() {
   if (cameraStarting || cameraControls) return;
+
   cameraStarting = true;
+
   const startButton =
     document.getElementById("startCameraButton");
+
   startButton.disabled = true;
-  startButton.textContent = "CAMÉRA EN COURS...";
+  startButton.textContent = "DÉMARRAGE...";
+
   try {
     if (!window.ZXingBrowser ||
         !ZXingBrowser.BrowserMultiFormatReader) {
-      throw new Error("Bibliothèque ZXing indisponible.");
+      throw new Error("Lecteur ZXing indisponible.");
     }
+
+    if (!window.ZXing ||
+        !ZXing.DecodeHintType ||
+        !ZXing.BarcodeFormat) {
+      throw new Error("Configuration des formats indisponible.");
+    }
+
     if (!navigator.mediaDevices?.getUserMedia) {
-      throw new Error(
-        "Caméra indisponible. Vérifiez que la page utilise HTTPS."
-      );
+      throw new Error("Caméra indisponible. Vérifiez HTTPS.");
     }
-    if (!navigator.mediaDevices.enumerateDevices) {
-      throw new Error("Détection des caméras indisponible.");
-    }
+
     scanLocked = false;
+
+    const hints = new Map();
+
+    hints.set(
+      ZXing.DecodeHintType.POSSIBLE_FORMATS,
+      [
+        ZXing.BarcodeFormat.QR_CODE,
+        ZXing.BarcodeFormat.PDF_417
+      ]
+    );
+
+    hints.set(
+      ZXing.DecodeHintType.TRY_HARDER,
+      true
+    );
+
     codeReader =
       new ZXingBrowser.BrowserMultiFormatReader(
-        undefined,
+        hints,
         {
           delayBetweenScanAttempts: 100,
           delayBetweenScanSuccess: 500
         }
       );
+
     showTicketResult(
       "warning",
       "SCANNER ACTIF",
-      "Présentez le QR code devant la caméra arrière. Maintenez le téléphone stable et augmentez la luminosité de l'écran du ticket."
+      "Présentez un QR Code ou un code PDF417 devant la caméra arrière."
     );
-    const constraints = {
-      audio: false,
-      video: {
-        facingMode: { ideal: "environment" },
-        width: { ideal: 1920 },
-        height: { ideal: 1080 }
-      }
-    };
+
     cameraControls =
       await codeReader.decodeFromConstraints(
-        constraints,
+        {
+          audio: false,
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 }
+          }
+        },
         scannerVideo,
         async (result, error) => {
+
           if (!result || scanLocked) return;
+
           const scannedCode =
             String(result.getText() || "").trim();
+
           if (!scannedCode) return;
+
           scanLocked = true;
+
+          const format = result.getBarcodeFormat();
+
+          let formatName = "CODE DÉTECTÉ";
+
+          if (format === ZXing.BarcodeFormat.QR_CODE) {
+            formatName = "QR CODE DÉTECTÉ";
+          }
+
+          if (format === ZXing.BarcodeFormat.PDF_417) {
+            formatName = "PDF417 DÉTECTÉ";
+          }
+
           ticketInput.value = scannedCode;
+
           stopCamera();
+
           showTicketResult(
             "info",
-            "QR CODE DÉTECTÉ",
-            "Vérification du ticket en cours..."
+            "✓ " + formatName,
+            "Code reconnu. Vérifiez maintenant le ticket avec le bouton ci-dessous."
           );
-          await checkTicket();
         }
       );
-    // Autofokus kontinuierlich aktivieren,
-    // sofern das Smartphone diese Funktion unterstützt.
+
+    // Autofokus, falls unterstützt
     const stream = scannerVideo.srcObject;
+
     if (stream) {
       const track = stream.getVideoTracks()[0];
-      if (track && track.applyConstraints) {
+
+      if (track && track.applyConstraints &&
+          track.getCapabilities) {
+
         try {
-          const capabilities =
-            track.getCapabilities
-              ? track.getCapabilities()
-              : {};
+          const capabilities = track.getCapabilities();
+
           if (
             capabilities.focusMode &&
             capabilities.focusMode.includes("continuous")
@@ -1232,54 +1282,59 @@ async function startCamera() {
               ]
             });
           }
-        } catch (focusError) {
-          console.log(
-            "Autofokus nicht verfügbar:",
-            focusError.message
-          );
+        } catch (error) {
+          console.log("Autofokus nicht verfügbar:", error);
         }
       }
     }
+
   } catch (error) {
     stopCamera();
+
     showTicketResult(
       "invalid",
-      "CAMÉRA INDISPONIBLE",
-      error.message ||
-      "Impossible d'activer la caméra."
+      "ERREUR SCANNER",
+      error.message || "Impossible de démarrer le scanner."
     );
+
   } finally {
     cameraStarting = false;
     startButton.disabled = false;
     startButton.textContent = "DÉMARRER LA CAMÉRA";
   }
 }
+
 function stopCamera() {
   if (cameraControls) {
     try {
       cameraControls.stop();
     } catch (error) {
-      console.log("Arrêt caméra:", error);
+      console.log(error);
     }
+
     cameraControls = null;
   }
-  // Sicherheitsnetz: alle Kameraspuren stoppen.
+
   const stream = scannerVideo.srcObject;
+
   if (stream) {
-    stream.getTracks().forEach(track => {
-      track.stop();
-    });
+    stream.getTracks().forEach(track => track.stop());
     scannerVideo.srcObject = null;
   }
+
   scanLocked = false;
 }
+
 document.getElementById("startCameraButton")
   .addEventListener("click", startCamera);
+
 document.getElementById("stopCameraButton")
   .addEventListener("click", stopCamera);
+
 document.getElementById("checkTicketButton")
   .addEventListener("click", checkTicket);
-ticketInput.addEventListener("keydown", function(event) {
+
+ticketInput.addEventListener("keydown", event => {
   if (event.key === "Enter") {
     checkTicket();
   }
