@@ -607,41 +607,89 @@ td { color:#ddd; }
     grid-template-columns:1fr;
   }
 }
+/* =========================
+   IMPRESSION ET EXPORT PDF
+========================= */
+
+#printView {
+  display:none;
+}
+
+#printView.active {
+  display:block;
+  position:fixed;
+  inset:0;
+  z-index:10000;
+  overflow-y:auto;
+  background:#090909;
+  padding:15px;
+}
+
+.print-toolbar {
+  position:sticky;
+  top:0;
+  z-index:10;
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:12px;
+  background:#151515;
+  border:1px solid var(--gold);
+  border-radius:10px;
+  margin-bottom:20px;
+}
+
+.print-toolbar button {
+  flex:1;
+}
+
+#printView .invitation-card {
+  max-width:650px;
+  margin:15px auto;
+  background:white;
+  color:#111;
+  border:2px solid #c9a96e;
+  break-inside:avoid;
+}
+
+#printView .invitation-card h3,
+#printView .invitation-card .ticket-role,
+#printView .invitation-card .ticket-number {
+  color:#111;
+}
+
+#printView .invitation-card .actions {
+  display:none;
+}
+
 @media print {
   body * {
-    visibility:hidden;
+    visibility:hidden !important;
   }
-  #printArea,
-  #printArea * {
-    visibility:visible;
+
+  #printView,
+  #printView * {
+    visibility:visible !important;
   }
-  #printArea {
-    position:absolute;
-    left:0;
-    top:0;
-    width:100%;
-    background:white;
-    color:black;
+
+  #printView {
+    display:block !important;
+    position:absolute !important;
+    inset:0 !important;
+    overflow:visible !important;
+    background:white !important;
+    padding:0 !important;
   }
-  .invitation-card {
-    border:1px solid #999;
-    color:black;
+
+  .print-toolbar {
+    display:none !important;
+  }
+
+  #printView .invitation-card {
+    color:#111 !important;
+    margin:10px auto !important;
     break-inside:avoid;
-    margin-bottom:15px;
-  }
-  .invitation-card h3,
-  .invitation-card .ticket-role,
-  .ticket-number {
-    color:black;
-  }
-  .ticket-number {
-    border:1px dashed #555;
-  }
-  .qr-area {
-    border:1px solid #ddd;
-  }
-  .invitation-card .actions {
-    display:none;
+    page-break-inside:avoid;
   }
 }
 </style>
@@ -2182,6 +2230,7 @@ function printSingleInvitation(index) {
   printWindow.document.close();
 }
 function printAllInvitations() {
+
   if (!invitationTickets.length) {
     showInvitationMessage(
       "Aucune invitation à imprimer.",
@@ -2189,113 +2238,101 @@ function printAllInvitations() {
     );
     return;
   }
-  const cards = [];
+
+  const oldView = document.getElementById("printView");
+  if (oldView) oldView.remove();
+
+  const printView = document.createElement("div");
+  printView.id = "printView";
+
+  const toolbar = document.createElement("div");
+  toolbar.className = "print-toolbar";
+
+  toolbar.innerHTML = `
+    <button
+      type="button"
+      class="dark-btn"
+      id="closePrintViewBtn"
+    >
+      ← RETOUR
+    </button>
+
+    <button
+      type="button"
+      class="gold-btn"
+      id="savePrintPDFBtn"
+    >
+      IMPRIMER / PDF
+    </button>
+  `;
+
+  printView.appendChild(toolbar);
+
+  const content = document.createElement("div");
+  content.id = "printViewContent";
+
   invitationTickets.forEach((ticket, index) => {
-    const card =
-      document.getElementById(`invitation-${index}`);
-    if (!card) return;
-    const clone = card.cloneNode(true);
+
+    const original = document.getElementById(
+      `invitation-${index}`
+    );
+
+    if (!original) return;
+
+    const clone = original.cloneNode(true);
+
     clone.querySelectorAll(".actions").forEach(
       element => element.remove()
     );
-    const originalQR =
-      card.querySelector(".qr-area img");
-    const originalCanvas =
-      card.querySelector(".qr-area canvas");
-    let source = "";
-    if (originalQR) {
-      source = originalQR.src;
-    } else if (originalCanvas) {
-      source = originalCanvas.toDataURL("image/png");
-    }
-    const targetQR =
-      clone.querySelector(".qr-area");
-    if (targetQR && source) {
-      targetQR.innerHTML =
-        `<img src="${source}" width="130" height="130">`;
-    }
-    cards.push(clone.outerHTML);
-  });
-  const printWindow = window.open(
-    "",
-    "_blank",
-    "width=800,height=900"
-  );
-  if (!printWindow) {
-    showInvitationMessage(
-      "Autorisez les fenêtres pop-up pour imprimer.",
-      "error"
+
+    const originalQR = original.querySelector(
+      ".qr-area canvas"
     );
-    return;
-  }
-  printWindow.document.write(`
-    <!DOCTYPE html>
-    <html lang="fr">
-    <head>
-      <meta charset="UTF-8">
-      <title>MT.GAKA Invitations</title>
-      <style>
-        body {
-          font-family:Arial,sans-serif;
-          padding:20px;
-          color:#111;
-        }
-        .invitation-card {
-          border:2px solid #c9a96e;
-          border-radius:12px;
-          padding:20px;
-          max-width:430px;
-          margin:20px auto;
-          text-align:center;
-          break-inside:avoid;
-        }
-        h3 { color:#8e6c32; }
-        .ticket-role {
-          font-size:12px;
-          line-height:1.8;
-        }
-        .ticket-number {
-          font-family:monospace;
-          font-size:12px;
-          border:1px dashed #777;
-          padding:10px;
-          word-break:break-all;
-        }
-        .qr-area {
-          margin:15px auto;
-          width:160px;
-          height:160px;
-          display:flex;
-          justify-content:center;
-          align-items:center;
-        }
-        .qr-area img {
-          width:130px;
-          height:130px;
-        }
-        .ticket-status {
-          font-weight:bold;
-          margin:12px;
-        }
-        .badge { color:green; }
-        @media print {
-          body { padding:0; }
-        }
-      </style>
-    </head>
-    <body>
-      ${cards.join("")}
-      <script>
-        window.onload = function() {
-          setTimeout(function() {
-            window.print();
-          }, 700);
-        };
-      <\/script>
-    </body>
-    </html>
-  `);
-  printWindow.document.close();
+
+    const originalQRImage = original.querySelector(
+      ".qr-area img"
+    );
+
+    let qrSource = "";
+
+    if (originalQR) {
+      qrSource = originalQR.toDataURL("image/png");
+    } else if (originalQRImage) {
+      qrSource = originalQRImage.src;
+    }
+
+    const qrContainer = clone.querySelector(".qr-area");
+
+    if (qrContainer && qrSource) {
+      qrContainer.innerHTML = `
+        <img
+          src="${qrSource}"
+          width="130"
+          height="130"
+          style="display:block;margin:auto;"
+        >
+      `;
+    }
+
+    content.appendChild(clone);
+
+  });
+
+  printView.appendChild(content);
+  document.body.appendChild(printView);
+
+  printView.classList.add("active");
+
+  document.getElementById("closePrintViewBtn")
+    .addEventListener("click", () => {
+      printView.remove();
+    });
+
+  document.getElementById("savePrintPDFBtn")
+    .addEventListener("click", () => {
+      window.print();
+    });
+
 }
 /* =========================
    BOUTONS
