@@ -2340,429 +2340,86 @@ function printAllInvitations() {
 ========================= */
 
 async function exportInvitationsPDF() {
-
   const button = document.getElementById("savePrintPDFBtn");
-
   const cards = document.querySelectorAll(
     "#printViewContent .invitation-card"
   );
-
   if (!cards.length) {
     alert("Aucune invitation à exporter.");
     return;
   }
-
-  if (!window.jspdf) {
-    alert("La bibliothèque PDF n'est pas disponible.");
+  if (!window.jspdf || !window.html2canvas) {
+    alert("Les bibliothèques PDF ou image ne sont pas disponibles.");
     return;
   }
-
   button.disabled = true;
   button.textContent = "CRÉATION DU PDF...";
-
   try {
-
     const { jsPDF } = window.jspdf;
-
     const pdf = new jsPDF({
       orientation: "portrait",
       unit: "mm",
-      format: "a4"
+      format: "a4",
+      compress: true
     });
-
     const pageWidth = 210;
     const pageHeight = 297;
-
-    const margin = 7;
-    const gapX = 4;
-    const gapY = 4;
-
-    const columns = 2;
-    const rows = 3;
-
-    const cardWidth =
-      (pageWidth - 2 * margin - gapX) / columns;
-
-    const cardHeight =
-      (pageHeight - 2 * margin - 2 * gapY) / rows;
-
-    const totalPerPage = 6;
-
+    // FORMAT A4 : DEUX INVITATIONS CÔTE À CÔTE
+    const marginX = 7;
+    const marginY = 7;
+    const gapX = 5;
+    const cardWidth = (pageWidth - 2 * marginX - gapX) / 2;
+    const maxCardHeight = pageHeight - 2 * marginY;
     for (let i = 0; i < cards.length; i++) {
-
-      if (i > 0 && i % totalPerPage === 0) {
-        pdf.addPage();
-      }
-
-      const ticket = invitationTickets[i];
-
-      if (!ticket) {
-        throw new Error(
-          "Données manquantes pour l'invitation " + (i + 1)
-        );
-      }
-
-      const position = i % totalPerPage;
-
-      const column = position % columns;
-      const row = Math.floor(position / columns);
-
-      const x = margin + column * (cardWidth + gapX);
-      const y = margin + row * (cardHeight + gapY);
-
-      const status = String(
-        ticket.ticket_status || "UNKNOWN"
-      ).toUpperCase();
-
-      const statusColor =
-        status === "VALID" ? [66, 189, 120] :
-        status === "USED" ? [232, 199, 127] :
-        status === "CANCELLED" ? [227, 92, 92] :
-        [170, 170, 170];
-
-      // FOND NOIR ET CADRE OR
-
-      pdf.setFillColor(9, 9, 9);
-      pdf.rect(x, y, cardWidth, cardHeight, "F");
-
-      pdf.setDrawColor(201, 169, 110);
-      pdf.setLineWidth(0.7);
-      pdf.rect(x + 1, y + 1, cardWidth - 2, cardHeight - 2);
-
-      // EN-TÊTE MT.GAKA
-
-      pdf.setTextColor(201, 169, 110);
-      pdf.setFont("helvetica", "bold");
-      pdf.setFontSize(12);
-
-      pdf.text(
-        "MT.GAKA",
-        x + cardWidth / 2,
-        y + 8,
-        { align: "center" }
-      );
-
-      pdf.setTextColor(175, 175, 175);
-      pdf.setFont("helvetica", "normal");
-      pdf.setFontSize(5);
-
-      pdf.text(
-        "LA JEUNESSE EN MOUVEMENT",
-        x + cardWidth / 2,
-        y + 12,
-        { align: "center" }
-      );
-
-      pdf.setDrawColor(201, 169, 110);
-      pdf.line(
-        x + cardWidth * 0.35,
-        y + 15,
-        x + cardWidth * 0.65,
-        y + 15
-      );
-
-      // TITRE
-
-      pdf.setTextColor(201, 169, 110);
-      pdf.setFont("helvetica", "bold");
-      pdf.setFontSize(9);
-
-      pdf.text(
-        "INVITATION OFFICIELLE",
-        x + cardWidth / 2,
-        y + 21,
-        { align: "center" }
-      );
-
-      pdf.setTextColor(190, 190, 190);
-      pdf.setFont("helvetica", "normal");
-      pdf.setFontSize(6);
-
-      pdf.text(
-        "CHALLENGE DAY · 2026",
-        x + cardWidth / 2,
-        y + 25,
-        { align: "center" }
-      );
-
-      // INFORMATIONS DU RESPONSABLE
-
-      const infoX = x + 4;
-      const infoY = y + 29;
-      const infoWidth = cardWidth - 8;
-      const infoHeight = 17;
-
-      pdf.setFillColor(21, 21, 21);
-      pdf.rect(
-        infoX,
-        infoY,
-        infoWidth,
-        infoHeight,
-        "F"
-      );
-
-      pdf.setDrawColor(102, 80, 44);
-      pdf.setLineWidth(0.25);
-
-      pdf.rect(
-        infoX,
-        infoY,
-        infoWidth,
-        infoHeight
-      );
-
-      pdf.setFontSize(6.5);
-      pdf.setFont("helvetica", "bold");
-      pdf.setTextColor(201, 169, 110);
-
-      pdf.text(
-        "RESPONSABLE :",
-        infoX + 2,
-        infoY + 5
-      );
-
-      pdf.setFont("helvetica", "normal");
-      pdf.setTextColor(255, 255, 255);
-
-      const responsible = pdf.splitTextToSize(
-        String(ticket.inviter_name || "—"),
-        infoWidth - 27
-      );
-
-      pdf.text(
-        responsible.slice(0, 1),
-        infoX + 27,
-        infoY + 5
-      );
-
-      pdf.setFont("helvetica", "bold");
-      pdf.setTextColor(201, 169, 110);
-
-      pdf.text(
-        "RÔLE :",
-        infoX + 2,
-        infoY + 11
-      );
-
-      pdf.setFont("helvetica", "normal");
-      pdf.setTextColor(255, 255, 255);
-
-      const role = pdf.splitTextToSize(
-        String(ticket.inviter_role || "—"),
-        infoWidth - 15
-      );
-
-      pdf.text(
-        role.slice(0, 1),
-        infoX + 15,
-        infoY + 11
-      );
-
-      pdf.setFont("helvetica", "bold");
-      pdf.setTextColor(201, 169, 110);
-
-      pdf.text(
-        "DATE :",
-        infoX + 2,
-        infoY + 15
-      );
-
-      pdf.setFont("helvetica", "normal");
-      pdf.setTextColor(255, 255, 255);
-
-      pdf.text(
-        "24 DÉCEMBRE 2026",
-        infoX + 15,
-        infoY + 15
-      );
-
-      // QR CODE
-
-      pdf.setTextColor(201, 169, 110);
-      pdf.setFont("helvetica", "normal");
-      pdf.setFontSize(6);
-
-      pdf.text(
-        "VOTRE TICKET OFFICIEL",
-        x + cardWidth / 2,
-        y + 51,
-        { align: "center" }
-      );
-
-      const qrContainer = document.getElementById(
-        `qr-${i}`
-      );
-
-      let qrSource = "";
-
-      const qrCanvas = qrContainer?.querySelector("canvas");
-      const qrImage = qrContainer?.querySelector("img");
-
-      if (qrCanvas) {
-        qrSource = qrCanvas.toDataURL("image/png");
-      } else if (qrImage) {
-        qrSource = qrImage.src;
-      }
-
-      if (!qrSource) {
-        throw new Error(
-          "QR Code introuvable pour " + ticket.ticket_number
-        );
-      }
-
-      const qrSize = 25;
-      const qrX = x + (cardWidth - qrSize) / 2;
-      const qrY = y + 54;
-
-      pdf.setFillColor(255, 255, 255);
-
-      pdf.rect(
-        qrX - 1,
-        qrY - 1,
-        qrSize + 2,
-        qrSize + 2,
-        "F"
-      );
-
-      pdf.addImage(
-        qrSource,
-        "PNG",
-        qrX,
-        qrY,
-        qrSize,
-        qrSize
-      );
-
-      // NUMÉRO DE TICKET
-
-      pdf.setTextColor(201, 169, 110);
-      pdf.setFont("helvetica", "normal");
-      pdf.setFontSize(6);
-
-      pdf.text(
-        "NUMÉRO DE TICKET",
-        x + cardWidth / 2,
-        y + 83,
-        { align: "center" }
-      );
-
-      pdf.setDrawColor(201, 169, 110);
-      pdf.setLineDashPattern([1, 1], 0);
-
-      pdf.rect(
-        x + 4,
-        y + 85,
-        cardWidth - 8,
-        5
-      );
-
-      pdf.setLineDashPattern([], 0);
-
-      pdf.setTextColor(255, 255, 255);
-      pdf.setFont("courier", "bold");
-      pdf.setFontSize(5.5);
-
-      const ticketNumber = String(ticket.ticket_number || "");
-
-      pdf.text(
-        ticketNumber,
-        x + cardWidth / 2,
-        y + 88.3,
-        {
-          align: "center",
-          maxWidth: cardWidth - 12
-        }
-      );
-
-      // STATUT
-
-      pdf.setFont("helvetica", "bold");
-      pdf.setFontSize(7);
-      pdf.setTextColor(...statusColor);
-
-      pdf.text(
-        status,
-        x + cardWidth / 2,
-        y + 95,
-        { align: "center" }
-      );
-
-      // CONSIGNE D'UTILISATION
-
-      pdf.setTextColor(215, 215, 215);
-      pdf.setFont("helvetica", "normal");
-      pdf.setFontSize(5.5);
-
-      pdf.text(
-        "PRÉSENTEZ CE QR CODE À L'ENTRÉE.",
-        x + cardWidth / 2,
-        y + 101,
-        { align: "center" }
-      );
-
-      pdf.text(
-        "UTILISATION UNIQUE.",
-        x + cardWidth / 2,
-        y + 105,
-        { align: "center" }
-      );
-
-      // PIED DE PAGE
-
-      pdf.setDrawColor(201, 169, 110);
-
-      pdf.line(
-        x + cardWidth * 0.35,
-        y + 110,
-        x + cardWidth * 0.65,
-        y + 110
-      );
-
-      pdf.setTextColor(201, 169, 110);
-      pdf.setFont("helvetica", "bold");
-      pdf.setFontSize(8);
-
-      pdf.text(
-        "MT.GAKA",
-        x + cardWidth / 2,
-        y + 115,
-        { align: "center" }
-      );
-
-      pdf.setTextColor(160, 160, 160);
-      pdf.setFont("helvetica", "normal");
-      pdf.setFontSize(4.5);
-
-      pdf.text(
-        "LA JEUNESSE EN MOUVEMENT",
-        x + cardWidth / 2,
-        y + 119,
-        { align: "center" }
-      );
-
       button.textContent =
         `CRÉATION ${i + 1}/${cards.length}...`;
+      // Capture exacte de la carte HTML originale
+      const canvas = await html2canvas(cards[i], {
+        scale: 3,
+        backgroundColor: "#090909",
+        useCORS: true,
+        logging: false
+      });
+      const imageData = canvas.toDataURL("image/png");
+      const imageRatio = canvas.width / canvas.height;
+      // Préserver exactement les proportions originales
+      let finalWidth = cardWidth;
+      let finalHeight = finalWidth / imageRatio;
+      if (finalHeight > maxCardHeight) {
+        finalHeight = maxCardHeight;
+        finalWidth = finalHeight * imageRatio;
+      }
+      // Position : deux cartes par page
+      if (i > 0 && i % 2 === 0) {
+        pdf.addPage();
+      }
+      const position = i % 2;
+      const x = position === 0
+        ? marginX
+        : pageWidth - marginX - finalWidth;
+      const y = (pageHeight - finalHeight) / 2;
+      pdf.addImage(
+        imageData,
+        "PNG",
+        x,
+        y,
+        finalWidth,
+        finalHeight,
+        undefined,
+        "FAST"
+      );
     }
-
     pdf.save("MT-GAKA-INVITATIONS.pdf");
-
     button.textContent = "PDF CRÉÉ";
-
   } catch (error) {
-
     console.error("Erreur PDF:", error);
-
     alert(
       "Erreur pendant la création du PDF : " +
       error.message
     );
-
     button.textContent = "RÉESSAYER";
-
   } finally {
-
     button.disabled = false;
-
   }
 }
 /* =========================
