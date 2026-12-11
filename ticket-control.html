@@ -1143,6 +1143,8 @@ let codeReader = null;
 let cameraControls = null;
 let scanLocked = false;
 let cameraStarting = false;
+let ticketCheckInProgress = false;
+  
 
 const ticketInput = document.getElementById("ticketInput");
 const ticketResult = document.getElementById("ticketResult");
@@ -1235,37 +1237,39 @@ async function startCamera() {
         scannerVideo,
         (result, error) => {
 
-          if (!result || scanLocked) return;
+  if (!result || scanLocked || ticketCheckInProgress) return;
 
-          const scannedCode =
-            String(result.getText() || "").trim();
+  const scannedCode =
+    String(result.getText() || "").trim();
 
-          if (!scannedCode) return;
+  if (!scannedCode) return;
 
-          scanLocked = true;
+  scanLocked = true;
 
-          const format = result.getBarcodeFormat();
+  const format = result.getBarcodeFormat();
 
-          let formatName = "CODE DÉTECTÉ";
+  let formatName = "CODE DÉTECTÉ";
 
-          if (format === ZXing.BarcodeFormat.QR_CODE) {
-            formatName = "QR CODE DÉTECTÉ";
-          }
+  if (format === ZXing.BarcodeFormat.QR_CODE) {
+    formatName = "QR CODE DÉTECTÉ";
+  }
 
-          if (format === ZXing.BarcodeFormat.PDF_417) {
-            formatName = "PDF417 DÉTECTÉ";
-          }
+  if (format === ZXing.BarcodeFormat.PDF_417) {
+    formatName = "PDF417 DÉTECTÉ";
+  }
 
-          ticketInput.value = scannedCode;
+  ticketInput.value = scannedCode;
 
-          stopCamera();
+  stopCamera();
 
-          showTicketResult(
-            "info",
-            "✓ " + formatName,
-            "Code reconnu. Appuyez sur VÉRIFIER LE TICKET pour contrôler sa validité."
-          );
-        }
+  showTicketResult(
+    "warning",
+    "VÉRIFICATION AUTOMATIQUE",
+    formatName + " reconnu. Vérification du ticket en cours..."
+  );
+
+  checkTicket();
+}
       );
 
     const stream = scannerVideo.srcObject;
@@ -1352,6 +1356,8 @@ ticketInput.addEventListener("keydown", event => {
 ===================================== */
 
 async function checkTicket() {
+  if (ticketCheckInProgress) return;
+
   if (!currentStaffRole) {
     showTicketResult(
       "invalid",
@@ -1371,6 +1377,8 @@ async function checkTicket() {
     );
     return;
   }
+
+  ticketCheckInProgress = true;
 
   const button = document.getElementById("checkTicketButton");
 
@@ -1443,7 +1451,8 @@ async function checkTicket() {
       error.message || "Une erreur est survenue."
     );
 
-  } finally {
+    } finally {
+    ticketCheckInProgress = false;
     button.disabled = false;
     button.textContent = "VÉRIFIER LE TICKET";
   }
