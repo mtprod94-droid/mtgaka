@@ -2340,158 +2340,295 @@ function printAllInvitations() {
 ========================= */
 
 async function exportInvitationsPDF() {
-
-  const button = document.getElementById("savePrintPDFBtn");
-
-  if (!invitationTickets.length) {
+  if (!Array.isArray(invitationTickets) || invitationTickets.length === 0) {
     alert("Aucune invitation à exporter.");
     return;
   }
 
-  if (!window.jspdf) {
-    alert("La bibliothèque PDF n'est pas disponible.");
-    return;
-  }
+  const { jsPDF } = window.jspdf;
 
-  button.disabled = true;
-  button.textContent = "CRÉATION DU PDF...";
+  const pdf = new jsPDF({
+    orientation: "portrait",
+    unit: "mm",
+    format: "a4"
+  });
 
-  try {
+  const pageWidth = 210;
+  const pageHeight = 297;
 
-    const { jsPDF } = window.jspdf;
+  // 2 Spalten × 3 Reihen = 6 Einladungen pro Seite
+  const marginX = 7;
+  const marginY = 7;
+  const gapX = 4;
+  const gapY = 4;
 
-    const pdf = new jsPDF({
-      orientation: "portrait",
-      unit: "mm",
-      format: "a4",
-      compress: true
-    });
+  const columns = 2;
+  const rows = 3;
+  const cardsPerPage = 6;
 
-    const pageWidth = 210;
-    const pageHeight = 297;
+  const cardWidth = (pageWidth - 2 * marginX - gapX) / columns;
+  const cardHeight = (pageHeight - 2 * marginY - 2 * gapY) / rows;
 
-    const marginX = 7;
-    const marginY = 7;
-    const gapX = 5;
+  const GOLD = [201, 169, 110];
+  const BLACK = [9, 9, 9];
+  const DARK = [18, 18, 18];
+  const WHITE = [245, 245, 245];
+  const GRAY = [175, 175, 175];
+  const GREEN = [65, 190, 115];
+  const ORANGE = [230, 160, 65];
+  const RED = [220, 75, 75];
 
-    const columns = 2;
+  function fitText(text, maxWidth, initialSize, minSize = 6) {
+    let size = initialSize;
 
-    const cardWidth =
-      (pageWidth - 2 * marginX - gapX) / columns;
+    pdf.setFontSize(size);
 
-    const maxCardHeight =
-      pageHeight - 2 * marginY;
-
-    // BLOB VERS DATA URL
-
-    function blobToDataURL(blob) {
-      return new Promise((resolve, reject) => {
-
-        const reader = new FileReader();
-
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () =>
-          reject(new Error("Impossible de lire l'image."));
-
-        reader.readAsDataURL(blob);
-
-      });
+    while (pdf.getTextWidth(String(text)) > maxWidth && size > minSize) {
+      size -= 0.3;
+      pdf.setFontSize(size);
     }
 
-    // CHAQUE INVITATION UTILISE LE DESIGN DU BOUTON PARTAGER
+    return size;
+  }
 
+  function getStatus(ticket) {
+    const status = String(
+      ticket.ticket_status || ticket.status || "VALID"
+    ).toUpperCase();
+
+    if (status.includes("USED") || status.includes("UTILIS")) {
+      return {
+        label: "USED",
+        color: ORANGE
+      };
+    }
+
+    if (status.includes("CANCEL") || status.includes("ANNUL")) {
+      return {
+        label: "CANCELLED",
+        color: RED
+      };
+    }
+
+    return {
+      label: "VALID",
+      color: GREEN
+    };
+  }
+
+  function getQRData(index) {
+    const qrContainer = document.getElementById(`qr-${index}`);
+
+    if (!qrContainer) {
+      return null;
+    }
+
+    const canvas = qrContainer.querySelector("canvas");
+
+    if (canvas) {
+      return canvas.toDataURL("image/png");
+    }
+
+    const img = qrContainer.querySelector("img");
+
+    if (img && img.src) {
+      return img.src;
+    }
+
+    return null;
+  }
+
+  try {
     for (let i = 0; i < invitationTickets.length; i++) {
 
-      button.textContent =
-        `CRÉATION ${i + 1}/${invitationTickets.length}...`;
-
-      const ticket = invitationTickets[i];
-
-      // IMAGE ORIGINALE NOIR & OR
-
-      const imageBlob = await createInvitationImage(
-        ticket,
-        i
-      );
-
-      const imageData = await blobToDataURL(imageBlob);
-
-      // DIMENSIONS ORIGINALES
-
-      const image = new Image();
-
-      await new Promise((resolve, reject) => {
-        image.onload = resolve;
-        image.onerror = () =>
-          reject(new Error("Image d'invitation invalide."));
-        image.src = imageData;
-      });
-
-      const imageRatio =
-        image.width / image.height;
-
-      // CONSERVATION DES PROPORTIONS
-
-      let finalWidth = cardWidth;
-      let finalHeight = finalWidth / imageRatio;
-
-      if (finalHeight > maxCardHeight) {
-
-        finalHeight = maxCardHeight;
-        finalWidth = finalHeight * imageRatio;
-
-      }
-
-      // NOUVELLE PAGE TOUS LES DEUX TICKETS
-
-      if (i > 0 && i % 2 === 0) {
+      // Neue A4-Seite nach jeweils 6 Einladungen
+      if (i > 0 && i % cardsPerPage === 0) {
         pdf.addPage();
       }
 
-      const position = i % 2;
+      const ticket = invitationTickets[i];
 
-      const x = position === 0
-        ? marginX
-        : pageWidth - marginX - finalWidth;
+      const position = i % cardsPerPage;
+      const column = position % columns;
+      const row = Math.floor(position / columns);
 
-      const y = (pageHeight - finalHeight) / 2;
+      const x = marginX + column * (cardWidth + gapX);
+      const y = marginY + row * (cardHeight + gapY);
 
-      // INSERTION DE L'IMAGE ORIGINALE
+      const innerX = x + 4;
+      const innerWidth = cardWidth - 8;
+
+      // QR-Code aus dem vorhandenen Einladungselement
+      const qrData = getQRData(i);
+
+      if (!qrData) {
+        throw new Error(
+          `QR-Code für Einladung ${i + 1} wurde nicht gefunden.`
+        );
+      }
+
+      // Hintergrund
+      pdf.setFillColor(...BLACK);
+      pdf.rect(x, y, cardWidth, cardHeight, "F");
+
+      // Goldener Außenrahmen
+      pdf.setDrawColor(...GOLD);
+      pdf.setLineWidth(0.45);
+      pdf.rect(x + 1, y + 1, cardWidth - 2, cardHeight - 2);
+
+      // Innerer Rahmen
+      pdf.setDrawColor(100, 82, 52);
+      pdf.setLineWidth(0.15);
+      pdf.rect(x + 2.5, y + 2.5, cardWidth - 5, cardHeight - 5);
+
+      // Kopfbereich
+      pdf.setTextColor(...GOLD);
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(15);
+      pdf.text("MT.GAKA", x + cardWidth / 2, y + 8, {
+        align: "center"
+      });
+
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(5.5);
+      pdf.setTextColor(...GRAY);
+      pdf.text("LA JEUNESSE EN MOUVEMENT", x + cardWidth / 2, y + 12, {
+        align: "center"
+      });
+
+      pdf.setDrawColor(...GOLD);
+      pdf.setLineWidth(0.3);
+      pdf.line(innerX, y + 15, innerX + innerWidth, y + 15);
+
+      // Titel
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(10);
+      pdf.setTextColor(...WHITE);
+      pdf.text("INVITATION OFFICIELLE", x + cardWidth / 2, y + 20, {
+        align: "center"
+      });
+
+      pdf.setFontSize(8);
+      pdf.setTextColor(...GOLD);
+      pdf.text("CHALLENGE DAY · 2026", x + cardWidth / 2, y + 25, {
+        align: "center"
+      });
+
+      // Informationsblock
+      const infoY = y + 30;
+
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(5.5);
+      pdf.setTextColor(...GRAY);
+
+      pdf.text("RESPONSABLE", innerX, infoY);
+      pdf.text("RÔLE", innerX, infoY + 6);
+
+      pdf.setFont("helvetica", "bold");
+      pdf.setTextColor(...WHITE);
+
+      const responsible = String(ticket.inviter_name || "—");
+      const role = String(ticket.inviter_role || "—");
+
+      fitText(responsible, innerWidth - 28, 7);
+      pdf.text(responsible, innerX + 28, infoY);
+
+      fitText(role, innerWidth - 28, 7);
+      pdf.text(role, innerX + 28, infoY + 6);
+
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(5.5);
+      pdf.setTextColor(...GRAY);
+
+      pdf.text("ÉVÉNEMENT", innerX, infoY + 12);
+      pdf.text("DATE", innerX, infoY + 18);
+
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(6.5);
+      pdf.setTextColor(...WHITE);
+
+      pdf.text("CHALLENGE DAY", innerX + 28, infoY + 12);
+      pdf.text("24 DÉCEMBRE 2026", innerX + 28, infoY + 18);
+
+      // QR-Code
+      const qrSize = 25;
+      const qrX = x + (cardWidth - qrSize) / 2;
+      const qrY = y + 52;
+
+      pdf.setFillColor(255, 255, 255);
+      pdf.rect(qrX - 1, qrY - 1, qrSize + 2, qrSize + 2, "F");
 
       pdf.addImage(
-        imageData,
+        qrData,
         "PNG",
-        x,
-        y,
-        finalWidth,
-        finalHeight,
-        undefined,
-        "FAST"
+        qrX,
+        qrY,
+        qrSize,
+        qrSize
       );
 
+      // Ticketnummer
+      const ticketNumber = String(
+        ticket.ticket_number || "N/A"
+      );
+
+      const numberY = y + 81;
+
+      pdf.setDrawColor(...GOLD);
+      pdf.setLineWidth(0.3);
+      pdf.roundedRect(
+        innerX,
+        numberY - 4,
+        innerWidth,
+        7,
+        1,
+        1,
+        "S"
+      );
+
+      pdf.setFont("helvetica", "bold");
+      pdf.setTextColor(...GOLD);
+
+      const numberSize = fitText(ticketNumber, innerWidth - 5, 8, 5);
+
+      pdf.text(ticketNumber, x + cardWidth / 2, numberY + 0.5, {
+        align: "center"
+      });
+
+      // Status
+      const status = getStatus(ticket);
+
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(7);
+      pdf.setTextColor(...status.color);
+
+      pdf.text(status.label, x + cardWidth / 2, y + 89, {
+        align: "center"
+      });
+
+      // Hinweis und Fußzeile
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(4.5);
+      pdf.setTextColor(...GRAY);
+
+      pdf.text(
+        "ONE-TIME ENTRY · UNE SEULE UTILISATION",
+        x + cardWidth / 2,
+        y + cardHeight - 5,
+        { align: "center" }
+      );
     }
 
     pdf.save("MT-GAKA-INVITATIONS.pdf");
 
-    button.textContent = "PDF CRÉÉ";
-
   } catch (error) {
-
-    console.error("Erreur PDF:", error);
+    console.error("PDF export error:", error);
 
     alert(
-      "Erreur pendant la création du PDF : " +
-      error.message
+      "Erreur lors de la création du PDF : " +
+      (error.message || error)
     );
-
-    button.textContent = "RÉESSAYER";
-
-  } finally {
-
-    button.disabled = false;
-
   }
-
 }
 /* =========================
    BOUTONS
