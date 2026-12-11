@@ -1133,112 +1133,152 @@ document.getElementById("refreshStatsButton")
   .addEventListener("click",loadDashboardStats);
 
 /* =====================================
-   TICKET SCANNER - MULTI FORMAT
-   QR CODE + PDF417
+   TICKET SCANNER - OPTIMIZED MOBILE QR
 ===================================== */
-
 let codeReader = null;
 let cameraControls = null;
 let scanLocked = false;
-
+let cameraStarting = false;
 const ticketInput = document.getElementById("ticketInput");
 const ticketResult = document.getElementById("ticketResult");
-
+const scannerVideo = document.getElementById("reader");
 function showTicketResult(type, title, details) {
   ticketResult.className = "result " + type;
-
   ticketResult.innerHTML = `
     <h3>${escapeHtml(title)}</h3>
     <p>${escapeHtml(details)}</p>
   `;
 }
-
 async function startCamera() {
+  if (cameraStarting || cameraControls) return;
+  cameraStarting = true;
+  const startButton =
+    document.getElementById("startCameraButton");
+  startButton.disabled = true;
+  startButton.textContent = "CAMÉRA EN COURS...";
   try {
-    if (!window.ZXingBrowser) {
-      throw new Error("La bibliothèque ZXing n'est pas disponible.");
+    if (!window.ZXingBrowser ||
+        !ZXingBrowser.BrowserMultiFormatReader) {
+      throw new Error("Bibliothèque ZXing indisponible.");
     }
-
-    if (!ZXingBrowser.BrowserMultiFormatReader) {
+    if (!navigator.mediaDevices?.getUserMedia) {
       throw new Error(
-        "Le lecteur multi-format ZXing n'est pas disponible."
+        "Caméra indisponible. Vérifiez que la page utilise HTTPS."
       );
     }
-
-    if (!navigator.mediaDevices?.getUserMedia) {
-      throw new Error("Accès caméra indisponible.");
+    if (!navigator.mediaDevices.enumerateDevices) {
+      throw new Error("Détection des caméras indisponible.");
     }
-
-    if (cameraControls) {
-      stopCamera();
-    }
-
     scanLocked = false;
-
-    codeReader = new ZXingBrowser.BrowserMultiFormatReader(
-      undefined,
-      {
-        delayBetweenScanAttempts: 250,
-        delayBetweenScanSuccess: 1000
-      }
-    );
-
+    codeReader =
+      new ZXingBrowser.BrowserMultiFormatReader(
+        undefined,
+        {
+          delayBetweenScanAttempts: 100,
+          delayBetweenScanSuccess: 500
+        }
+      );
     showTicketResult(
       "warning",
       "SCANNER ACTIF",
-      "Présentez un ticket CLASSIC ou une invitation QR devant la caméra."
+      "Présentez le QR code devant la caméra arrière. Maintenez le téléphone stable et augmentez la luminosité de l'écran du ticket."
     );
-
-    cameraControls = await codeReader.decodeFromVideoDevice(
-      undefined,
-      "reader",
-      async (result, error) => {
-
-        if (!result || scanLocked) return;
-
-        const scannedCode = result.getText().trim();
-
-        if (!scannedCode) return;
-
-        scanLocked = true;
-
-        ticketInput.value = scannedCode;
-
-        stopCamera();
-
-        await checkTicket();
+    const constraints = {
+      audio: false,
+      video: {
+        facingMode: { ideal: "environment" },
+        width: { ideal: 1920 },
+        height: { ideal: 1080 }
       }
-    );
-
+    };
+    cameraControls =
+      await codeReader.decodeFromConstraints(
+        constraints,
+        scannerVideo,
+        async (result, error) => {
+          if (!result || scanLocked) return;
+          const scannedCode =
+            String(result.getText() || "").trim();
+          if (!scannedCode) return;
+          scanLocked = true;
+          ticketInput.value = scannedCode;
+          stopCamera();
+          showTicketResult(
+            "info",
+            "QR CODE DÉTECTÉ",
+            "Vérification du ticket en cours..."
+          );
+          await checkTicket();
+        }
+      );
+    // Autofokus kontinuierlich aktivieren,
+    // sofern das Smartphone diese Funktion unterstützt.
+    const stream = scannerVideo.srcObject;
+    if (stream) {
+      const track = stream.getVideoTracks()[0];
+      if (track && track.applyConstraints) {
+        try {
+          const capabilities =
+            track.getCapabilities
+              ? track.getCapabilities()
+              : {};
+          if (
+            capabilities.focusMode &&
+            capabilities.focusMode.includes("continuous")
+          ) {
+            await track.applyConstraints({
+              advanced: [
+                { focusMode: "continuous" }
+              ]
+            });
+          }
+        } catch (focusError) {
+          console.log(
+            "Autofokus nicht verfügbar:",
+            focusError.message
+          );
+        }
+      }
+    }
   } catch (error) {
     stopCamera();
-
     showTicketResult(
       "invalid",
       "CAMÉRA INDISPONIBLE",
-      error.message || "Impossible d'activer la caméra."
+      error.message ||
+      "Impossible d'activer la caméra."
     );
+  } finally {
+    cameraStarting = false;
+    startButton.disabled = false;
+    startButton.textContent = "DÉMARRER LA CAMÉRA";
   }
 }
-
 function stopCamera() {
   if (cameraControls) {
-    cameraControls.stop();
+    try {
+      cameraControls.stop();
+    } catch (error) {
+      console.log("Arrêt caméra:", error);
+    }
     cameraControls = null;
   }
-
+  // Sicherheitsnetz: alle Kameraspuren stoppen.
+  const stream = scannerVideo.srcObject;
+  if (stream) {
+    stream.getTracks().forEach(track => {
+      track.stop();
+    });
+    scannerVideo.srcObject = null;
+  }
   scanLocked = false;
 }
-
 document.getElementById("startCameraButton")
   .addEventListener("click", startCamera);
-
 document.getElementById("stopCameraButton")
   .addEventListener("click", stopCamera);
-
 document.getElementById("checkTicketButton")
   .addEventListener("click", checkTicket);
-
 ticketInput.addEventListener("keydown", function(event) {
   if (event.key === "Enter") {
     checkTicket();
