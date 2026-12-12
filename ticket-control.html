@@ -111,15 +111,38 @@ label {
   margin-bottom:7px;
 }
 
-input,select {
+input,
+select,
+textarea {
+  display:block;
   width:100%;
+  max-width:100%;
+  min-width:0;
+  box-sizing:border-box;
+
   background:#090909;
   color:white;
+
   border:1px solid #51432c;
   border-radius:8px;
+
   padding:13px;
   margin-bottom:15px;
+
+  font-family:Arial,sans-serif;
+  font-size:16px !important;
+  line-height:1.4;
+
   outline:none;
+  -webkit-appearance:none;
+  appearance:none;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color:var(--gold);
+  font-size:16px !important;
 }
 
 input:focus,select:focus {
@@ -563,6 +586,34 @@ footer {
 
   .logo {
     font-size:24px;
+  }
+}
+
+@media (max-width:700px) {
+  html {
+    width:100%;
+    overflow-x:hidden;
+  }
+
+  body {
+    width:100%;
+    overflow-x:hidden;
+  }
+
+  .container {
+    width:calc(100% - 28px);
+    max-width:100%;
+  }
+
+  .card {
+    width:100%;
+    min-width:0;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size:16px !important;
   }
 }
 </style>
