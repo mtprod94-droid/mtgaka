@@ -64,9 +64,32 @@
     </section>
 
     <section class="panel">
-      <div class="section-heading"><div><h2>Billets payés – Envoi au client</h2><p>Préparez les billets confirmés et suivez leur transmission au client.</p></div><div class="inline-actions"><button id="paidRefreshButton" class="secondary small-button" type="button">Actualiser</button><button id="testTicketButton" class="secondary small-button" type="button">Tester la création (TEST)</button></div></div>
+      <div class="section-heading">
+  <div>
+    <h2>Billets payés – Envoi au client</h2>
+    <p>Préparez les billets confirmés et suivez leur transmission au client.</p>
+  </div>
+
+  <div class="inline-actions">
+    <button id="paidRefreshButton" class="secondary small-button" type="button">
+      Actualiser
+    </button>
+
+    <button id="testTicketButton" class="secondary small-button" type="button">
+      Tester STANDARD (TEST)
+    </button>
+
+    <button id="testVipTicketButton" class="secondary small-button" type="button">
+      Tester VIP (TEST)
+    </button>
+  </div>
+</div>
       <div id="paidListMessage" aria-live="polite"></div><div id="paidTicketList"></div>
     </section>
+    
+    <button id="testVipTicketButton" class="secondary small-button" type="button">
+  Tester la création VIP (TEST)
+</button>
 
     <section class="panel">
       <div class="section-heading"><div><h2>Commandes groupées</h2><p>Confirmez le paiement total de chaque commande après vérification du reçu.</p></div><button id="orderRefreshButton" class="secondary small-button" type="button">Actualiser les commandes</button></div>
@@ -795,6 +818,65 @@ function renderPaidTickets(){const list=$("paidTicketList");list.replaceChildren
 
 // TEST LOCAL DE GENERATION : aucun enregistrement DB
 $("testTicketButton").addEventListener("click",async()=>{const b=$("testTicketButton"),area=$("paidListMessage");b.disabled=true;b.textContent="Création du test…";area.replaceChildren();try{const f=await createTicketFiles({ticket_number:"MTGAKA-TEST-000001-20261224",ticket_type:"TEST - NE PAS UTILISER",customer_name:"TEST - NE PAS UTILISER"});const h=document.createElement("h3");h.textContent="Fichiers de test créés";const p=document.createElement("p");p.textContent="TEST UNIQUEMENT : billet non valide, aucun paiement ni ticket réel modifié.";area.append(h,p,makeDownloadLink(f.imageFile,"Télécharger le PNG"),document.createElement("br"),makeDownloadLink(f.pdfFile,"Télécharger le PDF"))}catch(e){showMessage(area,"Échec du test : "+e.message,"error")}finally{b.disabled=false;b.textContent="Tester la création (TEST)"}});
+
+// ============================================================
+// TEST VIP — LOCAL ONLY, NO DATABASE WRITE
+// ============================================================
+
+$("testVipTicketButton").addEventListener("click", async () => {
+
+    const b = $("testVipTicketButton");
+    const area = $("paidListMessage");
+
+    b.disabled = true;
+    b.textContent = "Création du test VIP…";
+    area.replaceChildren();
+
+    try {
+
+        const files = await createTicketFiles({
+            ticket_number: "MTGAKA-TEST-VIP-000001-20261224",
+            ticket_type: "VIP",
+            customer_name: "TEST VIP - NE PAS UTILISER",
+            customer_phone: "",
+            quantity: 1
+        });
+
+        const message = document.createElement("p");
+        message.textContent =
+            "Fichiers de test VIP créés. Ce billet est fictif et ne peut pas être utilisé à l’entrée.";
+
+        area.appendChild(message);
+
+        [
+            files.imageFile,
+            files.pdfFile
+        ].forEach(file => {
+
+            const link = document.createElement("a");
+
+            link.href = URL.createObjectURL(file);
+            link.download = file.name;
+            link.textContent = "Télécharger " + file.name;
+            link.style.display = "block";
+            link.style.marginTop = "8px";
+
+            area.appendChild(link);
+
+        });
+
+    } catch (error) {
+
+        area.textContent = "Échec du test VIP : " + error.message;
+
+    } finally {
+
+        b.disabled = false;
+        b.textContent = "Tester la création VIP (TEST)";
+
+    }
+
+});
 
 // ARTISTES ET LEURS DEUX INVITATIONS AUTOMATIQUES
 $("artistRefreshButton").addEventListener("click",loadArtists);$("guestRefreshButton").addEventListener("click",loadArtists);
