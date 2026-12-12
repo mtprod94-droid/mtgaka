@@ -195,9 +195,15 @@ $("orderRefreshButton").addEventListener("click",loadOrders);
 async function loadOrders(){if(!isAdmin)return;const b=$("orderRefreshButton"),list=$("orderList");b.disabled=true;list.innerHTML='<p class="loading">Chargement des commandes…</p>';clearMessage($("orderListMessage"));try{const {data,error}=await db.rpc("mtgaka_admin_list_pending_orders");if(error)throw error;currentOrders=Array.isArray(data)?data:[];renderOrders()}catch(e){list.replaceChildren();showMessage($("orderListMessage"),"Impossible de charger les commandes : "+e.message,"error")}finally{b.disabled=false}}
 function renderOrders(){const list=$("orderList");list.replaceChildren();if(!currentOrders.length){list.innerHTML='<div class="empty">Aucune commande en attente pour le moment.</div>';return}for(const o of currentOrders){const card=document.createElement("article");card.className="ticket";const head=document.createElement("div");head.className="ticket-head";const title=document.createElement("div");title.className="ticket-number";title.textContent=o.order_reference||"Commande sans référence";const badge=document.createElement("span");badge.className="badge";badge.textContent="PAIEMENT EN ATTENTE";head.append(title,badge);card.append(head);const info=document.createElement("div");info.className="ticket-info";[["Client",o.customer_name||"Non renseigné"],["Téléphone",o.customer_phone||"Non renseigné"],["Type",o.ticket_type||"—"],["Quantité",String(o.quantity??"—")],["Moyen choisi",o.payment_method||"—"],["Créée le",displayDate(o.created_at)]].forEach(x=>info.append(makeField(...x)));card.append(info);const amount=Number(o.total_amount),valid=typeof o.order_reference==="string"&&/^MTGAKA-ORD-[a-f0-9]{32}$/i.test(o.order_reference)&&Number.isSafeInteger(Number(o.quantity))&&Number(o.quantity)>0&&Number.isSafeInteger(amount)&&amount>0&&["STANDARD","VIP"].includes(String(o.ticket_type||"").toUpperCase())&&["FLOOZ","TMONEY"].includes(String(o.payment_method||"").toUpperCase());const price=document.createElement("div");price.className="price";price.textContent=Number.isSafeInteger(amount)&&amount>0?formatMoney(amount):"Montant à vérifier";card.append(price);if(!valid){const w=document.createElement("p");w.className="note";w.textContent="Données invalides ou incomplètes. Aucune confirmation depuis cette fiche.";card.append(w);list.append(card);continue}const method=document.createElement("select");method.innerHTML='<option value="">Canal de paiement vérifié</option><option value="FLOOZ">Flooz</option><option value="TMONEY">TMoney</option>';const ref=document.createElement("input");ref.placeholder="Référence exacte du reçu";ref.maxLength=120;const btn=document.createElement("button");btn.className="primary";btn.textContent="Confirmer toute la commande";const msg=document.createElement("div");btn.addEventListener("click",async()=>{if(!isAdmin||busy)return;if(!method.value||!ref.value.trim()){showMessage(msg,"Choisissez le canal et saisissez la référence réelle.","error");return}if(!confirm("Avez-vous vérifié le paiement réel de "+formatMoney(amount)+" pour "+o.order_reference+" ? Tous les billets seront confirmés."))return;busy=true;btn.disabled=true;try{const {data,error}=await db.rpc("mtgaka_confirm_order_payment",{p_order_reference:o.order_reference,p_payment_reference:method.value+" | "+ref.value.trim()});if(error)throw error;const result=Array.isArray(data)?data[0]:data;if(!result||result.payment_status!=="PAID"||Number(result.confirmed_ticket_count)!==Number(o.quantity))throw new Error("La réponse ne confirme pas tous les billets.");showMessage(msg,"Commande confirmée : "+result.confirmed_ticket_count+" billet(s).","success");await Promise.all([loadOrders(),loadTickets()])}catch(e){showMessage(msg,"Confirmation refusée : "+e.message,"error");btn.disabled=false}finally{busy=false}});card.append(method,ref,btn,msg);list.append(card)}}
 
-// GENERATION DES BILLETS PNG + PDF AVEC QR UNIQUE
-// GENERATION DES BILLETS PNG + PDF AVEC QR UNIQUE ET QUIET ZONE
+// ============================================================
+// MT.GAKA CHALLENGE DAY
+// PREMIUM TICKET GENERATOR — STANDARD / VIP / ARTIST GUEST
+// PNG 1200x1600 + PDF A5
+// QR-CODE ORIGINAL INTACT
+// ============================================================
+
 async function createTicketFiles(ticket) {
+
     if (
         typeof window.QRCode !== "function" ||
         typeof window.jspdf === "undefined" ||
@@ -212,14 +218,48 @@ async function createTicketFiles(ticket) {
         throw new Error("Numéro de billet manquant.");
     }
 
-    // QR CODE ORIGINAL
+    const ticketType = String(
+        ticket.ticket_type || "STANDARD"
+    ).toUpperCase();
+
+    const isVIP = ticketType.includes("VIP");
+    const isGuest = ticketType.includes("ARTIST GUEST");
+
+    const customer = String(
+        ticket.customer_name || "Invité"
+    );
+
+    const artist = String(
+        ticket.artist_name || ""
+    );
+
+    const eventDate = "24 DÉCEMBRE 2026";
+
+    const eventLocation =
+        "Akow Mepingan · Agoè-Amarenta";
+
+    const eventVenue = "Place des Fêtes";
+
+    const gold = "#d4af37";
+    const lightGold = "#f3d778";
+    const black = "#090909";
+    const white = "#ffffff";
+
+    // ========================================================
+    // 1. ORIGINAL QR CODE — NICHT VERÄNDERN
+    // ========================================================
+
     const qrBox = document.createElement("div");
-    qrBox.style.cssText = "position:absolute;left:-9999px;top:0";
+
+    qrBox.style.cssText =
+        "position:absolute;left:-9999px;top:0";
+
     document.body.append(qrBox);
 
     let qrData;
 
     try {
+
         new QRCode(qrBox, {
             text: ticketNumber,
             width: 600,
@@ -229,44 +269,67 @@ async function createTicketFiles(ticket) {
             correctLevel: QRCode.CorrectLevel.H
         });
 
-        const originalCanvas = qrBox.querySelector("canvas");
-        const originalImage = qrBox.querySelector("img");
+        const originalCanvas =
+            qrBox.querySelector("canvas");
+
+        const originalImage =
+            qrBox.querySelector("img");
 
         let sourceCanvas;
 
         if (originalCanvas) {
+
             sourceCanvas = originalCanvas;
+
         } else if (originalImage?.src) {
+
             const img = new Image();
 
             await new Promise((resolve, reject) => {
+
                 img.onload = resolve;
                 img.onerror = reject;
                 img.src = originalImage.src;
+
             });
 
             sourceCanvas = document.createElement("canvas");
+
             sourceCanvas.width = 600;
             sourceCanvas.height = 600;
 
-            const sourceContext = sourceCanvas.getContext("2d");
+            const sourceContext =
+                sourceCanvas.getContext("2d");
 
             if (!sourceContext) {
                 throw new Error("Préparation du QR code impossible.");
             }
 
-            sourceContext.fillStyle = "#ffffff";
+            sourceContext.fillStyle = white;
+
             sourceContext.fillRect(0, 0, 600, 600);
-            sourceContext.drawImage(img, 0, 0, 600, 600);
+
+            sourceContext.drawImage(
+                img,
+                0,
+                0,
+                600,
+                600
+            );
+
         } else {
+
             throw new Error("QR code non créé.");
+
         }
 
-        // AJOUT D'UNE QUIET ZONE BLANCHE
+        // Quiet Zone blanche conservée
+
         const margin = 60;
         const finalSize = 720;
 
         const qrCanvas = document.createElement("canvas");
+
         qrCanvas.width = finalSize;
         qrCanvas.height = finalSize;
 
@@ -276,8 +339,14 @@ async function createTicketFiles(ticket) {
             throw new Error("Création du QR code final impossible.");
         }
 
-        qrContext.fillStyle = "#ffffff";
-        qrContext.fillRect(0, 0, finalSize, finalSize);
+        qrContext.fillStyle = white;
+
+        qrContext.fillRect(
+            0,
+            0,
+            finalSize,
+            finalSize
+        );
 
         qrContext.drawImage(
             sourceCanvas,
@@ -290,11 +359,18 @@ async function createTicketFiles(ticket) {
         qrData = qrCanvas.toDataURL("image/png");
 
     } finally {
+
         qrBox.remove();
+
     }
 
-    // IMAGE DU BILLET PNG
+
+    // ========================================================
+    // 2. PNG — PREMIUM DESIGN
+    // ========================================================
+
     const canvas = document.createElement("canvas");
+
     canvas.width = 1200;
     canvas.height = 1600;
 
@@ -304,192 +380,772 @@ async function createTicketFiles(ticket) {
         throw new Error("Création de l’image impossible.");
     }
 
-    ctx.fillStyle = "#0b0b0b";
+    // Fond
+
+    ctx.fillStyle = black;
+
     ctx.fillRect(0, 0, 1200, 1600);
 
-    ctx.strokeStyle = "#c9a96e";
-    ctx.lineWidth = 12;
-    ctx.strokeRect(30, 30, 1140, 1540);
+    // Lumière dorée en arrière-plan
+
+    const glow = ctx.createRadialGradient(
+        600, 400, 50,
+        600, 400, 800
+    );
+
+    glow.addColorStop(0, "#30230b");
+    glow.addColorStop(0.55, "#15110a");
+    glow.addColorStop(1, "#090909");
+
+    ctx.fillStyle = glow;
+
+    ctx.fillRect(0, 0, 1200, 1600);
+
+
+    // Cadre extérieur
+
+    ctx.strokeStyle = gold;
+
+    ctx.lineWidth = isVIP ? 18 : 12;
+
+    ctx.strokeRect(
+        35,
+        35,
+        1130,
+        1530
+    );
+
+    // Cadre intérieur
+
+    ctx.strokeStyle = isVIP ? lightGold : "#806523";
+
+    ctx.lineWidth = 3;
+
+    ctx.strokeRect(
+        58,
+        58,
+        1084,
+        1484
+    );
+
+
+    // Décoration supérieure
 
     ctx.textAlign = "center";
 
-    ctx.fillStyle = "#c9a96e";
-    ctx.font = "bold 64px Arial";
-    ctx.fillText("MT.GAKA", 600, 145);
+    ctx.fillStyle = gold;
 
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 48px Arial";
-    ctx.fillText("CHALLENGE DAY", 600, 220);
+    ctx.font = "bold 34px Arial";
 
-    ctx.fillStyle = "#c9a96e";
-    ctx.font = "32px Arial";
-    ctx.fillText("24 DÉCEMBRE 2026", 600, 285);
+    ctx.fillText("★", 600, 105);
 
-    ctx.strokeStyle = "#c9a96e";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(100, 330);
-    ctx.lineTo(1100, 330);
-    ctx.stroke();
+    ctx.font = "bold 76px Arial";
 
-    ctx.fillStyle = "#fff";
-    ctx.font = "30px Arial";
-    ctx.fillText("TITULAIRE", 600, 400);
+    ctx.fillText("MT.GAKA", 600, 190);
 
-    const customer = String(ticket.customer_name || "Invité");
+    ctx.fillStyle = white;
 
-    ctx.font = "bold 42px Arial";
-    ctx.fillText(customer.slice(0, 30), 600, 460);
+    ctx.font = "bold 34px Arial";
 
-    ctx.fillStyle = "#c9a96e";
-    ctx.font = "bold 36px Arial";
     ctx.fillText(
-        "TYPE : " + String(ticket.ticket_type || "STANDARD").toUpperCase(),
+        "YOUTH EXPERIENCE",
         600,
-        525
+        245
     );
 
-    if (ticket.artist_name) {
-        ctx.fillStyle = "#fff";
-        ctx.font = "28px Arial";
-        ctx.fillText(
-            "INVITATION DE : " + String(ticket.artist_name).slice(0, 35),
+
+    // Event title
+
+    ctx.fillStyle = lightGold;
+
+    ctx.font = "bold italic 68px Arial";
+
+    ctx.fillText(
+        "CHALLENGE DAY",
+        600,
+        345
+    );
+
+    ctx.fillStyle = white;
+
+    ctx.font = "italic 27px Arial";
+
+    ctx.fillText(
+        "La jeunesse en mouvement",
+        600,
+        395
+    );
+
+
+    // Decorative separator
+
+    ctx.strokeStyle = gold;
+
+    ctx.lineWidth = 3;
+
+    ctx.beginPath();
+
+    ctx.moveTo(120, 435);
+    ctx.lineTo(1080, 435);
+
+    ctx.stroke();
+
+
+    // ========================================================
+    // TICKET CATEGORY
+    // ========================================================
+
+    if (isVIP) {
+
+        // VIP emblem
+
+        ctx.fillStyle = "#211806";
+
+        ctx.strokeStyle = gold;
+
+        ctx.lineWidth = 8;
+
+        ctx.beginPath();
+
+        ctx.roundRect(
+            300,
+            470,
             600,
-            565
+            180,
+            25
         );
+
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = lightGold;
+
+        ctx.font = "bold 105px Georgia";
+
+        ctx.fillText("VIP", 600, 585);
+
+        ctx.fillStyle = gold;
+
+        ctx.font = "bold 31px Arial";
+
+        ctx.fillText(
+            "★  ACCÈS VIP  ★",
+            600,
+            625
+        );
+
+    } else if (isGuest) {
+
+        ctx.fillStyle = "#211806";
+
+        ctx.strokeStyle = gold;
+
+        ctx.lineWidth = 5;
+
+        ctx.beginPath();
+
+        ctx.roundRect(
+            250,
+            490,
+            700,
+            110,
+            18
+        );
+
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = lightGold;
+
+        ctx.font = "bold 38px Arial";
+
+        ctx.fillText(
+            ticketType,
+            600,
+            558
+        );
+
+    } else {
+
+        ctx.fillStyle = "#211806";
+
+        ctx.strokeStyle = gold;
+
+        ctx.lineWidth = 5;
+
+        ctx.beginPath();
+
+        ctx.roundRect(
+            250,
+            500,
+            700,
+            105,
+            18
+        );
+
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = lightGold;
+
+        ctx.font = "bold 43px Arial";
+
+        ctx.fillText(
+            "TICKET STANDARD",
+            600,
+            567
+        );
+
     }
+
+
+    // ========================================================
+    // EVENT INFORMATION
+    // ========================================================
+
+    const infoStart = isVIP ? 720 : 680;
+
+    ctx.fillStyle = lightGold;
+
+    ctx.font = "bold 32px Arial";
+
+    ctx.fillText(
+        eventDate,
+        600,
+        infoStart
+    );
+
+    ctx.fillStyle = white;
+
+    ctx.font = "27px Arial";
+
+    ctx.fillText(
+        eventLocation,
+        600,
+        infoStart + 55
+    );
+
+    ctx.font = "23px Arial";
+
+    ctx.fillStyle = "#cccccc";
+
+    ctx.fillText(
+        eventVenue,
+        600,
+        infoStart + 95
+    );
+
+
+    // ========================================================
+    // HOLDER
+    // ========================================================
+
+    const holderY = infoStart + 165;
+
+    ctx.strokeStyle = "#665020";
+
+    ctx.beginPath();
+
+    ctx.moveTo(130, holderY);
+    ctx.lineTo(1070, holderY);
+
+    ctx.stroke();
+
+    ctx.fillStyle = gold;
+
+    ctx.font = "bold 25px Arial";
+
+    ctx.fillText(
+        "TITULAIRE",
+        600,
+        holderY + 55
+    );
+
+    ctx.fillStyle = white;
+
+    ctx.font = "bold 39px Arial";
+
+    ctx.fillText(
+        customer.slice(0, 32),
+        600,
+        holderY + 110
+    );
+
+
+    if (artist) {
+
+        ctx.fillStyle = "#cccccc";
+
+        ctx.font = "23px Arial";
+
+        ctx.fillText(
+            "INVITATION DE : " + artist.slice(0, 35),
+            600,
+            holderY + 150
+        );
+
+    }
+
+
+    // ========================================================
+    // QR CODE — ORIGINAL TICKET NUMBER
+    // ========================================================
 
     const qrImg = new Image();
 
     await new Promise((resolve, reject) => {
+
         qrImg.onload = resolve;
         qrImg.onerror = reject;
         qrImg.src = qrData;
+
     });
 
-    // FOND BLANC + QR AVEC MARGE DE SÉCURITÉ
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(300, 590, 600, 600);
+    const qrY = holderY + (artist ? 185 : 175);
 
-    ctx.drawImage(qrImg, 300, 590, 600, 600);
+    // White QR background
 
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 30px Arial";
-    ctx.fillText("NUMÉRO DU BILLET", 600, 1250);
+    ctx.fillStyle = white;
 
-    ctx.fillStyle = "#c9a96e";
-    ctx.font = "bold 28px Arial";
-    ctx.fillText(ticketNumber, 600, 1305);
-
-    ctx.fillStyle = "#fff";
-    ctx.font = "26px Arial";
-    ctx.fillText("Présentez ce QR code à l’entrée.", 600, 1380);
-
-    ctx.fillStyle = "#c9a96e";
-    ctx.font = "24px Arial";
-    ctx.fillText(
-        "SPORT • MUSIQUE • TALENTS • AMITIÉ",
+    ctx.fillRect(
+        300,
+        qrY,
         600,
-        1460
+        600
     );
 
+    ctx.drawImage(
+        qrImg,
+        300,
+        qrY,
+        600,
+        600
+    );
+
+
+    // ========================================================
+    // TICKET NUMBER
+    // ========================================================
+
+    const numberY = qrY + 650;
+
+    ctx.fillStyle = gold;
+
+    ctx.font = "bold 26px Arial";
+
+    ctx.fillText(
+        "NUMÉRO DU BILLET",
+        600,
+        numberY
+    );
+
+    ctx.fillStyle = white;
+
+    ctx.font = "bold 30px Arial";
+
+    ctx.fillText(
+        ticketNumber,
+        600,
+        numberY + 55
+    );
+
+
+    // Entry instruction
+
+    ctx.fillStyle = lightGold;
+
+    ctx.font = "italic 29px Arial";
+
+    ctx.fillText(
+        "Présentez ce QR code à l’entrée.",
+        600,
+        numberY + 125
+    );
+
+
+    // Footer
+
+    ctx.fillStyle = gold;
+
+    ctx.font = "bold 25px Arial";
+
+    ctx.fillText(
+        "SPORT  •  MUSIQUE  •  TALENTS",
+        600,
+        1510
+    );
+
+
+    // ========================================================
+    // 3. PNG FILE
+    // ========================================================
+
     const imageBlob = await new Promise((resolve, reject) => {
+
         canvas.toBlob(
             blob => blob
                 ? resolve(blob)
                 : reject(new Error("Image PNG impossible.")),
             "image/png"
         );
+
     });
 
-    // PDF A5
+
+    // ========================================================
+    // 4. PDF A5 — PREMIUM DESIGN
+    // ========================================================
+
     const pdf = new jspdf.jsPDF({
         orientation: "portrait",
         unit: "mm",
         format: "a5"
     });
 
-    pdf.setFillColor(11, 11, 11);
-    pdf.rect(0, 0, 148, 210, "F");
+    // Background
 
-    pdf.setDrawColor(201, 169, 110);
-    pdf.setLineWidth(1);
-    pdf.rect(5, 5, 138, 200);
+    pdf.setFillColor(9, 9, 9);
 
-    pdf.setTextColor(201, 169, 110);
+    pdf.rect(
+        0,
+        0,
+        148,
+        210,
+        "F"
+    );
+
+
+    // Outer frame
+
+    pdf.setDrawColor(212, 175, 55);
+
+    pdf.setLineWidth(isVIP ? 2 : 1);
+
+    pdf.rect(
+        4,
+        4,
+        140,
+        202
+    );
+
+
+    // Inner frame
+
+    pdf.setDrawColor(128, 101, 35);
+
+    pdf.setLineWidth(0.4);
+
+    pdf.rect(
+        7,
+        7,
+        134,
+        196
+    );
+
+
+    // Brand
+
+    pdf.setTextColor(212, 175, 55);
+
     pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(24);
-    pdf.text("MT.GAKA", 74, 22, { align: "center" });
 
-    pdf.setTextColor(255, 255, 255);
-    pdf.setFontSize(17);
-    pdf.text("CHALLENGE DAY", 74, 32, { align: "center" });
+    pdf.setFontSize(23);
 
-    pdf.setTextColor(201, 169, 110);
-    pdf.setFontSize(11);
-    pdf.text("24 DECEMBRE 2026", 74, 41, { align: "center" });
-
-    pdf.setTextColor(255, 255, 255);
-    pdf.setFontSize(10);
-    pdf.text("TITULAIRE", 74, 52, { align: "center" });
-
-    pdf.setFontSize(13);
-    pdf.text(customer.slice(0, 30), 74, 60, { align: "center" });
-
-    pdf.setTextColor(201, 169, 110);
-    pdf.setFontSize(10);
     pdf.text(
-        "TYPE : " + String(ticket.ticket_type || "STANDARD").toUpperCase(),
+        "MT.GAKA",
         74,
-        68,
+        20,
         { align: "center" }
     );
 
-    if (ticket.artist_name) {
-        pdf.setTextColor(255, 255, 255);
-        pdf.setFontSize(8);
+
+    pdf.setTextColor(255, 255, 255);
+
+    pdf.setFontSize(9);
+
+    pdf.text(
+        "YOUTH EXPERIENCE",
+        74,
+        27,
+        { align: "center" }
+    );
+
+
+    // Event
+
+    pdf.setTextColor(243, 215, 120);
+
+    pdf.setFontSize(19);
+
+    pdf.text(
+        "CHALLENGE DAY",
+        74,
+        39,
+        { align: "center" }
+    );
+
+    pdf.setTextColor(255, 255, 255);
+
+    pdf.setFontSize(8);
+
+    pdf.text(
+        "La jeunesse en mouvement",
+        74,
+        45,
+        { align: "center" }
+    );
+
+
+    // Separator
+
+    pdf.setDrawColor(212, 175, 55);
+
+    pdf.line(
+        15,
+        50,
+        133,
+        50
+    );
+
+
+    // Category badge
+
+    if (isVIP) {
+
+        pdf.setFillColor(33, 24, 6);
+
+        pdf.setDrawColor(212, 175, 55);
+
+        pdf.roundedRect(
+            37,
+            55,
+            74,
+            24,
+            3,
+            3,
+            "FD"
+        );
+
+        pdf.setTextColor(243, 215, 120);
+
+        pdf.setFont("helvetica", "bold");
+
+        pdf.setFontSize(27);
+
         pdf.text(
-            "INVITATION DE : " + String(ticket.artist_name).slice(0, 35),
+            "VIP",
             74,
-            74,
+            68,
             { align: "center" }
         );
+
+        pdf.setFontSize(8);
+
+        pdf.text(
+            "ACCÈS VIP",
+            74,
+            76,
+            { align: "center" }
+        );
+
+    } else {
+
+        pdf.setFillColor(33, 24, 6);
+
+        pdf.setDrawColor(212, 175, 55);
+
+        pdf.roundedRect(
+            22,
+            56,
+            104,
+            15,
+            2,
+            2,
+            "FD"
+        );
+
+        pdf.setTextColor(243, 215, 120);
+
+        pdf.setFontSize(12);
+
+        pdf.text(
+            isGuest ? ticketType : "TICKET STANDARD",
+            74,
+            66,
+            { align: "center" }
+        );
+
     }
 
-    // QR CODE AVEC QUIET ZONE DANS LE PDF
+
+    // Event details
+
+    pdf.setTextColor(243, 215, 120);
+
+    pdf.setFontSize(10);
+
+    pdf.text(
+        "24 DECEMBRE 2026",
+        74,
+        91,
+        { align: "center" }
+    );
+
+    pdf.setTextColor(255, 255, 255);
+
+    pdf.setFontSize(8);
+
+    pdf.text(
+        eventLocation,
+        74,
+        98,
+        { align: "center" }
+    );
+
+    pdf.setFontSize(7);
+
+    pdf.text(
+        eventVenue,
+        74,
+        103,
+        { align: "center" }
+    );
+
+
+    // Holder
+
+    pdf.setDrawColor(102, 80, 32);
+
+    pdf.line(
+        15,
+        108,
+        133,
+        108
+    );
+
+    pdf.setTextColor(212, 175, 55);
+
+    pdf.setFontSize(8);
+
+    pdf.text(
+        "TITULAIRE",
+        74,
+        116,
+        { align: "center" }
+    );
+
+    pdf.setTextColor(255, 255, 255);
+
+    pdf.setFontSize(12);
+
+    pdf.text(
+        customer.slice(0, 30),
+        74,
+        123,
+        { align: "center" }
+    );
+
+
+    if (artist) {
+
+        pdf.setFontSize(7);
+
+        pdf.text(
+            "INVITATION DE : " + artist.slice(0, 35),
+            74,
+            129,
+            { align: "center" }
+        );
+
+    }
+
+
+    // QR with white quiet zone
+
     pdf.setFillColor(255, 255, 255);
-    pdf.rect(39, 78, 70, 70, "F");
-    pdf.addImage(qrData, "PNG", 39, 78, 70, 70);
+
+    pdf.rect(
+        39,
+        132,
+        70,
+        70,
+        "F"
+    );
+
+    pdf.addImage(
+        qrData,
+        "PNG",
+        39,
+        132,
+        70,
+        70
+    );
+
+
+    // Ticket number
+
+    pdf.setTextColor(212, 175, 55);
+
+    pdf.setFontSize(8);
+
+    pdf.text(
+        "NUMÉRO DU BILLET",
+        74,
+        184,
+        { align: "center" }
+    );
 
     pdf.setTextColor(255, 255, 255);
+
     pdf.setFontSize(9);
-    pdf.text("NUMÉRO DU BILLET", 74, 155, { align: "center" });
 
-    pdf.setTextColor(201, 169, 110);
-    pdf.text(ticketNumber, 74, 162, { align: "center" });
+    pdf.text(
+        ticketNumber,
+        74,
+        190,
+        { align: "center" }
+    );
 
-    pdf.setTextColor(255, 255, 255);
+
+    // Entry instruction
+
+    pdf.setTextColor(243, 215, 120);
+
+    pdf.setFontSize(8);
+
     pdf.text(
         "Présentez ce QR code à l’entrée.",
         74,
-        175,
+        198,
         { align: "center" }
     );
 
-    const safe = ticketNumber.replace(/[^A-Z0-9_-]/gi, "_");
+
+    // ========================================================
+    // 5. FINAL FILES
+    // ========================================================
+
+    const safe = ticketNumber.replace(
+        /[^A-Z0-9_-]/gi,
+        "_"
+    );
 
     return {
+
         imageFile: new File(
             [imageBlob],
             safe + ".png",
             { type: "image/png" }
         ),
+
         pdfFile: new File(
             [pdf.output("blob")],
             safe + ".pdf",
             { type: "application/pdf" }
         )
+
     };
+
 }
 function makeDownloadLink(file,label){const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;a.textContent=label;return a}
 async function shareTicket(ticket,phone,afterShare){const files=await createTicketFiles(ticket);const msg="Bonjour "+String(ticket.customer_name||"cher invité")+" !\n\nVotre billet pour MT.GAKA CHALLENGE DAY est prêt.\nNuméro : "+ticket.ticket_number+"\nType : "+ticket.ticket_type+"\nDate : 24/12/2026\n\nVeuillez conserver ce billet et présenter son QR code à l’entrée.\nMT.GAKA";if(navigator.share&&navigator.canShare&&navigator.canShare({files:[files.imageFile,files.pdfFile]})){await navigator.share({title:"Billet MT.GAKA CHALLENGE DAY",text:msg+(phone?"\nDestinataire WhatsApp : +"+phone:""),files:[files.imageFile,files.pdfFile]});afterShare("Le menu de partage a été ouvert. Si vous avez réellement envoyé le billet, confirmez ci-dessous.")}else{const box=document.createElement("div");box.className="message info";box.append("Téléchargez les deux fichiers, joignez-les dans WhatsApp, puis confirmez l’envoi réel.");box.append(document.createElement("br"),makeDownloadLink(files.imageFile,"Télécharger le billet PNG"),document.createElement("br"),makeDownloadLink(files.pdfFile,"Télécharger le billet PDF"));if(phone){const a=document.createElement("a");a.href="https://wa.me/"+phone+"?text="+encodeURIComponent(msg);a.target="_blank";a.rel="noopener noreferrer";a.textContent="Ouvrir WhatsApp";a.style.display="block";a.style.marginTop="12px";box.append(document.createElement("br"),a)}afterShare(box)}}
