@@ -230,16 +230,23 @@ button:disabled {
 /* SCANNER */
 
 #reader {
+  display:block;
   width:100%;
-  max-width:500px;
+  max-width:320px;
+  height:210px;
   margin:15px auto;
   overflow:hidden;
-  border-radius:10px;
+  border-radius:12px;
   background:#000;
+  object-fit:cover;
 }
 
 #reader video {
-  border-radius:10px;
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:12px;
 }
 
 .scan-actions {
@@ -664,9 +671,8 @@ footer {
     id="reader"
     autoplay
     muted
-    playsinline
-    style="width:100%;max-width:500px;border-radius:12px;background:#000;">
-  </video>
+    playsinline>
+</video>
 
   <div class="scan-actions">
     <button id="startCameraButton">DÉMARRER LA CAMÉRA</button>
