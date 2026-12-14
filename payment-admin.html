@@ -963,29 +963,153 @@ $("testVipTicketButton").addEventListener("click", async () => {
 });
 
 // ARTISTES ET LEURS DEUX INVITATIONS AUTOMATIQUES
-$("artistRefreshButton").addEventListener("click",loadArtists);$("guestRefreshButton").addEventListener("click",loadArtists);
-$("artistForm").addEventListener("submit",async e=>{e.preventDefault();if(!isAdmin||busy)return;const name=$("artistName").value.trim();if(!name)return;const b=$("addArtistButton");b.disabled=true;clearMessage($("artistMessage"));try{const {data,error}=await db.from("mtgaka_artists").insert({artist_name:name}).select("id,artist_name,is_active,created_at").single();if(error)throw error;$("artistName").value="";showMessage($("artistMessage"),"Artiste ajouté : "+data.artist_name+". Ses deux invitations ont été créées automatiquement.","success");await loadArtists()}catch(e){let msg=e.message||"Erreur inconnue";if(msg.toLowerCase().includes("artist")&&msg.toLowerCase().includes("limit"))msg="La limite de 15 artistes est atteinte.";showMessage($("artistMessage"),"Ajout impossible : "+msg,"error")}finally{b.disabled=false}});
-async function loadArtists(){if(!isAdmin)return;const artistBox=$("artistList"),guestBox=$("guestList");$("artistRefreshButton").disabled=true;$("guestRefreshButton").disabled=true;artistBox.innerHTML='<p class="loading">Chargement des artistes…</p>';guestBox.innerHTML='<p class="loading">Chargement des invitations…</p>';clearMessage($("guestMessage"));try{const {data:artists,error:aErr}=await db.from("mtgaka_artists").select("id,artist_name,is_active,created_at").order("artist_name",{ascending:true});if(aErr)throw aErr;currentArtists=Array.isArray(artists)?artists:[];$("artistCount").textContent=currentArtists.length+" / 15";if(!currentArtists.length){currentGuestTickets=[];renderArtists();renderGuestTickets();return}const ids=currentArtists.map(a=>a.id);const {data:guests,error:gErr}=await db.from("mtgaka_artist_guest_tickets").select("id,artist_id,guest_slot,guest_label,ticket_number,event_date,guest_name,guest_phone,ticket_status,sent_at,sent_by,used_at,created_at").in("artist_id",ids).order("guest_slot",{ascending:true});if(gErr)throw gErr;currentGuestTickets=Array.isArray(guests)?guests:[];renderArtists();renderGuestTickets()}catch(e){artistBox.replaceChildren();guestBox.replaceChildren();showMessage($("artistMessage"),"Chargement des artistes impossible : "+e.message,"error");showMessage($("guestMessage"),"Chargement des invitations impossible : "+e.message,"error")}finally{$("artistRefreshButton").disabled=false;$("guestRefreshButton").disabled=false}}
-function renderArtists(){const list=$("artistList");list.replaceChildren();if(!currentArtists.length){list.innerHTML='<div class="empty">Aucun artiste enregistré pour le moment.</div>';return}for(const a of currentArtists){const card=document.createElement("article");card.className="ticket";const head=document.createElement("div");head.className="ticket-head";const name=document.createElement("div");name.className="ticket-number";name.textContent=a.artist_name;const badge=document.createElement("span");badge.className="badge "+(a.is_active?"green":"red");badge.textContent=a.is_active?"ACTIF":"INACTIF";head.append(name,badge);card.append(head);const info=document.createElement("div");info.className="ticket-info";info.append(makeField("Invitations prévues","2 billets gratuits"),makeField("Ajouté le",displayDate(a.created_at)));card.append(info);const actions=document.createElement("div");actions.className="inline-actions";const edit=document.createElement("button");edit.className="secondary small-button";edit.textContent="Modifier le nom";edit.addEventListener("click",async()=>{const value=prompt("Nouveau nom de l’artiste :",a.artist_name);if(value===null)return;const n=value.trim();if(!n){alert("Le nom ne peut pas être vide.");return}edit.disabled=true;try{const {error}=await db.from("mtgaka_artists").update({artist_name:n}).eq("id",a.id);if(error)throw error;showMessage($("artistMessage"),"Nom de l’artiste mis à jour.","success");await loadArtists()}catch(e){showMessage($("artistMessage"),"Modification impossible : "+e.message,"error");edit.disabled=false}});const toggle=document.createElement("button");toggle.className="secondary small-button";toggle.textContent=a.is_active?"Désactiver":"Réactiver";toggle.addEventListener("click",async()=>{const action=a.is_active?"désactiver":"réactiver";if(!confirm("Voulez-vous "+action+" cet artiste ? La place reste comptabilisée dans la limite totale de 15."))return;toggle.disabled=true;try{const {error}=await db.from("mtgaka_artists").update({is_active:!a.is_active}).eq("id",a.id);if(error)throw error;await loadArtists()}catch(e){showMessage($("artistMessage"),"Opération impossible : "+e.message,"error");toggle.disabled=false}});actions.append(edit,toggle);card.append(actions);list.append(card)}}
-function renderGuestTickets(){
-  const list = $("guestList");
+$("artistRefreshButton").addEventListener("click", loadArtists);
+
+$("artistForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  if (!isAdmin || busy) return;
+
+  const name = $("artistName").value.trim();
+  if (!name) return;
+
+  const button = $("addArtistButton");
+  button.disabled = true;
+  clearMessage($("artistMessage"));
+
+  try {
+    const { data, error } = await db
+      .from("mtgaka_artists")
+      .insert({ artist_name: name })
+      .select("id,artist_name,is_active,created_at")
+      .single();
+
+    if (error) throw error;
+
+    $("artistName").value = "";
+
+    showMessage(
+      $("artistMessage"),
+      "Artiste ajouté : " + data.artist_name +
+      ". Ses deux invitations ont été créées automatiquement.",
+      "success"
+    );
+
+    await loadArtists();
+
+  } catch (e) {
+    let msg = e.message || "Erreur inconnue";
+
+    if (
+      msg.toLowerCase().includes("artist") &&
+      msg.toLowerCase().includes("limit")
+    ) {
+      msg = "La limite de 15 artistes est atteinte.";
+    }
+
+    showMessage(
+      $("artistMessage"),
+      "Ajout impossible : " + msg,
+      "error"
+    );
+
+  } finally {
+    button.disabled = false;
+  }
+});
+
+
+async function loadArtists() {
+  if (!isAdmin) return;
+
+  const artistBox = $("artistList");
+  const refreshButton = $("artistRefreshButton");
+
+  refreshButton.disabled = true;
+
+  artistBox.innerHTML =
+    '<p class="loading">Chargement des artistes et invitations…</p>';
+
+  clearMessage($("guestMessage"));
+
+  try {
+    const { data: artists, error: artistError } = await db
+      .from("mtgaka_artists")
+      .select("id,artist_name,is_active,created_at")
+      .order("artist_name", { ascending: true });
+
+    if (artistError) throw artistError;
+
+    currentArtists = Array.isArray(artists) ? artists : [];
+
+    $("artistCount").textContent =
+      currentArtists.length + " / 15";
+
+    if (!currentArtists.length) {
+      currentGuestTickets = [];
+      renderArtists();
+      return;
+    }
+
+    const artistIds = currentArtists.map(a => a.id);
+
+    const { data: guests, error: guestError } = await db
+      .from("mtgaka_artist_guest_tickets")
+      .select(
+        "id,artist_id,guest_slot,guest_label,ticket_number,event_date,guest_name,guest_phone,ticket_status,sent_at,sent_by,used_at,created_at"
+      )
+      .in("artist_id", artistIds)
+      .order("guest_slot", { ascending: true });
+
+    if (guestError) throw guestError;
+
+    currentGuestTickets = Array.isArray(guests) ? guests : [];
+
+    renderArtists();
+
+  } catch (e) {
+    artistBox.replaceChildren();
+
+    showMessage(
+      $("artistMessage"),
+      "Chargement des artistes impossible : " + e.message,
+      "error"
+    );
+
+    showMessage(
+      $("guestMessage"),
+      "Chargement des invitations impossible : " + e.message,
+      "error"
+    );
+
+  } finally {
+    refreshButton.disabled = false;
+  }
+}
+
+
+// AFFICHAGE COMPACT DES ARTISTES ET DE LEURS INVITATIONS
+function renderArtists() {
+  const list = $("artistList");
   list.replaceChildren();
 
-  if(!currentArtists.length){
-    list.innerHTML = '<div class="empty">Aucun artiste trouvé.</div>';
+  if (!currentArtists.length) {
+    list.innerHTML =
+      '<div class="empty">Aucun artiste enregistré pour le moment.</div>';
     return;
   }
 
   const ticketsByArtist = new Map();
 
-  for(const guest of currentGuestTickets){
-    if(!ticketsByArtist.has(guest.artist_id)){
+  for (const guest of currentGuestTickets) {
+    if (!ticketsByArtist.has(guest.artist_id)) {
       ticketsByArtist.set(guest.artist_id, []);
     }
+
     ticketsByArtist.get(guest.artist_id).push(guest);
   }
 
-  for(const artist of currentArtists){
+  for (const artist of currentArtists) {
     const artistTickets = ticketsByArtist.get(artist.id) || [];
 
     const accordion = document.createElement("details");
@@ -993,28 +1117,148 @@ function renderGuestTickets(){
 
     const summary = document.createElement("summary");
 
+    const summaryLeft = document.createElement("span");
+    summaryLeft.style.display = "flex";
+    summaryLeft.style.flexDirection = "column";
+    summaryLeft.style.gap = "5px";
+
     const name = document.createElement("span");
     name.className = "artist-accordion-name";
     name.textContent = artist.artist_name || "Artiste inconnu";
+
+    const status = document.createElement("span");
+    status.className =
+      "badge " + (artist.is_active ? "green" : "red");
+    status.textContent = artist.is_active ? "ACTIF" : "INACTIF";
+
+    summaryLeft.append(name, status);
 
     const count = document.createElement("span");
     count.className = "artist-accordion-count";
     count.textContent = artistTickets.length + "/2 invitations";
 
-    summary.append(name, count);
+    summary.append(summaryLeft, count);
     accordion.append(summary);
 
     const content = document.createElement("div");
     content.className = "artist-accordion-content";
 
-    if(!artistTickets.length){
+    // INFORMATIONS DE L'ARTISTE
+    const artistInfo = document.createElement("div");
+    artistInfo.className = "ticket-info";
+
+    artistInfo.append(
+      makeField("Artiste", artist.artist_name),
+      makeField("Invitations prévues", "2 billets gratuits"),
+      makeField("Ajouté le", displayDate(artist.created_at))
+    );
+
+    content.append(artistInfo);
+
+    // ACTIONS DE L'ARTISTE
+    const artistActions = document.createElement("div");
+    artistActions.className = "inline-actions";
+
+    const editArtist = document.createElement("button");
+    editArtist.className = "secondary small-button";
+    editArtist.textContent = "Modifier le nom";
+
+    editArtist.addEventListener("click", async () => {
+      const value = prompt(
+        "Nouveau nom de l’artiste :",
+        artist.artist_name
+      );
+
+      if (value === null) return;
+
+      const newName = value.trim();
+
+      if (!newName) {
+        alert("Le nom ne peut pas être vide.");
+        return;
+      }
+
+      editArtist.disabled = true;
+
+      try {
+        const { error } = await db
+          .from("mtgaka_artists")
+          .update({ artist_name: newName })
+          .eq("id", artist.id);
+
+        if (error) throw error;
+
+        showMessage(
+          $("artistMessage"),
+          "Nom de l’artiste mis à jour.",
+          "success"
+        );
+
+        await loadArtists();
+
+      } catch (e) {
+        showMessage(
+          $("artistMessage"),
+          "Modification impossible : " + e.message,
+          "error"
+        );
+
+        editArtist.disabled = false;
+      }
+    });
+
+    const toggleArtist = document.createElement("button");
+    toggleArtist.className = "secondary small-button";
+    toggleArtist.textContent =
+      artist.is_active ? "Désactiver" : "Réactiver";
+
+    toggleArtist.addEventListener("click", async () => {
+      const action = artist.is_active
+        ? "désactiver"
+        : "réactiver";
+
+      if (!confirm(
+        "Voulez-vous " + action +
+        " cet artiste ? La place reste comptabilisée dans la limite totale de 15."
+      )) return;
+
+      toggleArtist.disabled = true;
+
+      try {
+        const { error } = await db
+          .from("mtgaka_artists")
+          .update({ is_active: !artist.is_active })
+          .eq("id", artist.id);
+
+        if (error) throw error;
+
+        await loadArtists();
+
+      } catch (e) {
+        showMessage(
+          $("artistMessage"),
+          "Opération impossible : " + e.message,
+          "error"
+        );
+
+        toggleArtist.disabled = false;
+      }
+    });
+
+    artistActions.append(editArtist, toggleArtist);
+    content.append(artistActions);
+
+    // LES DEUX INVITATIONS DE CET ARTISTE
+    if (!artistTickets.length) {
       const empty = document.createElement("div");
       empty.className = "empty";
-      empty.textContent = "Aucune invitation trouvée pour cet artiste.";
+      empty.textContent =
+        "Aucune invitation trouvée pour cet artiste.";
+
       content.append(empty);
     }
 
-    for(const g of artistTickets){
+    for (const guest of artistTickets) {
       const card = document.createElement("article");
       card.className = "ticket";
 
@@ -1023,16 +1267,26 @@ function renderGuestTickets(){
 
       const title = document.createElement("div");
       title.className = "ticket-number";
-      title.textContent = g.guest_label || ("ARTIST GUEST " + g.guest_slot);
+      title.textContent =
+        guest.guest_label ||
+        ("ARTIST GUEST " + guest.guest_slot);
 
       const badge = document.createElement("span");
-      badge.className = "badge " +
-        (g.ticket_status === "VALID" ? "green" :
-         g.ticket_status === "USED" ? "red" : "");
+
+      badge.className =
+        "badge " +
+        (guest.ticket_status === "VALID"
+          ? "green"
+          : guest.ticket_status === "USED"
+          ? "red"
+          : "");
 
       badge.textContent =
-        g.ticket_status === "VALID" ? "VALIDE" :
-        g.ticket_status === "USED" ? "DÉJÀ UTILISÉ" : "ANNULÉ";
+        guest.ticket_status === "VALID"
+          ? "VALIDE"
+          : guest.ticket_status === "USED"
+          ? "DÉJÀ UTILISÉ"
+          : "ANNULÉ";
 
       head.append(title, badge);
       card.append(head);
@@ -1041,63 +1295,67 @@ function renderGuestTickets(){
       info.className = "ticket-info";
 
       [
-        ["Artiste", artist.artist_name || "Artiste inconnu"],
-        ["Numéro unique", g.ticket_number],
-        ["Invité", g.guest_name || "Non renseigné"],
-        ["Téléphone", g.guest_phone || "Non renseigné"],
-        ["Créé le", displayDate(g.created_at)],
-        ["Date événement", g.event_date || "24/12/2026"]
-      ].forEach(x => info.append(makeField(...x)));
+        ["Numéro unique", guest.ticket_number],
+        ["Invité", guest.guest_name || "Non renseigné"],
+        ["Téléphone", guest.guest_phone || "Non renseigné"],
+        ["Créé le", displayDate(guest.created_at)],
+        ["Date événement", guest.event_date || "24/12/2026"]
+      ].forEach(field => {
+        info.append(makeField(...field));
+      });
 
       card.append(info);
 
+      // MODIFICATION DES COORDONNÉES
       const editForm = document.createElement("div");
       editForm.className = "form-grid";
 
       const guestName = document.createElement("input");
       guestName.placeholder = "Nom de l’invité (facultatif)";
       guestName.maxLength = 120;
-      guestName.value = g.guest_name || "";
+      guestName.value = guest.guest_name || "";
 
       const guestPhone = document.createElement("input");
       guestPhone.placeholder = "Téléphone WhatsApp (facultatif)";
       guestPhone.maxLength = 30;
-      guestPhone.value = g.guest_phone || "";
+      guestPhone.value = guest.guest_phone || "";
 
       const save = document.createElement("button");
       save.className = "secondary small-button full";
       save.textContent = "Enregistrer les coordonnées";
 
       save.addEventListener("click", async () => {
-        if(!isAdmin || busy) return;
+        if (!isAdmin || busy) return;
 
         save.disabled = true;
 
-        try{
-          const {error} = await db
+        try {
+          const { error } = await db
             .from("mtgaka_artist_guest_tickets")
             .update({
               guest_name: guestName.value.trim() || null,
               guest_phone: guestPhone.value.trim() || null
             })
-            .eq("id", g.id);
+            .eq("id", guest.id);
 
-          if(error) throw error;
+          if (error) throw error;
 
           showMessage(
             $("guestMessage"),
-            "Coordonnées enregistrées pour " + g.guest_label + ".",
+            "Coordonnées enregistrées pour " +
+            guest.guest_label + ".",
             "success"
           );
 
           await loadArtists();
 
-        }catch(e){
+        } catch (e) {
           showMessage(
             $("guestMessage"),
             "Enregistrement impossible : " + e.message,
             "error"
           );
+
           save.disabled = false;
         }
       });
@@ -1105,10 +1363,12 @@ function renderGuestTickets(){
       editForm.append(guestName, guestPhone, save);
       card.append(editForm);
 
+      // STATUT DE L'ENVOI
       const sent = document.createElement("p");
       sent.className = "status-line";
-      sent.textContent = g.sent_at
-        ? "✓ Envoi confirmé le " + displayDate(g.sent_at)
+
+      sent.textContent = guest.sent_at
+        ? "✓ Envoi confirmé le " + displayDate(guest.sent_at)
         : "Invitation non encore marquée comme envoyée.";
 
       card.append(sent);
@@ -1116,59 +1376,80 @@ function renderGuestTickets(){
       const actions = document.createElement("div");
       actions.className = "inline-actions";
 
+      // CRÉATION ET PARTAGE DU TICKET
       const share = document.createElement("button");
       share.className = "primary";
       share.textContent = "Créer et partager l’invitation";
-      share.disabled = g.ticket_status !== "VALID" || !!g.sent_at;
+
+      share.disabled =
+        guest.ticket_status !== "VALID" ||
+        !!guest.sent_at;
 
       share.addEventListener("click", async () => {
-        if(!isAdmin || busy) return;
+        if (!isAdmin || busy) return;
+
+        // CONTRÔLE SUPPLÉMENTAIRE AVANT PARTAGE
+        if (
+          guest.ticket_status !== "VALID" ||
+          guest.sent_at
+        ) {
+          share.disabled = true;
+          return;
+        }
 
         const phone = normalizeTogoPhone(
-          guestPhone.value || g.guest_phone
+          guestPhone.value || guest.guest_phone
         );
 
         share.disabled = true;
 
-        try{
+        try {
           const ticket = {
-            ticket_number: g.ticket_number,
-            ticket_type: g.guest_label,
-            customer_name: guestName.value.trim() || g.guest_label,
+            ticket_number: guest.ticket_number,
+            ticket_type: guest.guest_label,
+            customer_name:
+              guestName.value.trim() || guest.guest_label,
             artist_name: artist.artist_name,
-            event_date: g.event_date
+            event_date: guest.event_date
           };
 
-          await shareTicket(ticket, phone, content => {
+          await shareTicket(ticket, phone, shareContent => {
             const area = $("guestMessage");
             area.replaceChildren();
 
-            if(typeof content === "string"){
-              showMessage(area, content, "info");
-            }else{
-              area.append(content);
+            if (typeof shareContent === "string") {
+              showMessage(area, shareContent, "info");
+            } else {
+              area.append(shareContent);
             }
 
-            const confirmSendButton = document.createElement("button");
+            const confirmSendButton =
+              document.createElement("button");
+
             confirmSendButton.className = "primary";
             confirmSendButton.textContent =
               "Confirmer l’envoi réel de cette invitation";
 
             confirmSendButton.addEventListener("click", async () => {
-              if(!window.confirm(
-                "Confirmez-vous que " + g.guest_label +
-                " de " + artist.artist_name + " a bien été envoyé ?"
+              if (!window.confirm(
+                "Confirmez-vous que " +
+                guest.guest_label +
+                " de " +
+                artist.artist_name +
+                " a bien été envoyé ?"
               )) return;
 
               confirmSendButton.disabled = true;
 
-              try{
-                const {error} = await db.rpc(
+              try {
+                const { error } = await db.rpc(
                   "mtgaka_mark_artist_guest_ticket_sent",
-                  {p_ticket_number: g.ticket_number}
+                  {
+                    p_ticket_number: guest.ticket_number
+                  }
                 );
 
-                if(error) throw error;
+                if (error) throw error;
 
                 showMessage(
                   area,
@@ -1178,12 +1459,14 @@ function renderGuestTickets(){
 
                 await loadArtists();
 
-              }catch(e){
+              } catch (e) {
                 showMessage(
                   area,
-                  "Impossible d’enregistrer l’envoi : " + e.message,
+                  "Impossible d’enregistrer l’envoi : " +
+                  e.message,
                   "error"
                 );
+
                 confirmSendButton.disabled = false;
               }
             });
@@ -1191,11 +1474,12 @@ function renderGuestTickets(){
             area.append(confirmSendButton);
           });
 
-        }catch(e){
-          if(e.name !== "AbortError"){
+        } catch (e) {
+          if (e.name !== "AbortError") {
             showMessage(
               $("guestMessage"),
-              "Préparation ou partage impossible : " + e.message,
+              "Préparation ou partage impossible : " +
+              e.message,
               "error"
             );
           }
@@ -1206,17 +1490,21 @@ function renderGuestTickets(){
 
       actions.append(share);
 
-      if(g.sent_at){
+      // BADGE ENVOYÉ
+      if (guest.sent_at) {
         const sentBadge = document.createElement("span");
         sentBadge.className = "badge green";
         sentBadge.textContent = "ENVOYÉ";
         actions.append(sentBadge);
       }
 
-      if(g.ticket_status === "USED"){
+      // BADGE UTILISÉ
+      if (guest.ticket_status === "USED") {
         const used = document.createElement("span");
         used.className = "badge red";
-        used.textContent = "UTILISÉ LE " + displayDate(g.used_at);
+        used.textContent =
+          "UTILISÉ LE " + displayDate(guest.used_at);
+
         actions.append(used);
       }
 
