@@ -152,17 +152,47 @@
     </section>
 
     <section class="panel">
-      <div class="section-heading"><div><h2>Gestion des artistes</h2><p>Enregistrez les 15 artistes participants. Chaque artiste reçoit automatiquement deux invitations nominatives.</p></div><button id="artistRefreshButton" class="secondary small-button" type="button">Actualiser</button></div>
-      <p class="note">Artistes enregistrés : <span id="artistCount" class="artist-count">— / 15</span>. La limite de 15 est également contrôlée par la base de données. La désactivation d’un artiste ne libère pas une place.</p>
-      <form id="artistForm"><label for="artistName">Nom de l’artiste</label><input id="artistName" maxlength="120" required placeholder="Nom de scène / nom de l’artiste"><button id="addArtistButton" class="primary" type="submit">Ajouter l’artiste et créer ses 2 invitations</button></form>
-      <div id="artistMessage" aria-live="polite"></div><div id="artistList"></div>
-    </section>
+  <div class="section-heading">
+    <div>
+      <h2>Gestion des artistes</h2>
+      <p>Chaque artiste dispose de deux invitations gratuites nominatives.</p>
+    </div>
+    <button id="artistRefreshButton" class="secondary small-button" type="button">
+      Actualiser
+    </button>
+  </div>
 
-    <section class="panel">
-      <div class="section-heading"><div><h2>Invitations des artistes</h2><p>Deux billets gratuits par artiste : ARTIST GUEST 1 et ARTIST GUEST 2. Chaque QR code est unique et utilisable une seule fois à l’entrée.</p></div><button id="guestRefreshButton" class="secondary small-button" type="button">Actualiser les invitations</button></div>
-      <div class="message info">Ces invitations sont gratuites : elles ne sont pas des ventes et ne sont pas incluses dans les recettes. Le statut « envoyé » est enregistré uniquement après votre confirmation manuelle de l’envoi réel.</div>
-      <div id="guestMessage" aria-live="polite"></div><div id="guestList"></div>
-    </section>
+  <p class="note">
+    Artistes enregistrés :
+    <span id="artistCount" class="artist-count">— / 15</span>.
+    La désactivation ne libère pas une place.
+  </p>
+
+  <form id="artistForm">
+    <label for="artistName">Nom de l’artiste</label>
+    <input
+      id="artistName"
+      maxlength="120"
+      required
+      placeholder="Nom de scène / nom de l’artiste"
+    >
+    <button id="addArtistButton" class="primary" type="submit">
+      Ajouter l’artiste et créer ses 2 invitations
+    </button>
+  </form>
+
+  <div id="artistMessage" aria-live="polite"></div>
+
+  <div class="message info">
+    Ces invitations sont gratuites et ne sont pas incluses dans les recettes.
+    Le statut « envoyé » est enregistré uniquement après votre confirmation
+    manuelle de l’envoi réel.
+  </div>
+
+  <div id="guestMessage" aria-live="polite"></div>
+
+  <div id="artistList"></div>
+</section>
     <footer>MT.GAKA · Challenge Day · 24.12.2026</footer>
   </section>
 </main>
