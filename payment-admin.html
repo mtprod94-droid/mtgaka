@@ -1514,8 +1514,34 @@ function renderArtists() {
 
     accordion.append(content);
     list.append(accordion);
-  }
+      }
 }
+
+// ============================================================
+// RESTAURATION AUTOMATIQUE DE LA SESSION BOSS / ADMIN
+// ============================================================
+
+(async function initializeSession() {
+    try {
+        const { data, error } = await db.auth.getSession();
+
+        if (error) {
+            throw error;
+        }
+
+        if (data.session) {
+            await showSession(data.session);
+        }
+
+    } catch (error) {
+        showMessage(
+            $("loginMessage"),
+            "Impossible de restaurer la session : " + error.message,
+            "error"
+        );
+    }
+})();
+
 </script>
 </body>
 </html>
